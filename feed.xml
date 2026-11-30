@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
-    <title>Oscar Júnior — Writing</title>
-    <link>https://oscarjunior.dev/writing/</link>
-    <atom:link href="https://oscarjunior.dev/feed.xml" rel="self" type="application/rss+xml"/>
-    <description>Technical writing on software engineering, AI engineering and product engineering by Oscar Júnior.</description>
+    <title>Oscar Flávio Jr — Writing</title>
+    <link>https://oscarflaviojr.com/writing/</link>
+    <atom:link href="https://oscarflaviojr.com/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Technical writing on software engineering, AI engineering and product engineering by Oscar Flávio Jr.</description>
     <language>en</language>
     <lastBuildDate>Mon, 30 Nov 2026 12:00:00 GMT</lastBuildDate>
     <item>
       <title>Local RAG with Ollama: how retrieval-augmented generation works</title>
-      <link>https://oscarjunior.dev/writing/local-rag-with-ollama.html</link>
-      <guid isPermaLink="true">https://oscarjunior.dev/writing/local-rag-with-ollama.html</guid>
+      <link>https://oscarflaviojr.com/writing/local-rag-with-ollama.html</link>
+      <guid isPermaLink="true">https://oscarflaviojr.com/writing/local-rag-with-ollama.html</guid>
       <pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate>
-      <dc:creator>Oscar Júnior</dc:creator>
+      <dc:creator>Oscar Flávio Jr</dc:creator>
       <category>AI Engineering</category>
       <description>What RAG is, how each stage works (chunking, embeddings, retrieval and generation), and how to build a local, private version with Ollama and Python.</description>
       <content:encoded><![CDATA[<h2 id="the-problem-rag-solves">The problem RAG solves</h2>
@@ -115,7 +115,7 @@ print(answer(&quot;How long do I have to ask for a refund?&quot;))</code></pre>
 <h3 id="how-many-chunks-to-retrieve">How many chunks to retrieve</h3>
 <p>Raising <code>k</code> increases the chance that the right chunk is in the context, but it also adds noise and slows generation on local models. Tune it with real questions, not intuition.</p>
 <h3 id="where-to-store-the-vectors">Where to store the vectors</h3>
-<p>For a few thousand chunks, an in-memory list is enough. Beyond that, a vector index avoids comparing the question with every vector. If the application already uses PostgreSQL, the pgvector extension stores embeddings next to the data and offers approximate indexes (HNSW and IVFFlat); the same practices for <a href="https://oscarjunior.dev/writing/postgresql-indexes-explain-analyze.html">choosing and validating indexes with EXPLAIN ANALYZE</a> apply.</p>
+<p>For a few thousand chunks, an in-memory list is enough. Beyond that, a vector index avoids comparing the question with every vector. If the application already uses PostgreSQL, the pgvector extension stores embeddings next to the data and offers approximate indexes (HNSW and IVFFlat); the same practices for <a href="https://oscarflaviojr.com/writing/postgresql-indexes-explain-analyze.html">choosing and validating indexes with EXPLAIN ANALYZE</a> apply.</p>
 
 <h2 id="evaluate-retrieval-separately-from-generation">Evaluate retrieval separately from generation</h2>
 <p>When a RAG system answers wrongly, the cause is usually in one of two stages: the right chunk wasn't retrieved, or it was retrieved and the model didn't use it well. Mixing the two leads to tweaking the prompt when the problem was chunking.</p>
@@ -127,14 +127,14 @@ print(answer(&quot;How long do I have to ask for a refund?&quot;))</code></pre>
   <li>Questions that require aggregating information across many documents ("how many customers complained about this?") aren't well served by similarity search.</li>
   <li>Small local models are faster and private, but follow instructions less strictly than larger ones.</li>
 </ul>
-<p>In production, a RAG assistant is a service like any other: it needs <a href="https://oscarjunior.dev/writing/uptime-monitoring-consecutive-failures.html">uptime monitoring and alerting</a>, especially when it depends on a separate model server.</p>]]></content:encoded>
+<p>In production, a RAG assistant is a service like any other: it needs <a href="https://oscarflaviojr.com/writing/uptime-monitoring-consecutive-failures.html">uptime monitoring and alerting</a>, especially when it depends on a separate model server.</p>]]></content:encoded>
     </item>
     <item>
       <title>PostgreSQL indexes: B-tree, GIN and partial indexes, validated with EXPLAIN ANALYZE</title>
-      <link>https://oscarjunior.dev/writing/postgresql-indexes-explain-analyze.html</link>
-      <guid isPermaLink="true">https://oscarjunior.dev/writing/postgresql-indexes-explain-analyze.html</guid>
+      <link>https://oscarflaviojr.com/writing/postgresql-indexes-explain-analyze.html</link>
+      <guid isPermaLink="true">https://oscarflaviojr.com/writing/postgresql-indexes-explain-analyze.html</guid>
       <pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate>
-      <dc:creator>Oscar Júnior</dc:creator>
+      <dc:creator>Oscar Flávio Jr</dc:creator>
       <category>Software Engineering</category>
       <description>How to choose between B-tree, GIN, composite and partial indexes in PostgreSQL, read the plan with EXPLAIN ANALYZE, and create indexes without locking production.</description>
       <content:encoded><![CDATA[<h2 id="start-with-the-execution-plan">Start with the execution plan</h2>
@@ -202,14 +202,14 @@ FROM pg_stat_user_indexes
 WHERE idx_scan = 0
 ORDER BY pg_relation_size(indexrelid) DESC;</code></pre>
 <p>Before dropping one, confirm that the statistics cover a representative period and that the index doesn't back a <code>UNIQUE</code> constraint.</p>
-<p>Indexes fix slow queries, but they don't fix too many queries. If the log shows the same query repeated dozens of times per request, the problem is different: see <a href="https://oscarjunior.dev/writing/rails-n-plus-one-queries.html">how to eliminate N+1 queries in Rails</a>. And if you store embeddings in PostgreSQL with pgvector, the same measure-before-you-index principle applies to the vector search described in <a href="https://oscarjunior.dev/writing/local-rag-with-ollama.html">local RAG with Ollama</a>.</p>]]></content:encoded>
+<p>Indexes fix slow queries, but they don't fix too many queries. If the log shows the same query repeated dozens of times per request, the problem is different: see <a href="https://oscarflaviojr.com/writing/rails-n-plus-one-queries.html">how to eliminate N+1 queries in Rails</a>. And if you store embeddings in PostgreSQL with pgvector, the same measure-before-you-index principle applies to the vector search described in <a href="https://oscarflaviojr.com/writing/local-rag-with-ollama.html">local RAG with Ollama</a>.</p>]]></content:encoded>
     </item>
     <item>
       <title>N+1 queries in Rails: how to find them, fix them and keep them from coming back</title>
-      <link>https://oscarjunior.dev/writing/rails-n-plus-one-queries.html</link>
-      <guid isPermaLink="true">https://oscarjunior.dev/writing/rails-n-plus-one-queries.html</guid>
+      <link>https://oscarflaviojr.com/writing/rails-n-plus-one-queries.html</link>
+      <guid isPermaLink="true">https://oscarflaviojr.com/writing/rails-n-plus-one-queries.html</guid>
       <pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate>
-      <dc:creator>Oscar Júnior</dc:creator>
+      <dc:creator>Oscar Flávio Jr</dc:creator>
       <category>Software Engineering</category>
       <description>What the N+1 problem is in Active Record, when to use includes, preload or eager_load, and how strict_loading stops regressions.</description>
       <content:encoded><![CDATA[<h2 id="what-an-n-1-query-is">What an N+1 query is</h2>
@@ -287,14 +287,14 @@ config.active_record.strict_loading_by_default = true</code></pre>
   <li><strong>Tests with strict_loading:</strong> running the suite with strict mode on reveals the lazy-loading spots that your tests cover.</li>
   <li><strong>APM in production:</strong> tracing tools show requests with dozens of identical database spans.</li>
 </ul>
-<p>Once the N+1 is gone, the next bottleneck is usually the query itself. If it filters or sorts by columns without an index, see <a href="https://oscarjunior.dev/writing/postgresql-indexes-explain-analyze.html">how to choose PostgreSQL indexes and validate them with EXPLAIN ANALYZE</a>. And to notice when a performance regression reaches production, <a href="https://oscarjunior.dev/writing/uptime-monitoring-consecutive-failures.html">monitoring with a response-time threshold</a> helps you catch the slowdown before your users do.</p>]]></content:encoded>
+<p>Once the N+1 is gone, the next bottleneck is usually the query itself. If it filters or sorts by columns without an index, see <a href="https://oscarflaviojr.com/writing/postgresql-indexes-explain-analyze.html">how to choose PostgreSQL indexes and validate them with EXPLAIN ANALYZE</a>. And to notice when a performance regression reaches production, <a href="https://oscarflaviojr.com/writing/uptime-monitoring-consecutive-failures.html">monitoring with a response-time threshold</a> helps you catch the slowdown before your users do.</p>]]></content:encoded>
     </item>
     <item>
       <title>Uptime monitoring: why you should alert only after consecutive failures</title>
-      <link>https://oscarjunior.dev/writing/uptime-monitoring-consecutive-failures.html</link>
-      <guid isPermaLink="true">https://oscarjunior.dev/writing/uptime-monitoring-consecutive-failures.html</guid>
+      <link>https://oscarflaviojr.com/writing/uptime-monitoring-consecutive-failures.html</link>
+      <guid isPermaLink="true">https://oscarflaviojr.com/writing/uptime-monitoring-consecutive-failures.html</guid>
       <pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate>
-      <dc:creator>Oscar Júnior</dc:creator>
+      <dc:creator>Oscar Flávio Jr</dc:creator>
       <category>Software Engineering</category>
       <description>How to build an availability monitor that catches real outages without false alarms: consecutive failures, detection time, states and a C# example.</description>
       <content:encoded><![CDATA[<h2 id="the-false-alarm-problem">The false-alarm problem</h2>
@@ -411,7 +411,7 @@ config.active_record.strict_loading_by_default = true</code></pre>
 <p>An HTTP 200 doesn't guarantee the site works. A few extra checks catch failures the status code hides:</p>
 <ul>
   <li><strong>Expected content:</strong> look for text that only appears on the correct page, to catch error pages served with status 200.</li>
-  <li><strong>Response time:</strong> treat a response above a limit as a failure. A site that takes 20 seconds to respond is, in practice, down. Sudden slowness in Rails applications often comes from <a href="https://oscarjunior.dev/writing/rails-n-plus-one-queries.html">N+1 queries</a> or <a href="https://oscarjunior.dev/writing/postgresql-indexes-explain-analyze.html">missing indexes</a>.</li>
+  <li><strong>Response time:</strong> treat a response above a limit as a failure. A site that takes 20 seconds to respond is, in practice, down. Sudden slowness in Rails applications often comes from <a href="https://oscarflaviojr.com/writing/rails-n-plus-one-queries.html">N+1 queries</a> or <a href="https://oscarflaviojr.com/writing/postgresql-indexes-explain-analyze.html">missing indexes</a>.</li>
   <li><strong>TLS certificate:</strong> alert days in advance when the certificate is close to expiring.</li>
 </ul>
 

@@ -3,30 +3,30 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Consultas N+1 no Rails: identificar e corrigir — Oscar Júnior</title>
+    <title>Consultas N+1 no Rails: identificar e corrigir — Oscar Flávio Jr</title>
     <meta name="description" content="O que é o problema N+1 no Active Record, quando usar includes, preload ou eager_load e como strict_loading impede que ele volte a aparecer.">
-    <link rel="canonical" href="https://oscarjunior.dev/pt/artigos/consultas-n-mais-1-rails.html">
-    <link rel="alternate" hreflang="en" href="https://oscarjunior.dev/writing/rails-n-plus-one-queries.html">
-    <link rel="alternate" hreflang="pt-BR" href="https://oscarjunior.dev/pt/artigos/consultas-n-mais-1-rails.html">
-    <link rel="alternate" hreflang="x-default" href="https://oscarjunior.dev/writing/rails-n-plus-one-queries.html">
+    <link rel="canonical" href="https://oscarflaviojr.com/pt/artigos/consultas-n-mais-1-rails.html">
+    <link rel="alternate" hreflang="en" href="https://oscarflaviojr.com/writing/rails-n-plus-one-queries.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://oscarflaviojr.com/pt/artigos/consultas-n-mais-1-rails.html">
+    <link rel="alternate" hreflang="x-default" href="https://oscarflaviojr.com/writing/rails-n-plus-one-queries.html">
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
-    <meta name="author" content="Oscar Júnior">
+    <meta name="author" content="Oscar Flávio Jr">
     <meta name="color-scheme" content="dark">
     <meta name="theme-color" content="#050507">
-    <meta property="og:site_name" content="Oscar Júnior">
+    <meta property="og:site_name" content="Oscar Flávio Jr">
     <meta property="og:locale" content="pt_BR">
     <meta property="og:locale:alternate" content="en_US">
     <meta property="og:type" content="article">
     <meta property="og:title" content="Consultas N+1 no Rails: como identificar, corrigir e evitar regressões">
     <meta property="og:description" content="O que é o problema N+1 no Active Record, quando usar includes, preload ou eager_load e como strict_loading impede que ele volte a aparecer.">
-    <meta property="og:url" content="https://oscarjunior.dev/pt/artigos/consultas-n-mais-1-rails.html">
-    <meta property="og:image" content="https://oscarjunior.dev/assets/og/consultas-n-mais-1-rails.png">
+    <meta property="og:url" content="https://oscarflaviojr.com/pt/artigos/consultas-n-mais-1-rails.html">
+    <meta property="og:image" content="https://oscarflaviojr.com/assets/og/consultas-n-mais-1-rails.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Consultas N+1 no Rails: como identificar, corrigir e evitar regressões">
     <meta property="article:published_time" content="2026-11-30T09:00:00-03:00">
     <meta property="article:modified_time" content="2026-11-30T09:00:00-03:00">
-    <meta property="article:author" content="https://oscarjunior.dev/pt/sobre.html">
+    <meta property="article:author" content="https://oscarflaviojr.com/pt/sobre.html">
     <meta property="article:section" content="Engenharia de Software">
     <meta property="article:tag" content="Ruby on Rails">
     <meta property="article:tag" content="Active Record">
@@ -35,15 +35,15 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Consultas N+1 no Rails: como identificar, corrigir e evitar regressões">
     <meta name="twitter:description" content="O que é o problema N+1 no Active Record, quando usar includes, preload ou eager_load e como strict_loading impede que ele volte a aparecer.">
-    <meta name="twitter:image" content="https://oscarjunior.dev/assets/og/consultas-n-mais-1-rails.png">
+    <meta name="twitter:image" content="https://oscarflaviojr.com/assets/og/consultas-n-mais-1-rails.png">
     <meta name="twitter:image:alt" content="Consultas N+1 no Rails: como identificar, corrigir e evitar regressões">
-    <link rel="alternate" type="application/rss+xml" title="Oscar Júnior — Artigos" href="https://oscarjunior.dev/pt/feed.xml">
+    <link rel="alternate" type="application/rss+xml" title="Oscar Flávio Jr — Artigos" href="https://oscarflaviojr.com/pt/feed.xml">
     <link rel="author" href="/pt/sobre.html">
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
-    <link rel="stylesheet" href="/assets/css/main.css?v=af62a0f5">
+    <link rel="stylesheet" href="/assets/css/main.css?v=1c8c5266">
     <script src="/assets/js/site.js?v=ad8f795a" defer></script>
     <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.xml","/*.txt"]}}]},"eagerness":"moderate"}]}</script>
     <script type="application/ld+json">
@@ -52,32 +52,33 @@
   "@graph": [
     {
       "@type": "WebSite",
-      "@id": "https://oscarjunior.dev/#website",
-      "url": "https://oscarjunior.dev/",
-      "name": "Oscar Júnior",
-      "description": "Personal website and technical writing of Oscar Júnior, Software Engineer and AI Engineer.",
+      "@id": "https://oscarflaviojr.com/#website",
+      "url": "https://oscarflaviojr.com/",
+      "name": "Oscar Flávio Jr",
+      "description": "Personal website and technical writing of Oscar Flávio Jr, Software Engineer and AI Engineer.",
       "inLanguage": [
         "en",
         "pt-BR"
       ],
       "author": {
-        "@id": "https://oscarjunior.dev/#person"
+        "@id": "https://oscarflaviojr.com/#person"
       },
       "publisher": {
-        "@id": "https://oscarjunior.dev/#person"
+        "@id": "https://oscarflaviojr.com/#person"
       }
     },
     {
       "@type": "Person",
-      "@id": "https://oscarjunior.dev/#person",
-      "name": "Oscar Júnior",
+      "@id": "https://oscarflaviojr.com/#person",
+      "name": "Oscar Flávio Jr",
       "alternateName": [
         "Oscar Flávio Júnior",
-        "Oscar Flávio Jr."
+        "Oscar Júnior"
       ],
       "givenName": "Oscar",
-      "familyName": "Júnior",
-      "url": "https://oscarjunior.dev/about.html",
+      "additionalName": "Flávio",
+      "honorificSuffix": "Jr.",
+      "url": "https://oscarflaviojr.com/about.html",
       "jobTitle": [
         "Engenheiro de Software",
         "Engenheiro de IA"
@@ -136,58 +137,58 @@
     },
     {
       "@type": "WebPage",
-      "@id": "https://oscarjunior.dev/pt/artigos/consultas-n-mais-1-rails.html#webpage",
-      "url": "https://oscarjunior.dev/pt/artigos/consultas-n-mais-1-rails.html",
+      "@id": "https://oscarflaviojr.com/pt/artigos/consultas-n-mais-1-rails.html#webpage",
+      "url": "https://oscarflaviojr.com/pt/artigos/consultas-n-mais-1-rails.html",
       "name": "Consultas N+1 no Rails: como identificar, corrigir e evitar regressões",
       "description": "O que é o problema N+1 no Active Record, quando usar includes, preload ou eager_load e como strict_loading impede que ele volte a aparecer.",
       "inLanguage": "pt-BR",
       "isPartOf": {
-        "@id": "https://oscarjunior.dev/#website"
+        "@id": "https://oscarflaviojr.com/#website"
       },
       "author": {
-        "@id": "https://oscarjunior.dev/#person"
+        "@id": "https://oscarflaviojr.com/#person"
       },
       "primaryImageOfPage": {
         "@type": "ImageObject",
-        "url": "https://oscarjunior.dev/assets/og/consultas-n-mais-1-rails.png",
+        "url": "https://oscarflaviojr.com/assets/og/consultas-n-mais-1-rails.png",
         "width": 1200,
         "height": 630
       },
       "breadcrumb": {
-        "@id": "https://oscarjunior.dev/pt/artigos/consultas-n-mais-1-rails.html#breadcrumb"
+        "@id": "https://oscarflaviojr.com/pt/artigos/consultas-n-mais-1-rails.html#breadcrumb"
       },
       "datePublished": "2026-11-30T09:00:00-03:00",
       "dateModified": "2026-11-30T09:00:00-03:00",
       "mainEntity": {
-        "@id": "https://oscarjunior.dev/pt/artigos/consultas-n-mais-1-rails.html#article"
+        "@id": "https://oscarflaviojr.com/pt/artigos/consultas-n-mais-1-rails.html#article"
       }
     },
     {
       "@type": "BlogPosting",
-      "@id": "https://oscarjunior.dev/pt/artigos/consultas-n-mais-1-rails.html#article",
+      "@id": "https://oscarflaviojr.com/pt/artigos/consultas-n-mais-1-rails.html#article",
       "headline": "Consultas N+1 no Rails: como identificar, corrigir e evitar regressões",
       "alternativeHeadline": "O que é o problema N+1 no Active Record, quando usar includes, preload ou eager_load e como strict_loading impede que ele volte a aparecer.",
       "description": "O que é o problema N+1 no Active Record, quando usar includes, preload ou eager_load e como strict_loading impede que ele volte a aparecer.",
       "abstract": "Uma consulta N+1 acontece quando o código carrega uma lista de registros com uma consulta e depois dispara uma consulta extra para cada registro ao acessar uma associação. No Rails, a correção é carregar a associação antecipadamente com includes, preload ou eager_load; para impedir regressões, ative strict_loading, que gera erro (ou log) sempre que uma associação é carregada de forma preguiçosa.",
-      "url": "https://oscarjunior.dev/pt/artigos/consultas-n-mais-1-rails.html",
+      "url": "https://oscarflaviojr.com/pt/artigos/consultas-n-mais-1-rails.html",
       "mainEntityOfPage": {
-        "@id": "https://oscarjunior.dev/pt/artigos/consultas-n-mais-1-rails.html#webpage"
+        "@id": "https://oscarflaviojr.com/pt/artigos/consultas-n-mais-1-rails.html#webpage"
       },
       "isPartOf": {
-        "@id": "https://oscarjunior.dev/pt/artigos/#blog"
+        "@id": "https://oscarflaviojr.com/pt/artigos/#blog"
       },
       "inLanguage": "pt-BR",
       "datePublished": "2026-11-30T09:00:00-03:00",
       "dateModified": "2026-11-30T09:00:00-03:00",
       "author": {
-        "@id": "https://oscarjunior.dev/#person"
+        "@id": "https://oscarflaviojr.com/#person"
       },
       "publisher": {
-        "@id": "https://oscarjunior.dev/#person"
+        "@id": "https://oscarflaviojr.com/#person"
       },
       "image": {
         "@type": "ImageObject",
-        "url": "https://oscarjunior.dev/assets/og/consultas-n-mais-1-rails.png",
+        "url": "https://oscarflaviojr.com/assets/og/consultas-n-mais-1-rails.png",
         "width": 1200,
         "height": 630
       },
@@ -239,41 +240,41 @@
         }
       ],
       "translationOfWork": {
-        "@id": "https://oscarjunior.dev/writing/rails-n-plus-one-queries.html#article"
+        "@id": "https://oscarflaviojr.com/writing/rails-n-plus-one-queries.html#article"
       },
       "relatedLink": [
-        "https://oscarjunior.dev/pt/artigos/indices-postgresql-explain-analyze.html",
-        "https://oscarjunior.dev/pt/artigos/monitoramento-sites-offline-alertas.html",
-        "https://oscarjunior.dev/pt/artigos/rag-local-com-ollama.html"
+        "https://oscarflaviojr.com/pt/artigos/indices-postgresql-explain-analyze.html",
+        "https://oscarflaviojr.com/pt/artigos/monitoramento-sites-offline-alertas.html",
+        "https://oscarflaviojr.com/pt/artigos/rag-local-com-ollama.html"
       ]
     },
     {
       "@type": "BreadcrumbList",
-      "@id": "https://oscarjunior.dev/pt/artigos/consultas-n-mais-1-rails.html#breadcrumb",
+      "@id": "https://oscarflaviojr.com/pt/artigos/consultas-n-mais-1-rails.html#breadcrumb",
       "itemListElement": [
         {
           "@type": "ListItem",
           "position": 1,
           "name": "Início",
-          "item": "https://oscarjunior.dev/pt/"
+          "item": "https://oscarflaviojr.com/pt/"
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "Artigos",
-          "item": "https://oscarjunior.dev/pt/artigos/"
+          "item": "https://oscarflaviojr.com/pt/artigos/"
         },
         {
           "@type": "ListItem",
           "position": 3,
           "name": "Engenharia de Software",
-          "item": "https://oscarjunior.dev/pt/artigos/categoria/engenharia-de-software.html"
+          "item": "https://oscarflaviojr.com/pt/artigos/categoria/engenharia-de-software.html"
         },
         {
           "@type": "ListItem",
           "position": 4,
           "name": "Consultas N+1 no Rails: como identificar, corrigir e evitar regressões",
-          "item": "https://oscarjunior.dev/pt/artigos/consultas-n-mais-1-rails.html"
+          "item": "https://oscarflaviojr.com/pt/artigos/consultas-n-mais-1-rails.html"
         }
       ]
     }
@@ -286,7 +287,7 @@
     <div class="progress" aria-hidden="true"></div>
     <header class="site-header" data-header>
       <div class="container site-header__inner">
-        <a class="brand" href="/pt/"><span class="brand__mark" aria-hidden="true">OJ</span><span class="brand__name">Oscar Júnior</span></a>
+        <a class="brand" href="/pt/"><span class="brand__mark" aria-hidden="true">OF</span><span class="brand__name">Oscar Flávio Jr</span></a>
         <nav class="site-nav" aria-label="Principal">
           <ul>
               <li><a href="/pt/artigos/" aria-current="page">Artigos</a></li>
@@ -319,7 +320,7 @@
           <h1>Consultas N+1 no Rails: como identificar, corrigir e evitar regressões</h1>
           <p class="lead">O que é o problema N+1 no Active Record, quando usar includes, preload ou eager_load e como strict_loading impede que ele volte a aparecer.</p>
           <div class="feature-meta">
-            <span class="byline__author"><span class="avatar" aria-hidden="true">OJ</span><span>Por <a href="/pt/sobre.html" rel="author"><span>Oscar Júnior</span></a></span></span>
+            <span class="byline__author"><span class="avatar" aria-hidden="true">OF</span><span>Por <a href="/pt/sobre.html" rel="author"><span>Oscar Flávio Jr</span></a></span></span>
             <dl>
               <div><dt>Publicado</dt><dd><time datetime="2026-11-30T09:00:00-03:00">30 de novembro de 2026</time></dd></div>
               <div><dt>Atualizado</dt><dd><time datetime="2026-11-30T09:00:00-03:00">30 de novembro de 2026</time></dd></div>
@@ -437,10 +438,10 @@ config.active_record.strict_loading_by_default = true</code></pre>
             <footer class="article-end">
               <div class="share" aria-label="Compartilhar">
                 <span class="share__label">Compartilhar</span>
-                <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Foscarjunior.dev%2Fpt%2Fartigos%2Fconsultas-n-mais-1-rails.html" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#linkedin"></use></svg> LinkedIn</a>
-                <a href="https://x.com/intent/post?url=https%3A%2F%2Foscarjunior.dev%2Fpt%2Fartigos%2Fconsultas-n-mais-1-rails.html&amp;text=Consultas%20N%2B1%20no%20Rails%3A%20como%20identificar%2C%20corrigir%20e%20evitar%20regress%C3%B5es" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#x"></use></svg> X</a>
-                <a href="mailto:?subject=Consultas%20N%2B1%20no%20Rails%3A%20como%20identificar%2C%20corrigir%20e%20evitar%20regress%C3%B5es&amp;body=https%3A%2F%2Foscarjunior.dev%2Fpt%2Fartigos%2Fconsultas-n-mais-1-rails.html"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#mail"></use></svg> E-mail</a>
-                <button type="button" data-copy-link="https://oscarjunior.dev/pt/artigos/consultas-n-mais-1-rails.html" data-copied="Link copiado" hidden><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#link"></use></svg> <span>Copiar link</span></button>
+                <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Foscarflaviojr.com%2Fpt%2Fartigos%2Fconsultas-n-mais-1-rails.html" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#linkedin"></use></svg> LinkedIn</a>
+                <a href="https://x.com/intent/post?url=https%3A%2F%2Foscarflaviojr.com%2Fpt%2Fartigos%2Fconsultas-n-mais-1-rails.html&amp;text=Consultas%20N%2B1%20no%20Rails%3A%20como%20identificar%2C%20corrigir%20e%20evitar%20regress%C3%B5es" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#x"></use></svg> X</a>
+                <a href="mailto:?subject=Consultas%20N%2B1%20no%20Rails%3A%20como%20identificar%2C%20corrigir%20e%20evitar%20regress%C3%B5es&amp;body=https%3A%2F%2Foscarflaviojr.com%2Fpt%2Fartigos%2Fconsultas-n-mais-1-rails.html"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#mail"></use></svg> E-mail</a>
+                <button type="button" data-copy-link="https://oscarflaviojr.com/pt/artigos/consultas-n-mais-1-rails.html" data-copied="Link copiado" hidden><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#link"></use></svg> <span>Copiar link</span></button>
               </div>
 
               <section class="references" aria-labelledby="references">
@@ -464,9 +465,9 @@ config.active_record.strict_loading_by_default = true</code></pre>
               </section>
 
               <section class="author-card" aria-labelledby="author">
-                <span class="avatar" aria-hidden="true">OJ</span>
+                <span class="avatar" aria-hidden="true">OF</span>
                 <div>
-                  <h2 id="author"><a href="/pt/sobre.html" rel="author">Oscar Júnior</a></h2>
+                  <h2 id="author"><a href="/pt/sobre.html" rel="author">Oscar Flávio Jr</a></h2>
                   <p>Engenheiro de Software na ILoveMyJob, no Brasil. Constrói produtos de software de ponta a ponta com Ruby on Rails, Go, Python e PostgreSQL, e trabalha com IA além de simples chamadas de API.</p>
                   <p class="link-row">
                     <a class="link-arrow" href="/pt/sobre.html">Mais sobre o Oscar <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a>
@@ -527,7 +528,7 @@ config.active_record.strict_loading_by_default = true</code></pre>
       <div class="container">
         <div class="site-footer__grid">
           <div class="site-footer__about">
-            <a class="brand" href="/pt/"><span class="brand__mark" aria-hidden="true">OJ</span><span class="brand__name">Oscar Júnior</span></a>
+            <a class="brand" href="/pt/"><span class="brand__mark" aria-hidden="true">OF</span><span class="brand__name">Oscar Flávio Jr</span></a>
             <p>Engenheiro de Software e Engenheiro de IA no Brasil, escrevendo sobre como construir produtos de software e sistemas inteligentes.</p>
           </div>
           <nav aria-label="Site">
@@ -548,17 +549,9 @@ config.active_record.strict_loading_by_default = true</code></pre>
               <li><a href="mailto:oscarflaviojur@gmail.com">E-mail</a></li>
             </ul>
           </div>
-          <div>
-            <h2>Acompanhe</h2>
-            <ul>
-              <li><a href="/pt/feed.xml">Feed RSS</a></li>
-              <li><a href="/llms.txt">llms.txt</a></li>
-              <li><a href="/sitemap.xml">Sitemap</a></li>
-            </ul>
-          </div>
         </div>
         <div class="site-footer__base">
-          <p>© 2026 Oscar Júnior · oscarjunior.dev</p>
+          <p>© 2026 Oscar Flávio Jr · oscarflaviojr.com</p>
           <p>HTML estático, CSS e um pouco de JavaScript. Sem rastreadores.</p>
         </div>
       </div>

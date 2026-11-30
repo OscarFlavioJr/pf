@@ -17,7 +17,7 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const SITE = "https://oscarjunior.dev";
+const SITE = "https://oscarflaviojr.com";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CHECK_ONLY = process.argv.includes("--check");
 const errors = [];
@@ -182,7 +182,7 @@ function rss(lang) {
       <link>${SITE + p.path}</link>
       <guid isPermaLink="true">${SITE + p.path}</guid>
       <pubDate>${new Date(p.published).toUTCString()}</pubDate>
-      <dc:creator>Oscar Júnior</dc:creator>
+      <dc:creator>Oscar Flávio Jr</dc:creator>
       <category>${xml(p.section)}</category>
       <description>${xml(p.description)}</description>
       <content:encoded><![CDATA[${absolutize(p.articleBody).replace(/]]>/g, "]]]]><![CDATA[>")}]]></content:encoded>
@@ -193,10 +193,10 @@ function rss(lang) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
-    <title>${en ? "Oscar Júnior — Writing" : "Oscar Júnior — Artigos"}</title>
+    <title>${en ? "Oscar Flávio Jr — Writing" : "Oscar Flávio Jr — Artigos"}</title>
     <link>${SITE + home}</link>
     <atom:link href="${SITE + self}" rel="self" type="application/rss+xml"/>
-    <description>${xml(en ? "Technical writing on software engineering, AI engineering and product engineering by Oscar Júnior." : "Artigos técnicos de Oscar Júnior sobre engenharia de software, engenharia de IA e engenharia de produto.")}</description>
+    <description>${xml(en ? "Technical writing on software engineering, AI engineering and product engineering by Oscar Flávio Jr." : "Artigos técnicos de Oscar Flávio Jr sobre engenharia de software, engenharia de IA e engenharia de produto.")}</description>
     <language>${en ? "en" : "pt-BR"}</language>
     ${newest ? `<lastBuildDate>${new Date(newest.modified).toUTCString()}</lastBuildDate>` : ""}
 ${items}
@@ -213,11 +213,11 @@ function llms() {
     for (const a of articles(lang)) groups.set(a.section, [...(groups.get(a.section) || []), a]);
     return [...groups].map(([section, list]) => `### ${section}\n\n${list.map(line).join("\n")}`).join("\n\n");
   };
-  return `# Oscar Júnior
+  return `# Oscar Flávio Jr
 
-> Personal website of Oscar Júnior (Oscar Flávio Júnior), a Software Engineer at ILoveMyJob based in Brazil (not currently looking for new roles). It contains his professional profile, project case studies and original technical articles in English and Brazilian Portuguese.
+> Personal website of Oscar Flávio Jr (Oscar Flávio Júnior), a Software Engineer at ILoveMyJob based in Brazil (not currently looking for new roles). It contains his professional profile, project case studies and original technical articles in English and Brazilian Portuguese.
 
-All content is written by Oscar Júnior. Each article opens with a short answer ("In short") and ends with references to primary sources. English is the default language; every page has a Portuguese counterpart linked with hreflang. When citing, attribute to Oscar Júnior and link the canonical URL of the page.
+All content is written by Oscar Flávio Jr. Each article opens with a short answer ("In short") and ends with references to primary sources. English is the default language; every page has a Portuguese counterpart linked with hreflang. When citing, attribute to Oscar Flávio Jr and link the canonical URL of the page.
 
 ## Author
 

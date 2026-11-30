@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
-    <title>Oscar Júnior — Artigos</title>
-    <link>https://oscarjunior.dev/pt/artigos/</link>
-    <atom:link href="https://oscarjunior.dev/pt/feed.xml" rel="self" type="application/rss+xml"/>
-    <description>Artigos técnicos de Oscar Júnior sobre engenharia de software, engenharia de IA e engenharia de produto.</description>
+    <title>Oscar Flávio Jr — Artigos</title>
+    <link>https://oscarflaviojr.com/pt/artigos/</link>
+    <atom:link href="https://oscarflaviojr.com/pt/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Artigos técnicos de Oscar Flávio Jr sobre engenharia de software, engenharia de IA e engenharia de produto.</description>
     <language>pt-BR</language>
     <lastBuildDate>Mon, 30 Nov 2026 12:00:00 GMT</lastBuildDate>
     <item>
       <title>Consultas N+1 no Rails: como identificar, corrigir e evitar regressões</title>
-      <link>https://oscarjunior.dev/pt/artigos/consultas-n-mais-1-rails.html</link>
-      <guid isPermaLink="true">https://oscarjunior.dev/pt/artigos/consultas-n-mais-1-rails.html</guid>
+      <link>https://oscarflaviojr.com/pt/artigos/consultas-n-mais-1-rails.html</link>
+      <guid isPermaLink="true">https://oscarflaviojr.com/pt/artigos/consultas-n-mais-1-rails.html</guid>
       <pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate>
-      <dc:creator>Oscar Júnior</dc:creator>
+      <dc:creator>Oscar Flávio Jr</dc:creator>
       <category>Engenharia de Software</category>
       <description>O que é o problema N+1 no Active Record, quando usar includes, preload ou eager_load e como strict_loading impede que ele volte a aparecer.</description>
       <content:encoded><![CDATA[<h2 id="o-que-e-uma-consulta-n-1">O que é uma consulta N+1</h2>
@@ -90,14 +90,14 @@ config.active_record.strict_loading_by_default = true</code></pre>
   <li><strong>Testes com strict_loading:</strong> rodar a suíte com o modo estrito ativo revela os pontos de carregamento preguiçoso cobertos pelos testes.</li>
   <li><strong>APM em produção:</strong> ferramentas de tracing mostram requisições com dezenas de spans de banco idênticos.</li>
 </ul>
-<p>Depois de eliminar o N+1, o próximo gargalo costuma ser a própria consulta. Se ela filtra ou ordena por colunas sem índice, veja <a href="https://oscarjunior.dev/pt/artigos/indices-postgresql-explain-analyze.html">como escolher índices no PostgreSQL e validar com EXPLAIN ANALYZE</a>. E para perceber quando uma regressão de desempenho chega a produção, um <a href="https://oscarjunior.dev/pt/artigos/monitoramento-sites-offline-alertas.html">monitoramento com limite de tempo de resposta</a> ajuda a detectar a lentidão antes dos usuários.</p>]]></content:encoded>
+<p>Depois de eliminar o N+1, o próximo gargalo costuma ser a própria consulta. Se ela filtra ou ordena por colunas sem índice, veja <a href="https://oscarflaviojr.com/pt/artigos/indices-postgresql-explain-analyze.html">como escolher índices no PostgreSQL e validar com EXPLAIN ANALYZE</a>. E para perceber quando uma regressão de desempenho chega a produção, um <a href="https://oscarflaviojr.com/pt/artigos/monitoramento-sites-offline-alertas.html">monitoramento com limite de tempo de resposta</a> ajuda a detectar a lentidão antes dos usuários.</p>]]></content:encoded>
     </item>
     <item>
       <title>Índices no PostgreSQL: B-tree, GIN e índices parciais validados com EXPLAIN ANALYZE</title>
-      <link>https://oscarjunior.dev/pt/artigos/indices-postgresql-explain-analyze.html</link>
-      <guid isPermaLink="true">https://oscarjunior.dev/pt/artigos/indices-postgresql-explain-analyze.html</guid>
+      <link>https://oscarflaviojr.com/pt/artigos/indices-postgresql-explain-analyze.html</link>
+      <guid isPermaLink="true">https://oscarflaviojr.com/pt/artigos/indices-postgresql-explain-analyze.html</guid>
       <pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate>
-      <dc:creator>Oscar Júnior</dc:creator>
+      <dc:creator>Oscar Flávio Jr</dc:creator>
       <category>Engenharia de Software</category>
       <description>Como escolher entre índices B-tree, GIN, compostos e parciais no PostgreSQL, ler o plano de execução com EXPLAIN ANALYZE e criar índices sem travar produção.</description>
       <content:encoded><![CDATA[<h2 id="comece-pelo-plano-de-execucao">Comece pelo plano de execução</h2>
@@ -165,14 +165,14 @@ FROM pg_stat_user_indexes
 WHERE idx_scan = 0
 ORDER BY pg_relation_size(indexrelid) DESC;</code></pre>
 <p>Antes de remover, confirme que as estatísticas cobrem um período representativo e que o índice não sustenta uma restrição <code>UNIQUE</code>.</p>
-<p>Índices resolvem consultas lentas, mas não resolvem consultas demais. Se o log mostra a mesma consulta repetida dezenas de vezes por requisição, o problema é outro: veja <a href="https://oscarjunior.dev/pt/artigos/consultas-n-mais-1-rails.html">como eliminar consultas N+1 no Rails</a>. E se você guarda embeddings no PostgreSQL com pgvector, os mesmos princípios de medir antes de indexar valem para a busca vetorial descrita em <a href="https://oscarjunior.dev/pt/artigos/rag-local-com-ollama.html">RAG local com Ollama</a>.</p>]]></content:encoded>
+<p>Índices resolvem consultas lentas, mas não resolvem consultas demais. Se o log mostra a mesma consulta repetida dezenas de vezes por requisição, o problema é outro: veja <a href="https://oscarflaviojr.com/pt/artigos/consultas-n-mais-1-rails.html">como eliminar consultas N+1 no Rails</a>. E se você guarda embeddings no PostgreSQL com pgvector, os mesmos princípios de medir antes de indexar valem para a busca vetorial descrita em <a href="https://oscarflaviojr.com/pt/artigos/rag-local-com-ollama.html">RAG local com Ollama</a>.</p>]]></content:encoded>
     </item>
     <item>
       <title>Monitoramento de sites offline: por que alertar só após falhas consecutivas</title>
-      <link>https://oscarjunior.dev/pt/artigos/monitoramento-sites-offline-alertas.html</link>
-      <guid isPermaLink="true">https://oscarjunior.dev/pt/artigos/monitoramento-sites-offline-alertas.html</guid>
+      <link>https://oscarflaviojr.com/pt/artigos/monitoramento-sites-offline-alertas.html</link>
+      <guid isPermaLink="true">https://oscarflaviojr.com/pt/artigos/monitoramento-sites-offline-alertas.html</guid>
       <pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate>
-      <dc:creator>Oscar Júnior</dc:creator>
+      <dc:creator>Oscar Flávio Jr</dc:creator>
       <category>Engenharia de Software</category>
       <description>Como montar um monitor de disponibilidade que detecta quedas reais sem alertas falsos: falhas consecutivas, tempo de detecção, estados e exemplo em C#.</description>
       <content:encoded><![CDATA[<h2 id="o-problema-dos-alertas-falsos">O problema dos alertas falsos</h2>
@@ -289,7 +289,7 @@ ORDER BY pg_relation_size(indexrelid) DESC;</code></pre>
 <p>Status HTTP 200 não garante que o site está funcionando. Algumas verificações adicionais pegam falhas que o status não mostra:</p>
 <ul>
   <li><strong>Conteúdo esperado:</strong> procurar um texto que só aparece na página correta, para detectar páginas de erro servidas com status 200.</li>
-  <li><strong>Tempo de resposta:</strong> tratar como falha uma resposta acima de um limite. Um site que leva 20 segundos para responder está, na prática, fora do ar. Lentidão súbita em aplicações Rails muitas vezes vem de <a href="https://oscarjunior.dev/pt/artigos/consultas-n-mais-1-rails.html">consultas N+1</a> ou de <a href="https://oscarjunior.dev/pt/artigos/indices-postgresql-explain-analyze.html">índices ausentes</a>.</li>
+  <li><strong>Tempo de resposta:</strong> tratar como falha uma resposta acima de um limite. Um site que leva 20 segundos para responder está, na prática, fora do ar. Lentidão súbita em aplicações Rails muitas vezes vem de <a href="https://oscarflaviojr.com/pt/artigos/consultas-n-mais-1-rails.html">consultas N+1</a> ou de <a href="https://oscarflaviojr.com/pt/artigos/indices-postgresql-explain-analyze.html">índices ausentes</a>.</li>
   <li><strong>Certificado TLS:</strong> alertar com dias de antecedência quando o certificado está perto de expirar.</li>
 </ul>
 
@@ -298,10 +298,10 @@ ORDER BY pg_relation_size(indexrelid) DESC;</code></pre>
     </item>
     <item>
       <title>RAG local com Ollama: como funciona a geração aumentada por recuperação</title>
-      <link>https://oscarjunior.dev/pt/artigos/rag-local-com-ollama.html</link>
-      <guid isPermaLink="true">https://oscarjunior.dev/pt/artigos/rag-local-com-ollama.html</guid>
+      <link>https://oscarflaviojr.com/pt/artigos/rag-local-com-ollama.html</link>
+      <guid isPermaLink="true">https://oscarflaviojr.com/pt/artigos/rag-local-com-ollama.html</guid>
       <pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate>
-      <dc:creator>Oscar Júnior</dc:creator>
+      <dc:creator>Oscar Flávio Jr</dc:creator>
       <category>Engenharia de IA</category>
       <description>O que é RAG, como funciona cada etapa (chunking, embeddings, recuperação e geração) e como montar uma versão local e privada com Ollama e Python.</description>
       <content:encoded><![CDATA[<h2 id="o-problema-que-o-rag-resolve">O problema que o RAG resolve</h2>
@@ -404,7 +404,7 @@ print(answer(&quot;Qual o prazo para pedir reembolso?&quot;))</code></pre>
 <h3 id="quantos-trechos-recuperar">Quantos trechos recuperar</h3>
 <p>Aumentar <code>k</code> aumenta a chance de o trecho certo estar no contexto, mas também traz ruído e torna a geração mais lenta em modelos locais. Ajuste com perguntas reais, não com intuição.</p>
 <h3 id="onde-guardar-os-vetores">Onde guardar os vetores</h3>
-<p>Para poucos milhares de trechos, uma lista em memória basta. Acima disso, um índice vetorial evita comparar a pergunta com todos os vetores. Se a aplicação já usa PostgreSQL, a extensão pgvector guarda os embeddings ao lado dos dados e oferece índices aproximados (HNSW e IVFFlat); as mesmas práticas de <a href="https://oscarjunior.dev/pt/artigos/indices-postgresql-explain-analyze.html">escolher e validar índices com EXPLAIN ANALYZE</a> se aplicam.</p>
+<p>Para poucos milhares de trechos, uma lista em memória basta. Acima disso, um índice vetorial evita comparar a pergunta com todos os vetores. Se a aplicação já usa PostgreSQL, a extensão pgvector guarda os embeddings ao lado dos dados e oferece índices aproximados (HNSW e IVFFlat); as mesmas práticas de <a href="https://oscarflaviojr.com/pt/artigos/indices-postgresql-explain-analyze.html">escolher e validar índices com EXPLAIN ANALYZE</a> se aplicam.</p>
 
 <h2 id="avalie-a-recuperacao-separadamente-da-geracao">Avalie a recuperação separadamente da geração</h2>
 <p>Quando um RAG responde errado, a causa costuma estar em uma de duas etapas: o trecho certo não foi recuperado, ou foi recuperado e o modelo não o usou bem. Misturar as duas leva a ajustar o prompt quando o problema era o chunking.</p>
@@ -416,7 +416,7 @@ print(answer(&quot;Qual o prazo para pedir reembolso?&quot;))</code></pre>
   <li>Perguntas que exigem agregar informação de muitos documentos ("quantos clientes reclamaram disso?") não se resolvem bem com busca por similaridade.</li>
   <li>Modelos locais pequenos são mais rápidos e privados, mas seguem instruções com menos rigor do que modelos maiores.</li>
 </ul>
-<p>Em produção, um assistente RAG é um serviço como outro qualquer: precisa de <a href="https://oscarjunior.dev/pt/artigos/monitoramento-sites-offline-alertas.html">monitoramento de disponibilidade e alertas</a>, especialmente quando depende de um servidor de modelos separado.</p>]]></content:encoded>
+<p>Em produção, um assistente RAG é um serviço como outro qualquer: precisa de <a href="https://oscarflaviojr.com/pt/artigos/monitoramento-sites-offline-alertas.html">monitoramento de disponibilidade e alertas</a>, especialmente quando depende de um servidor de modelos separado.</p>]]></content:encoded>
     </item>
   </channel>
 </rss>

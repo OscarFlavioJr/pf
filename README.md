@@ -1,7 +1,7 @@
-# oscarjunior.dev
+# oscarflaviojr.com
 
-Personal website and technical publication of Oscar Júnior: plain HTML, CSS and a little vanilla JavaScript,
-served by GitHub Pages at **https://oscarjunior.dev**. There is no framework, no dependency and no build step:
+Personal website and technical publication of Oscar Flávio Jr: plain HTML, CSS and a little vanilla JavaScript,
+served by GitHub Pages at **https://oscarflaviojr.com**. There is no framework, no dependency and no build step:
 every file in this repository is published exactly as it is.
 
 ## Structure
@@ -26,7 +26,7 @@ Shared files:
 - `robots.txt`, `sitemap.xml`, `feed.xml`, `pt/feed.xml`, `llms.txt`, `CNAME`, `404.html`.
 
 Every page carries its own `<head>`: title, description, canonical URL, `hreflang` pair, Open Graph and
-Twitter/X tags, and a JSON-LD `@graph`. The author is always the same entity, `https://oscarjunior.dev/#person`.
+Twitter/X tags, and a JSON-LD `@graph`. The author is always the same entity, `https://oscarflaviojr.com/#person`.
 
 ## Publishing an article
 
@@ -72,14 +72,14 @@ Then open http://localhost:8000. Root-relative links (`/writing/`) need the site
 ## Deployment (GitHub Pages)
 
 1. In the repository settings, under **Pages**, deploy from the `main` branch, folder `/ (root)`.
-2. Configure DNS for `oscarjunior.dev` **before** pushing the `CNAME` file. Otherwise the github.io address starts
+2. Configure DNS for `oscarflaviojr.com` **before** pushing the `CNAME` file. Otherwise the github.io address starts
    redirecting to a domain that doesn't resolve yet:
    - apex `A` records: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
    - apex `AAAA` records: `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`
    - `www` `CNAME` → `oscarflaviojr.github.io`
-3. In **Pages**, set the custom domain to `oscarjunior.dev` and enable **Enforce HTTPS** once the certificate is issued.
+3. In **Pages**, set the custom domain to `oscarflaviojr.com` and enable **Enforce HTTPS** once the certificate is issued.
    `.dev` domains require HTTPS, which GitHub Pages provides.
-4. Submit `https://oscarjunior.dev/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
+4. Submit `https://oscarflaviojr.com/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
 
 ## Maintaining the Now page
 
