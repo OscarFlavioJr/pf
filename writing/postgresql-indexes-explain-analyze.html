@@ -3,18 +3,46 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-57TK6DM5"></script>
     <script>
+      // Theme: the saved choice, otherwise the system setting. Runs before paint to avoid a flash.
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('theme'); } catch (e) {}
+        var system = matchMedia('(prefers-color-scheme: light)');
+        document.documentElement.dataset.theme = saved || (system.matches ? 'light' : 'dark');
+        if (!saved) system.addEventListener('change', function (e) {
+          try { if (localStorage.getItem('theme')) return; } catch (x) {}
+          document.documentElement.dataset.theme = e.matches ? 'light' : 'dark';
+        });
+      })();
+    </script>
+    <script>
+      // Analytics (Google Tag Manager, Microsoft Clarity) load only after the visitor accepts.
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-    </script>
-    <script type="text/javascript">
-      (function(c,l,a,r,i,t,y){
-          c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-          t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-          y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-      })(window, document, "clarity", "script", "zluenpf4c3");
+      gtag('consent', 'default', {analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
+      window.loadAnalytics = function () {
+        if (window.analyticsLoaded) return;
+        window.analyticsLoaded = true;
+        var start = function () {
+          gtag('consent', 'update', {analytics_storage: 'granted'});
+          gtag('js', new Date());
+          var gtm = document.createElement('script');
+          gtm.async = true;
+          gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-57TK6DM5';
+          document.head.appendChild(gtm);
+          (function(c,l,a,r,i,t,y){
+              c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+              t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+              y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+          })(window, document, "clarity", "script", "zluenpf4c3");
+          window.clarity('consentv2', {ad_Storage: 'denied', analytics_Storage: 'granted'});
+        };
+        // Prerendered pages wait until the visitor actually opens them.
+        if (document.prerendering) document.addEventListener('prerenderingchange', start, {once: true});
+        else start();
+      };
+      try { if (localStorage.getItem('consent') === 'granted') window.loadAnalytics(); } catch (e) {}
     </script>
     <title>PostgreSQL Indexes: B-tree, GIN and Partial Indexes — Oscar Flávio Jr</title>
     <meta name="description" content="How to choose between B-tree, GIN, composite and partial indexes in PostgreSQL, read the plan with EXPLAIN ANALYZE, and create indexes without locking production.">
@@ -24,8 +52,9 @@
     <link rel="alternate" hreflang="x-default" href="https://oscarflaviojr.com/writing/postgresql-indexes-explain-analyze.html">
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
     <meta name="author" content="Oscar Flávio Jr">
-    <meta name="color-scheme" content="dark">
-    <meta name="theme-color" content="#050507">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
     <meta property="og:site_name" content="Oscar Flávio Jr">
     <meta property="og:locale" content="en_US">
     <meta property="og:locale:alternate" content="pt_BR">
@@ -52,12 +81,14 @@
     <meta name="twitter:image:alt" content="PostgreSQL indexes: B-tree, GIN and partial indexes, validated with EXPLAIN ANALYZE">
     <link rel="alternate" type="application/rss+xml" title="Oscar Flávio Jr — Writing" href="https://oscarflaviojr.com/feed.xml">
     <link rel="author" href="/about.html">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
-    <link rel="stylesheet" href="/assets/css/main.css?v=1c8c5266">
-    <script src="/assets/js/site.js?v=ad8f795a" defer></script>
+    <link rel="stylesheet" href="/assets/css/main.css?v=5d8d0d9d">
+    <script src="/assets/js/site.js?v=4d1cc9c1" defer></script>
     <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.xml","/*.txt"]}}]},"eagerness":"moderate"}]}</script>
     <script type="application/ld+json">
 {
@@ -327,7 +358,7 @@
     <div class="progress" aria-hidden="true"></div>
     <header class="site-header" data-header>
       <div class="container site-header__inner">
-        <a class="brand" href="/"><span class="brand__mark" aria-hidden="true">OF</span><span class="brand__name">Oscar Flávio Jr</span></a>
+        <a class="brand" href="/"><span class="brand__name">Oscar Flávio Jr</span></a>
         <nav class="site-nav" aria-label="Main">
           <ul>
               <li><a href="/writing/" aria-current="page">Writing</a></li>
@@ -338,6 +369,7 @@
           </ul>
         </nav>
         <div class="site-tools">
+          <button class="theme-toggle" type="button" data-theme-toggle hidden aria-label="Switch light or dark mode"><svg class="icon theme-toggle__sun" aria-hidden="true"><use href="/assets/icons.svg#sun"></use></svg><svg class="icon theme-toggle__moon" aria-hidden="true"><use href="/assets/icons.svg#moon"></use></svg></button>
           <a class="lang-switch" href="/pt/artigos/indices-postgresql-explain-analyze.html" hreflang="pt-BR" lang="pt-BR" aria-label="Ler esta página em português">PT</a>
         </div>
       </div>
@@ -562,7 +594,7 @@ ORDER BY pg_relation_size(indexrelid) DESC;</code></pre>
       <div class="container">
         <div class="site-footer__grid">
           <div class="site-footer__about">
-            <a class="brand" href="/"><span class="brand__mark" aria-hidden="true">OF</span><span class="brand__name">Oscar Flávio Jr</span></a>
+            <a class="brand" href="/"><span class="brand__name">Oscar Flávio Jr</span></a>
             <p>Software Engineer and AI Engineer based in Brazil, writing about building software products and intelligent systems.</p>
           </div>
           <nav aria-label="Site">
@@ -586,9 +618,17 @@ ORDER BY pg_relation_size(indexrelid) DESC;</code></pre>
         </div>
         <div class="site-footer__base">
           <p>© 2026 Oscar Flávio Jr · oscarflaviojr.com</p>
-          <p>Static HTML, CSS and a little JavaScript. No trackers.</p>
+          <p>Static HTML, CSS and a little JavaScript. <button class="footer-link" type="button" data-consent-open hidden>Cookie preferences</button></p>
         </div>
       </div>
     </footer>
+    <section class="consent" data-consent hidden aria-labelledby="consent-title">
+      <h2 class="consent__title" id="consent-title">Cookies</h2>
+      <p>May I use Google Tag Manager and Microsoft Clarity to see how this site is used? They set cookies and record how pages are used, such as clicks and scrolling. Nothing loads unless you accept.</p>
+      <div class="consent__actions">
+        <button class="pill pill--ghost" type="button" data-consent-choice="denied">Decline</button>
+        <button class="pill" type="button" data-consent-choice="granted">Accept</button>
+      </div>
+    </section>
   </body>
 </html>

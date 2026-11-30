@@ -86,6 +86,16 @@ Then open http://localhost:8000. Root-relative links (`/writing/`) need the site
 `now.html` and `pt/agora.html` are written by hand. Update the text and both visible "Updated" dates whenever focus
 changes. Every few months is fine.
 
+## Themes, consent and icons
+
+- **Light and dark.** Colors are tokens at the top of `assets/css/main.css`; `:root[data-theme="light"]` (and the
+  `prefers-color-scheme` fallback for visitors without JavaScript) redefines them. A tiny script in each page's `<head>`
+  sets `data-theme` from the saved choice or the system setting before paint; the header button flips it and saves it.
+  Case-study heroes (`.feature-head`) keep the dark palette in both themes.
+- **Analytics.** Google Tag Manager and Microsoft Clarity load only after the visitor accepts the cookie banner
+  (`window.loadAnalytics` in `<head>`, banner logic in `assets/js/site.js`). Google Consent Mode starts denied.
+- **Icons.** `assets/favicon.svg` (vector), `favicon.ico` (16/32/48) and `assets/apple-touch-icon.png` (180).
+
 ## Motion
 
 The site feels like an app without being one:

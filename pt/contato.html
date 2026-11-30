@@ -3,18 +3,46 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-57TK6DM5"></script>
     <script>
+      // Theme: the saved choice, otherwise the system setting. Runs before paint to avoid a flash.
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('theme'); } catch (e) {}
+        var system = matchMedia('(prefers-color-scheme: light)');
+        document.documentElement.dataset.theme = saved || (system.matches ? 'light' : 'dark');
+        if (!saved) system.addEventListener('change', function (e) {
+          try { if (localStorage.getItem('theme')) return; } catch (x) {}
+          document.documentElement.dataset.theme = e.matches ? 'light' : 'dark';
+        });
+      })();
+    </script>
+    <script>
+      // Analytics (Google Tag Manager, Microsoft Clarity) load only after the visitor accepts.
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-    </script>
-    <script type="text/javascript">
-      (function(c,l,a,r,i,t,y){
-          c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-          t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-          y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-      })(window, document, "clarity", "script", "zluenpf4c3");
+      gtag('consent', 'default', {analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
+      window.loadAnalytics = function () {
+        if (window.analyticsLoaded) return;
+        window.analyticsLoaded = true;
+        var start = function () {
+          gtag('consent', 'update', {analytics_storage: 'granted'});
+          gtag('js', new Date());
+          var gtm = document.createElement('script');
+          gtm.async = true;
+          gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-57TK6DM5';
+          document.head.appendChild(gtm);
+          (function(c,l,a,r,i,t,y){
+              c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+              t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+              y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+          })(window, document, "clarity", "script", "zluenpf4c3");
+          window.clarity('consentv2', {ad_Storage: 'denied', analytics_Storage: 'granted'});
+        };
+        // Prerendered pages wait until the visitor actually opens them.
+        if (document.prerendering) document.addEventListener('prerenderingchange', start, {once: true});
+        else start();
+      };
+      try { if (localStorage.getItem('consent') === 'granted') window.loadAnalytics(); } catch (e) {}
     </script>
     <title>Contato — Oscar Flávio Jr</title>
     <meta name="description" content="Como falar com Oscar Flávio Jr por e-mail, LinkedIn ou GitHub para conversar sobre engenharia de software, produtos com IA ou seus artigos técnicos.">
@@ -24,8 +52,9 @@
     <link rel="alternate" hreflang="x-default" href="https://oscarflaviojr.com/contact.html">
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
     <meta name="author" content="Oscar Flávio Jr">
-    <meta name="color-scheme" content="dark">
-    <meta name="theme-color" content="#050507">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
     <meta property="og:site_name" content="Oscar Flávio Jr">
     <meta property="og:locale" content="pt_BR">
     <meta property="og:locale:alternate" content="en_US">
@@ -44,12 +73,14 @@
     <meta name="twitter:image:alt" content="Contato">
     <link rel="alternate" type="application/rss+xml" title="Oscar Flávio Jr — Artigos" href="https://oscarflaviojr.com/pt/feed.xml">
     <link rel="author" href="/pt/sobre.html">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
-    <link rel="stylesheet" href="/assets/css/main.css?v=1c8c5266">
-    <script src="/assets/js/site.js?v=ad8f795a" defer></script>
+    <link rel="stylesheet" href="/assets/css/main.css?v=5d8d0d9d">
+    <script src="/assets/js/site.js?v=4d1cc9c1" defer></script>
     <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.xml","/*.txt"]}}]},"eagerness":"moderate"}]}</script>
     <script type="application/ld+json">
 {
@@ -195,7 +226,7 @@
     <a class="skip-link" href="#content">Pular para o conteúdo</a>
     <header class="site-header" data-header>
       <div class="container site-header__inner">
-        <a class="brand" href="/pt/"><span class="brand__mark" aria-hidden="true">OF</span><span class="brand__name">Oscar Flávio Jr</span></a>
+        <a class="brand" href="/pt/"><span class="brand__name">Oscar Flávio Jr</span></a>
         <nav class="site-nav" aria-label="Principal">
           <ul>
               <li><a href="/pt/artigos/">Artigos</a></li>
@@ -206,6 +237,7 @@
           </ul>
         </nav>
         <div class="site-tools">
+          <button class="theme-toggle" type="button" data-theme-toggle hidden aria-label="Alternar modo claro ou escuro"><svg class="icon theme-toggle__sun" aria-hidden="true"><use href="/assets/icons.svg#sun"></use></svg><svg class="icon theme-toggle__moon" aria-hidden="true"><use href="/assets/icons.svg#moon"></use></svg></button>
           <a class="lang-switch" href="/contact.html" hreflang="en" lang="en" aria-label="Read this page in English">EN</a>
         </div>
       </div>
@@ -266,7 +298,7 @@
       <div class="container">
         <div class="site-footer__grid">
           <div class="site-footer__about">
-            <a class="brand" href="/pt/"><span class="brand__mark" aria-hidden="true">OF</span><span class="brand__name">Oscar Flávio Jr</span></a>
+            <a class="brand" href="/pt/"><span class="brand__name">Oscar Flávio Jr</span></a>
             <p>Engenheiro de Software e Engenheiro de IA no Brasil, escrevendo sobre como construir produtos de software e sistemas inteligentes.</p>
           </div>
           <nav aria-label="Site">
@@ -290,9 +322,17 @@
         </div>
         <div class="site-footer__base">
           <p>© 2026 Oscar Flávio Jr · oscarflaviojr.com</p>
-          <p>HTML estático, CSS e um pouco de JavaScript. Sem rastreadores.</p>
+          <p>HTML estático, CSS e um pouco de JavaScript. <button class="footer-link" type="button" data-consent-open hidden>Preferências de cookies</button></p>
         </div>
       </div>
     </footer>
+    <section class="consent" data-consent hidden aria-labelledby="consent-title">
+      <h2 class="consent__title" id="consent-title">Cookies</h2>
+      <p>Posso usar o Google Tag Manager e o Microsoft Clarity para entender como o site é usado? Eles usam cookies e registram como as páginas são usadas, como cliques e rolagem. Nada é carregado sem o seu aceite.</p>
+      <div class="consent__actions">
+        <button class="pill pill--ghost" type="button" data-consent-choice="denied">Recusar</button>
+        <button class="pill" type="button" data-consent-choice="granted">Aceitar</button>
+      </div>
+    </section>
   </body>
 </html>

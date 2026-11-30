@@ -10,6 +10,23 @@
     onScroll();
   }
 
+  // Theme: flip between light and dark and remember the choice (the initial theme is set in <head>).
+  var themeToggle = document.querySelector("[data-theme-toggle]");
+  if (themeToggle) {
+    themeToggle.hidden = false;
+    themeToggle.addEventListener("click", function () {
+      var next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+      var apply = function () {
+        document.documentElement.dataset.theme = next;
+      };
+      try {
+        localStorage.setItem("theme", next);
+      } catch (e) {}
+      if (document.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(apply);
+      else apply();
+    });
+  }
+
   // Rows: previous/next buttons when a row has more items than fit.
   document.querySelectorAll("[data-row]").forEach(function (viewport) {
     var track = viewport.querySelector(".row__track");
@@ -68,6 +85,39 @@
         setTimeout(function () {
           copyLabel.textContent = original;
         }, 2000);
+      });
+    });
+  }
+
+  // Consent: analytics load only after an explicit "Accept" (see the loader in <head>).
+  var consent = document.querySelector("[data-consent]");
+  if (consent) {
+    var stored = null;
+    try {
+      stored = localStorage.getItem("consent");
+    } catch (e) {}
+    if (!stored) consent.hidden = false;
+    consent.addEventListener("click", function (event) {
+      var button = event.target.closest("[data-consent-choice]");
+      if (!button) return;
+      var choice = button.dataset.consentChoice;
+      try {
+        localStorage.setItem("consent", choice);
+      } catch (e) {}
+      consent.hidden = true;
+      if (choice === "granted" && window.loadAnalytics) window.loadAnalytics();
+      if (choice === "denied" && window.analyticsLoaded) {
+        // Withdrawn after accepting: tell both tools, then reload without them.
+        window.gtag("consent", "update", { analytics_storage: "denied" });
+        if (window.clarity) window.clarity("consentv2", { ad_Storage: "denied", analytics_Storage: "denied" });
+        location.reload();
+      }
+    });
+    document.querySelectorAll("[data-consent-open]").forEach(function (open) {
+      open.hidden = false;
+      open.addEventListener("click", function () {
+        consent.hidden = false;
+        consent.querySelector("[data-consent-choice]").focus();
       });
     });
   }
