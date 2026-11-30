@@ -222,7 +222,7 @@ All content is written by Oscar Flávio Jr. Each article opens with a short answ
 ## Author
 
 ${[get("/about.html"), get("/now.html"), get("/contact.html")].filter(Boolean).map(line).join("\n")}
-- [LinkedIn](https://www.linkedin.com/in/oscar-flavio-60192b373/): professional profile
+- [LinkedIn](https://www.linkedin.com/in/oscarflaviojr/): professional profile
 - [GitHub](https://github.com/OscarFlavioJr): open-source code
 
 ## Projects

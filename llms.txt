@@ -9,7 +9,7 @@ All content is written by Oscar Flávio Jr. Each article opens with a short answ
 - [About Oscar Flávio Jr](https://oscarflaviojr.com/about.html): Professional background, education, career journey and technical expertise of Oscar Flávio Jr, Software Engineer and AI Engineer based in Brazil.
 - [What I'm doing now](https://oscarflaviojr.com/now.html): A manually maintained snapshot of what Oscar Flávio Jr is focused on, building, learning and exploring right now.
 - [Contact](https://oscarflaviojr.com/contact.html): How to reach Oscar Flávio Jr by email, LinkedIn or GitHub to talk about software engineering, AI products or his technical articles.
-- [LinkedIn](https://www.linkedin.com/in/oscar-flavio-60192b373/): professional profile
+- [LinkedIn](https://www.linkedin.com/in/oscarflaviojr/): professional profile
 - [GitHub](https://github.com/OscarFlavioJr): open-source code
 
 ## Projects
