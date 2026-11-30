@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Radar IA — Case study — Oscar Júnior</title>
+    <meta name="description" content="Case study: Radar IA asks several AI providers standardized questions about a company and reports how AI assistants describe it as an employer, with sources and gaps.">
+    <link rel="canonical" href="https://oscarjunior.dev/projects/radar.html">
+    <link rel="alternate" hreflang="en" href="https://oscarjunior.dev/projects/radar.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://oscarjunior.dev/pt/projetos/radar.html">
+    <link rel="alternate" hreflang="x-default" href="https://oscarjunior.dev/projects/radar.html">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+    <meta name="author" content="Oscar Júnior">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#050507">
+    <meta property="og:site_name" content="Oscar Júnior">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="pt_BR">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Radar IA">
+    <meta property="og:description" content="Case study: Radar IA asks several AI providers standardized questions about a company and reports how AI assistants describe it as an employer, with sources and gaps.">
+    <meta property="og:url" content="https://oscarjunior.dev/projects/radar.html">
+    <meta property="og:image" content="https://oscarjunior.dev/assets/og/radar-en.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Radar IA">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Radar IA">
+    <meta name="twitter:description" content="Case study: Radar IA asks several AI providers standardized questions about a company and reports how AI assistants describe it as an employer, with sources and gaps.">
+    <meta name="twitter:image" content="https://oscarjunior.dev/assets/og/radar-en.png">
+    <meta name="twitter:image:alt" content="Radar IA">
+    <link rel="alternate" type="application/rss+xml" title="Oscar Júnior — Writing" href="https://oscarjunior.dev/feed.xml">
+    <link rel="author" href="/about.html">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@700&amp;family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+    <link rel="stylesheet" href="/assets/css/main.css?v=af62a0f5">
+    <script src="/assets/js/site.js?v=ad8f795a" defer></script>
+    <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.xml","/*.txt"]}}]},"eagerness":"moderate"}]}</script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://oscarjunior.dev/#website",
+      "url": "https://oscarjunior.dev/",
+      "name": "Oscar Júnior",
+      "description": "Personal website and technical writing of Oscar Júnior, Software Engineer and AI Engineer.",
+      "inLanguage": [
+        "en",
+        "pt-BR"
+      ],
+      "author": {
+        "@id": "https://oscarjunior.dev/#person"
+      },
+      "publisher": {
+        "@id": "https://oscarjunior.dev/#person"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://oscarjunior.dev/#person",
+      "name": "Oscar Júnior",
+      "alternateName": [
+        "Oscar Flávio Júnior",
+        "Oscar Flávio Jr."
+      ],
+      "givenName": "Oscar",
+      "familyName": "Júnior",
+      "url": "https://oscarjunior.dev/about.html",
+      "jobTitle": [
+        "Software Engineer",
+        "AI Engineer"
+      ],
+      "worksFor": {
+        "@type": "Organization",
+        "name": "ILoveMyJob"
+      },
+      "description": "Software Engineer at ILoveMyJob, based in Brazil. Builds software products end to end with Ruby on Rails, Go, Python and PostgreSQL, and works on AI products beyond simple API calls.",
+      "email": "mailto:oscarflaviojur@gmail.com",
+      "homeLocation": {
+        "@type": "Country",
+        "name": "Brazil"
+      },
+      "alumniOf": {
+        "@type": "CollegeOrUniversity",
+        "name": "Centro Universitário Ritter dos Reis",
+        "alternateName": "UniRitter",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Porto Alegre",
+          "addressRegion": "RS",
+          "addressCountry": "BR"
+        }
+      },
+      "hasCredential": {
+        "@type": "EducationalOccupationalCredential",
+        "credentialCategory": "degree",
+        "name": "Bachelor's degree in Computer Science",
+        "recognizedBy": {
+          "@type": "CollegeOrUniversity",
+          "name": "Centro Universitário Ritter dos Reis"
+        }
+      },
+      "knowsAbout": [
+        "Software Engineering",
+        "AI Engineering",
+        "Product Engineering",
+        "Retrieval-Augmented Generation",
+        "Large Language Models",
+        "Ruby on Rails",
+        "Go",
+        "Python",
+        "PostgreSQL",
+        "API design",
+        "Observability"
+      ],
+      "knowsLanguage": [
+        "pt-BR",
+        "en"
+      ],
+      "sameAs": [
+        "https://www.linkedin.com/in/oscar-flavio-60192b373/",
+        "https://github.com/OscarFlavioJr"
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://oscarjunior.dev/projects/radar.html#webpage",
+      "url": "https://oscarjunior.dev/projects/radar.html",
+      "name": "Radar IA",
+      "description": "Case study: Radar IA asks several AI providers standardized questions about a company and reports how AI assistants describe it as an employer, with sources and gaps.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://oscarjunior.dev/#website"
+      },
+      "author": {
+        "@id": "https://oscarjunior.dev/#person"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://oscarjunior.dev/assets/og/radar-en.png",
+        "width": 1200,
+        "height": 630
+      },
+      "breadcrumb": {
+        "@id": "https://oscarjunior.dev/projects/radar.html#breadcrumb"
+      },
+      "mainEntity": {
+        "@id": "https://oscarjunior.dev/projects/radar.html#software"
+      },
+      "dateModified": "2026-11-30T09:00:00-03:00"
+    },
+    {
+      "@id": "https://oscarjunior.dev/projects/radar.html#software",
+      "@type": "SoftwareApplication",
+      "name": "Radar IA",
+      "applicationCategory": "BusinessApplication",
+      "publisher": {
+        "@type": "Organization",
+        "name": "ILoveMyJob"
+      },
+      "operatingSystem": "Web",
+      "description": "A platform that shows companies how AI assistants describe them as employers, by asking several LLM providers the same standardized questions.",
+      "creator": {
+        "@id": "https://oscarjunior.dev/#person"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://oscarjunior.dev/projects/radar.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://oscarjunior.dev/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Projects",
+          "item": "https://oscarjunior.dev/projects/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Radar IA",
+          "item": "https://oscarjunior.dev/projects/radar.html"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <div class="progress" aria-hidden="true"></div>
+    <header class="site-header" data-header>
+      <div class="container site-header__inner">
+        <a class="brand" href="/"><span class="brand__mark" aria-hidden="true">OJ</span><span class="brand__name">Oscar Júnior</span></a>
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+              <li><a href="/writing/">Writing</a></li>
+              <li><a href="/projects/" aria-current="page">Projects</a></li>
+              <li><a href="/about.html">About</a></li>
+              <li><a href="/now.html">Now</a></li>
+              <li><a href="/contact.html">Contact</a></li>
+          </ul>
+        </nav>
+        <div class="site-tools">
+          <a class="lang-switch" href="/pt/projetos/radar.html" hreflang="pt-BR" lang="pt-BR" aria-label="Ler esta página em português">PT</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="content">
+      <header class="feature-head">
+        <div class="feature-head__media" aria-hidden="true"><div class="cover" style="--c1:#ff4f3d;--c2:#3d0811" aria-hidden="true"></div></div>
+        <div class="container">
+          <div class="feature-head__grid"><div class="feature-head__text">
+          <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <ol>
+              <li><a href="/">Home</a></li>
+              <li><a href="/projects/">Projects</a></li>
+              <li><span aria-current="page">Radar IA</span></li>
+            </ol>
+          </nav>
+          <span class="app-icon" style="--c1:#ff7a66;--c2:#c4271a;view-transition-name:icon-radar" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#spark"></use></svg></span>
+          <p class="billboard__badges"><span class="badge">OJ</span> Case study · 2026</p>
+          <h1><span class="w" style="--i:0">Radar</span> <span class="w" style="--i:1">IA:</span> <span class="w" style="--i:2">how</span> <span class="w" style="--i:3">AI</span> <span class="w" style="--i:4">assistants</span> <span class="w" style="--i:5">see</span> <span class="w" style="--i:6">a</span> <span class="w" style="--i:7">company</span> <span class="w" style="--i:8">as</span> <span class="w" style="--i:9">an</span> <span class="w" style="--i:10">employer</span></h1>
+          <p class="lead">A platform that shows companies how AI assistants describe them as employers, by asking several LLM providers the same standardized questions.</p>
+          <dl class="facts">
+            <div><dt>Company</dt><dd>ILoveMyJob</dd></div>
+            <div><dt>Role</dt><dd>Full-stack engineering</dd></div>
+            <div><dt>Team</dt><dd>Two engineers</dd></div>
+            <div><dt>Type</dt><dd>SaaS product</dd></div>
+          </dl>
+          
+          </div>
+          <figure class="radar-demo">
+            <div class="rd-stage" aria-hidden="true">
+              <div class="rd-ask">
+                <p class="rd-ask__kicker">Standardized question</p>
+                <p class="rd-ask__bubble">Is <span class="rd-var">{company}</span> a good place to work?</p>
+              </div>
+              <svg class="rd-wires" viewBox="0 0 300 40" preserveAspectRatio="none">
+                <path class="rd-wire" style="--i:0" pathLength="1" d="M150 0C150 22 50 18 50 40"/>
+                <path class="rd-wire" style="--i:1" pathLength="1" d="M150 0L150 40"/>
+                <path class="rd-wire" style="--i:2" pathLength="1" d="M150 0C150 22 250 18 250 40"/>
+              </svg>
+              <ul class="rd-provs">
+                <li class="rd-prov" style="--i:0">
+                  <p class="rd-prov__head"><span class="rd-prov__dot"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#spark"></use></svg></span>Provider A</p>
+                  <div class="rd-prov__body">
+                    <span class="rd-bar" style="--w:92%;--j:0"><i class="rd-mark rd-mark--ok" style="left:8%;width:34%"></i></span><span class="rd-bar" style="--w:78%;--j:1"></span><span class="rd-bar" style="--w:86%;--j:2"><i class="rd-mark rd-mark--src" style="left:46%;width:36%"></i></span><span class="rd-bar" style="--w:54%;--j:3"></span>
+                    <span class="rd-typing"><i></i><i></i><i></i></span>
+                  </div>
+                  <p class="rd-prov__status">✓ answered</p>
+                </li>
+                <li class="rd-prov" style="--i:1">
+                  <p class="rd-prov__head"><span class="rd-prov__dot"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#spark"></use></svg></span>Provider B</p>
+                  <div class="rd-prov__body">
+                    <span class="rd-bar" style="--w:84%;--j:0"></span><span class="rd-bar" style="--w:90%;--j:1"><i class="rd-mark rd-mark--warn" style="left:30%;width:34%"></i></span><span class="rd-bar" style="--w:70%;--j:2"></span><span class="rd-bar" style="--w:62%;--j:3"><i class="rd-mark rd-mark--ok" style="left:0%;width:44%"></i></span>
+                    <span class="rd-typing"><i></i><i></i><i></i></span>
+                  </div>
+                  <p class="rd-prov__status">✓ answered</p>
+                </li>
+                <li class="rd-prov rd-prov--late" style="--i:2">
+                  <p class="rd-prov__head"><span class="rd-prov__dot"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#spark"></use></svg></span>Provider C</p>
+                  <div class="rd-prov__body">
+                    <span class="rd-bar" style="--w:88%;--j:0"></span><span class="rd-bar" style="--w:72%;--j:1"></span><span class="rd-bar" style="--w:80%;--j:2"></span><span class="rd-bar" style="--w:46%;--j:3"></span>
+                    <span class="rd-typing"><i></i><i></i><i></i></span>
+                  </div>
+                  <p class="rd-prov__status">timeout · isolated</p>
+                </li>
+              </ul>
+              <div class="rd-report">
+                <p class="rd-report__head">report <span>{company}</span></p>
+                <ul>
+                <li class="rd-row rd-row--ok" style="--i:0">Strengths mentioned</li>
+                <li class="rd-row rd-row--warn" style="--i:1">Concerns raised</li>
+                <li class="rd-row rd-row--src" style="--i:2">Sources cited</li>
+                <li class="rd-row rd-row--evp" style="--i:3">Value proposition: reinforced or contradicted</li>
+                </ul>
+              </div>
+            </div>
+            <figcaption>Illustration: Radar sends the same standardized question about a company to several AI providers at once. A slow provider hits its own time limit without blocking the others, and the strengths, concerns and sources in each answer go into the report. Placeholder company and answers.</figcaption>
+          </figure>
+          </div>
+        </div>
+      </header>
+      <div class="container">
+        <div class="article-layout">
+          <aside class="article-aside">
+            <div class="article-aside__inner">
+              <nav class="toc" aria-labelledby="toc-title">
+                <h2 id="toc-title">On this page</h2>
+                <ol>
+                <li><a href="#overview">Overview</a></li>
+                <li><a href="#context">Context</a></li>
+                <li><a href="#problem">Problem</a></li>
+                <li><a href="#solution">Solution</a></li>
+                <li><a href="#architecture">Architecture</a></li>
+                <li><a href="#decisions">Technical decisions</a></li>
+                <li><a href="#technologies">Technologies</a></li>
+                <li><a href="#results">Results</a></li>
+                <li><a href="#related">Related</a></li>
+                </ol>
+              </nav>
+            </div>
+          </aside>
+          <div class="article-main prose case-prose">
+            <h2 id="overview">Overview</h2>
+            <p><strong>Radar IA</strong> is an <strong>ILoveMyJob</strong> product that shows companies how AI assistants describe them as employers. It asks several AI providers the same standardized questions about a company and turns the answers into a report the company can act on.</p>
+
+            <h2 id="context">Context</h2>
+            <p>Job seekers increasingly ask AI assistants about a company before applying. What those assistants say shapes employer reputation, and companies rarely see it: the answers vary by provider, change over time and may cite sources the company doesn't know about.</p>
+
+            <h2 id="problem">Problem</h2>
+            <p>Companies had no simple way to see, compare and track what different AI assistants say about them as a place to work, or whether that matches the employer value proposition they communicate.</p>
+
+            <h2 id="solution">Solution</h2>
+            <p>A company describes itself (sector, region, the talent profile it wants to attract, competitors and its employer value proposition). Radar then asks several AI providers a fixed set of questions: about the company by name, about its sector without naming it, and in comparison with a competitor. The report shows whether the company appears spontaneously in its sector, the strengths and concerns mentioned, the sources cited, and where the answers reinforce or contradict the stated value proposition.</p>
+
+            <h2 id="architecture">Architecture</h2>
+            <p>At a high level, Radar separates a web application, an account and authentication service, and an AI collection service that talks to the model providers. Radar is a proprietary ILoveMyJob product, so implementation details aren't published here.</p>
+
+            <h2 id="decisions">Technical decisions</h2>
+            <ul>
+              <li><strong>Every provider is an unreliable dependency.</strong> Each one gets its own time limit and failure isolation, so a slow or failing provider doesn't block the rest of the report.</li>
+              <li><strong>Standardized questions.</strong> The same questions for every provider make answers comparable across providers and over time.</li>
+              <li><strong>Keep the evidence.</strong> Full answers and their cited sources are stored, not just scores, so every conclusion in a report can be traced back to what a model actually said.</li>
+            </ul>
+
+            <h2 id="technologies">Technologies</h2>
+            <p>Ruby on Rails, Python (FastAPI), Next.js, PostgreSQL, MongoDB, Redis and Docker, with LLM APIs from OpenAI, Anthropic and Google, among others.</p>
+
+            <h2 id="results">Results</h2>
+            <p>Radar is a proprietary ILoveMyJob product built by a two-person team, so usage and business metrics aren't published here. The engineering work is reflected in the decisions above and in related writing on AI engineering.</p>
+
+            <h2 id="related">Related</h2>
+            <ul>
+              <li><a href="/projects/gpa.html">GPA — Geographic Proximity API</a> — A progressive proximity engine in Go: given an origin, it returns the next places to search, in distance order, in signed and stateless batches.</li>
+            </ul>
+            <ul>
+              <li><a href="/writing/local-rag-with-ollama.html">Local RAG with Ollama: how retrieval-augmented generation works</a></li>
+              <li><a href="/writing/uptime-monitoring-consecutive-failures.html">Uptime monitoring: why you should alert only after consecutive failures</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="site-footer__grid">
+          <div class="site-footer__about">
+            <a class="brand" href="/"><span class="brand__mark" aria-hidden="true">OJ</span><span class="brand__name">Oscar Júnior</span></a>
+            <p>Software Engineer and AI Engineer based in Brazil, writing about building software products and intelligent systems.</p>
+          </div>
+          <nav aria-label="Site">
+            <h2>Site</h2>
+            <ul>
+              <li><a href="/writing/">Writing</a></li>
+              <li><a href="/projects/">Projects</a></li>
+              <li><a href="/about.html">About</a></li>
+              <li><a href="/now.html">Now</a></li>
+              <li><a href="/contact.html">Contact</a></li>
+            </ul>
+          </nav>
+          <div>
+            <h2>Elsewhere</h2>
+            <ul>
+              <li><a href="https://www.linkedin.com/in/oscar-flavio-60192b373/" rel="me">LinkedIn</a></li>
+              <li><a href="https://github.com/OscarFlavioJr" rel="me">GitHub</a></li>
+              <li><a href="mailto:oscarflaviojur@gmail.com">Email</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Follow</h2>
+            <ul>
+              <li><a href="/feed.xml">RSS feed</a></li>
+              <li><a href="/llms.txt">llms.txt</a></li>
+              <li><a href="/sitemap.xml">Sitemap</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="site-footer__base">
+          <p>© 2026 Oscar Júnior · oscarjunior.dev</p>
+          <p>Static HTML, CSS and a little JavaScript. No trackers.</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

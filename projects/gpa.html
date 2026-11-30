@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GPA — Geographic Proximity API — Case study — Oscar Júnior</title>
+    <meta name="description" content="Case study: GPA, a Go engine that returns Brazilian municipalities in distance order, with signed stateless cursors and a benchmarked hybrid KD-tree.">
+    <link rel="canonical" href="https://oscarjunior.dev/projects/gpa.html">
+    <link rel="alternate" hreflang="en" href="https://oscarjunior.dev/projects/gpa.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://oscarjunior.dev/pt/projetos/gpa.html">
+    <link rel="alternate" hreflang="x-default" href="https://oscarjunior.dev/projects/gpa.html">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+    <meta name="author" content="Oscar Júnior">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#050507">
+    <meta property="og:site_name" content="Oscar Júnior">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="pt_BR">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="GPA — Geographic Proximity API">
+    <meta property="og:description" content="Case study: GPA, a Go engine that returns Brazilian municipalities in distance order, with signed stateless cursors and a benchmarked hybrid KD-tree.">
+    <meta property="og:url" content="https://oscarjunior.dev/projects/gpa.html">
+    <meta property="og:image" content="https://oscarjunior.dev/assets/og/gpa-en.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="GPA — Geographic Proximity API">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="GPA — Geographic Proximity API">
+    <meta name="twitter:description" content="Case study: GPA, a Go engine that returns Brazilian municipalities in distance order, with signed stateless cursors and a benchmarked hybrid KD-tree.">
+    <meta name="twitter:image" content="https://oscarjunior.dev/assets/og/gpa-en.png">
+    <meta name="twitter:image:alt" content="GPA — Geographic Proximity API">
+    <link rel="alternate" type="application/rss+xml" title="Oscar Júnior — Writing" href="https://oscarjunior.dev/feed.xml">
+    <link rel="author" href="/about.html">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@700&amp;family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+    <link rel="stylesheet" href="/assets/css/main.css?v=af62a0f5">
+    <script src="/assets/js/site.js?v=ad8f795a" defer></script>
+    <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.xml","/*.txt"]}}]},"eagerness":"moderate"}]}</script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://oscarjunior.dev/#website",
+      "url": "https://oscarjunior.dev/",
+      "name": "Oscar Júnior",
+      "description": "Personal website and technical writing of Oscar Júnior, Software Engineer and AI Engineer.",
+      "inLanguage": [
+        "en",
+        "pt-BR"
+      ],
+      "author": {
+        "@id": "https://oscarjunior.dev/#person"
+      },
+      "publisher": {
+        "@id": "https://oscarjunior.dev/#person"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://oscarjunior.dev/#person",
+      "name": "Oscar Júnior",
+      "alternateName": [
+        "Oscar Flávio Júnior",
+        "Oscar Flávio Jr."
+      ],
+      "givenName": "Oscar",
+      "familyName": "Júnior",
+      "url": "https://oscarjunior.dev/about.html",
+      "jobTitle": [
+        "Software Engineer",
+        "AI Engineer"
+      ],
+      "worksFor": {
+        "@type": "Organization",
+        "name": "ILoveMyJob"
+      },
+      "description": "Software Engineer at ILoveMyJob, based in Brazil. Builds software products end to end with Ruby on Rails, Go, Python and PostgreSQL, and works on AI products beyond simple API calls.",
+      "email": "mailto:oscarflaviojur@gmail.com",
+      "homeLocation": {
+        "@type": "Country",
+        "name": "Brazil"
+      },
+      "alumniOf": {
+        "@type": "CollegeOrUniversity",
+        "name": "Centro Universitário Ritter dos Reis",
+        "alternateName": "UniRitter",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Porto Alegre",
+          "addressRegion": "RS",
+          "addressCountry": "BR"
+        }
+      },
+      "hasCredential": {
+        "@type": "EducationalOccupationalCredential",
+        "credentialCategory": "degree",
+        "name": "Bachelor's degree in Computer Science",
+        "recognizedBy": {
+          "@type": "CollegeOrUniversity",
+          "name": "Centro Universitário Ritter dos Reis"
+        }
+      },
+      "knowsAbout": [
+        "Software Engineering",
+        "AI Engineering",
+        "Product Engineering",
+        "Retrieval-Augmented Generation",
+        "Large Language Models",
+        "Ruby on Rails",
+        "Go",
+        "Python",
+        "PostgreSQL",
+        "API design",
+        "Observability"
+      ],
+      "knowsLanguage": [
+        "pt-BR",
+        "en"
+      ],
+      "sameAs": [
+        "https://www.linkedin.com/in/oscar-flavio-60192b373/",
+        "https://github.com/OscarFlavioJr"
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://oscarjunior.dev/projects/gpa.html#webpage",
+      "url": "https://oscarjunior.dev/projects/gpa.html",
+      "name": "GPA — Geographic Proximity API",
+      "description": "Case study: GPA, a Go engine that returns Brazilian municipalities in distance order, with signed stateless cursors and a benchmarked hybrid KD-tree.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://oscarjunior.dev/#website"
+      },
+      "author": {
+        "@id": "https://oscarjunior.dev/#person"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://oscarjunior.dev/assets/og/gpa-en.png",
+        "width": 1200,
+        "height": 630
+      },
+      "breadcrumb": {
+        "@id": "https://oscarjunior.dev/projects/gpa.html#breadcrumb"
+      },
+      "mainEntity": {
+        "@id": "https://oscarjunior.dev/projects/gpa.html#software"
+      },
+      "dateModified": "2026-11-30T09:00:00-03:00"
+    },
+    {
+      "@id": "https://oscarjunior.dev/projects/gpa.html#software",
+      "@type": "SoftwareApplication",
+      "name": "GPA — Geographic Proximity API",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Linux, macOS, Windows",
+      "softwareVersion": "0.1.0",
+      "programmingLanguage": "Go",
+      "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+      "description": "A progressive proximity engine in Go: given an origin, it returns the next places to search, in distance order, in signed and stateless batches.",
+      "creator": {
+        "@id": "https://oscarjunior.dev/#person"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://oscarjunior.dev/projects/gpa.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://oscarjunior.dev/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Projects",
+          "item": "https://oscarjunior.dev/projects/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "GPA",
+          "item": "https://oscarjunior.dev/projects/gpa.html"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <div class="progress" aria-hidden="true"></div>
+    <header class="site-header" data-header>
+      <div class="container site-header__inner">
+        <a class="brand" href="/"><span class="brand__mark" aria-hidden="true">OJ</span><span class="brand__name">Oscar Júnior</span></a>
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+              <li><a href="/writing/">Writing</a></li>
+              <li><a href="/projects/" aria-current="page">Projects</a></li>
+              <li><a href="/about.html">About</a></li>
+              <li><a href="/now.html">Now</a></li>
+              <li><a href="/contact.html">Contact</a></li>
+          </ul>
+        </nav>
+        <div class="site-tools">
+          <a class="lang-switch" href="/pt/projetos/gpa.html" hreflang="pt-BR" lang="pt-BR" aria-label="Ler esta página em português">PT</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="content">
+      <header class="feature-head">
+        <div class="feature-head__media" aria-hidden="true"><div class="cover" style="--c1:#18c3b0;--c2:#04303a" aria-hidden="true"></div></div>
+        <div class="container">
+          <div class="feature-head__grid"><div class="feature-head__text">
+          <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <ol>
+              <li><a href="/">Home</a></li>
+              <li><a href="/projects/">Projects</a></li>
+              <li><span aria-current="page">GPA</span></li>
+            </ol>
+          </nav>
+          <span class="app-icon" style="--c1:#30d5c8;--c2:#0b6e6a;view-transition-name:icon-gpa" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#pin"></use></svg></span>
+          <p class="billboard__badges"><span class="badge">OJ</span> Case study · 2026</p>
+          <h1><span class="w" style="--i:0">GPA:</span> <span class="w" style="--i:1">a</span> <span class="w" style="--i:2">progressive</span> <span class="w" style="--i:3">geographic</span> <span class="w" style="--i:4">proximity</span> <span class="w" style="--i:5">engine</span> <span class="w" style="--i:6">in</span> <span class="w" style="--i:7">Go</span></h1>
+          <p class="lead">A progressive proximity engine in Go: given an origin, it returns the next places to search, in distance order, in signed and stateless batches.</p>
+          <dl class="facts">
+            <div><dt>Role</dt><dd>Design and implementation</dd></div>
+            <div><dt>Stack</dt><dd>Go · Docker · Prometheus</dd></div>
+            <div><dt>Status</dt><dd>v0.1.0, November 2026</dd></div>
+            <div><dt>License</dt><dd>AGPL-3.0-or-later</dd></div>
+          </dl>
+          
+          </div>
+          <figure class="gpa-demo">
+            <div class="gd-stage" aria-hidden="true">
+              <div class="gd-br">
+                <img src="/assets/img/brazil-municipalities.svg" width="1000" height="1033" alt="" decoding="async">
+                <span class="gd-br-pin" style="left:58.9%;top:88.01%"></span>
+              </div>
+              <svg class="gd-local" viewBox="-100 -100 200 200">
+                <path d="M-42.3 2.0h0M-19.9 68.3h0M-68.2 -82.4h0M-40.0 -57.2h0M-5.1 26.9h0M95.7 18.9h0M-82.6 79.0h0M62.3 96.0h0M-60.0 -0.1h0M-62.1 -22.9h0M-76.9 -2.1h0M43.3 -77.8h0M-46.4 12.4h0M-69.7 19.5h0M-21.9 63.4h0M70.8 -36.0h0M-21.1 -64.2h0M-17.9 33.3h0M6.2 -1.9h0M-30.0 59.6h0M82.3 43.2h0M35.0 84.6h0M-43.8 35.7h0M43.1 45.7h0M-60.8 -8.5h0M-29.4 -23.3h0M-73.0 65.1h0M62.3 87.0h0M-95.0 2.4h0M-78.4 -11.5h0M-79.6 -42.5h0M-20.7 23.2h0M-93.5 -43.2h0M99.3 -1.1h0M-72.0 78.6h0M-96.4 -15.3h0M-29.9 31.0h0M-29.9 52.9h0M-80.1 -54.6h0M-45.2 -16.7h0M-91.7 23.8h0M-41.4 8.8h0M-30.2 -38.4h0M-63.9 -12.6h0M-85.9 58.6h0M10.0 56.0h0M-10.7 62.8h0M-79.4 -91.9h0M-43.4 81.3h0M-98.3 -59.0h0M-52.6 19.0h0M8.2 21.7h0M72.6 66.6h0M-87.2 -2.5h0M-39.7 -61.5h0M75.1 13.7h0M-26.9 25.0h0M49.7 -54.4h0M-32.8 23.5h0M-31.4 10.4h0M91.7 -17.7h0M64.8 33.9h0M-66.1 19.1h0M9.0 -76.6h0M-73.4 -23.5h0M-57.4 34.2h0M91.5 -1.7h0M-19.9 18.2h0M-96.5 -23.3h0M-84.4 -79.6h0M-80.6 -71.2h0M-2.8 22.9h0M-42.1 -38.2h0M-23.0 0.1h0M-71.3 -65.6h0M-51.7 -42.6h0M-39.5 53.0h0M-24.9 34.7h0M59.1 56.9h0M35.5 97.3h0M-88.6 -85.9h0M-50.6 29.1h0M4.4 27.7h0M-83.2 19.4h0M-25.3 8.1h0M-55.7 -30.5h0M-77.2 8.3h0M-35.6 36.3h0M-32.0 72.8h0M-29.5 15.9h0M-58.2 -68.1h0M41.5 29.4h0M-96.0 -9.4h0M28.5 30.2h0M-61.3 7.2h0M-11.2 12.9h0M-83.3 -23.0h0M34.8 50.1h0M-98.0 -93.1h0M28.5 7.4h0M-82.4 66.1h0M-80.5 -96.7h0M-35.8 17.1h0M-58.8 19.0h0M78.4 -69.2h0M-26.5 42.1h0M-18.8 -44.9h0M-61.8 5.1h0M-48.4 23.8h0M-86.6 -36.3h0M-47.7 -0.1h0M-12.6 28.9h0M-26.1 50.2h0M-78.2 29.8h0M9.8 30.6h0M-96.0 46.5h0M78.8 22.6h0M-90.0 8.3h0M72.2 67.5h0M92.0 8.3h0M9.9 15.5h0M78.1 18.2h0M-80.6 61.4h0M-52.5 11.5h0M-6.4 -95.7h0M-36.8 2.0h0M-94.0 -99.2h0M-65.5 -48.9h0M-95.7 -34.0h0M-13.9 78.3h0M-65.4 -56.8h0M-89.1 -62.8h0M-86.2 5.8h0M80.0 47.9h0M89.6 -20.1h0" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2.2" stroke-linecap="round"/>
+                <circle class="gd-ring gd-b0" r="28.2"/><circle class="gd-ring gd-b1" r="38"/><circle class="gd-ring gd-b2" r="48.2"/>
+                <path class="gd-line gd-b0" style="--i:0" pathLength="1" d="M0 0L6.2 -1.9"/><path class="gd-line gd-b0" style="--i:1" pathLength="1" d="M0 0L-11.2 12.9"/><path class="gd-line gd-b0" style="--i:2" pathLength="1" d="M0 0L9.9 15.5"/><path class="gd-line gd-b0" style="--i:3" pathLength="1" d="M0 0L-23 0.1"/><path class="gd-line gd-b0" style="--i:4" pathLength="1" d="M0 0L-2.8 22.9"/><path class="gd-line gd-b0" style="--i:5" pathLength="1" d="M0 0L8.2 21.7"/><path class="gd-line gd-b0" style="--i:6" pathLength="1" d="M0 0L-25.3 8.1"/><path class="gd-line gd-b0" style="--i:7" pathLength="1" d="M0 0L-19.9 18.2"/><path class="gd-line gd-b0" style="--i:8" pathLength="1" d="M0 0L-5.1 26.9"/><path class="gd-line gd-b0" style="--i:9" pathLength="1" d="M0 0L4.4 27.7"/><path class="gd-line gd-b1" style="--i:0" pathLength="1" d="M0 0L28.5 7.4"/><path class="gd-line gd-b1" style="--i:1" pathLength="1" d="M0 0L-20.7 23.2"/><path class="gd-line gd-b1" style="--i:2" pathLength="1" d="M0 0L-12.6 28.9"/><path class="gd-line gd-b1" style="--i:3" pathLength="1" d="M0 0L9.8 30.6"/><path class="gd-line gd-b1" style="--i:4" pathLength="1" d="M0 0L-31.4 10.4"/><path class="gd-line gd-b1" style="--i:5" pathLength="1" d="M0 0L-29.5 15.9"/><path class="gd-line gd-b1" style="--i:6" pathLength="1" d="M0 0L-26.9 25"/><path class="gd-line gd-b1" style="--i:7" pathLength="1" d="M0 0L-36.8 2"/><path class="gd-line gd-b1" style="--i:8" pathLength="1" d="M0 0L-29.4 -23.3"/><path class="gd-line gd-b1" style="--i:9" pathLength="1" d="M0 0L-17.9 33.3"/><path class="gd-line gd-b2" style="--i:0" pathLength="1" d="M0 0L-35.8 17.1"/><path class="gd-line gd-b2" style="--i:1" pathLength="1" d="M0 0L-32.8 23.5"/><path class="gd-line gd-b2" style="--i:2" pathLength="1" d="M0 0L28.5 30.2"/><path class="gd-line gd-b2" style="--i:3" pathLength="1" d="M0 0L-41.4 8.8"/><path class="gd-line gd-b2" style="--i:4" pathLength="1" d="M0 0L-42.3 2"/><path class="gd-line gd-b2" style="--i:5" pathLength="1" d="M0 0L-24.9 34.7"/><path class="gd-line gd-b2" style="--i:6" pathLength="1" d="M0 0L-29.9 31"/><path class="gd-line gd-b2" style="--i:7" pathLength="1" d="M0 0L-47.7 -0.1"/><path class="gd-line gd-b2" style="--i:8" pathLength="1" d="M0 0L-46.4 12.4"/><path class="gd-line gd-b2" style="--i:9" pathLength="1" d="M0 0L-45.2 -16.7"/>
+                <circle class="gd-hit gd-b0" style="--i:0" cx="6.2" cy="-1.9" r="2.3"/><circle class="gd-hit gd-b0" style="--i:1" cx="-11.2" cy="12.9" r="2.3"/><circle class="gd-hit gd-b0" style="--i:2" cx="9.9" cy="15.5" r="2.3"/><circle class="gd-hit gd-b0" style="--i:3" cx="-23" cy="0.1" r="2.3"/><circle class="gd-hit gd-b0" style="--i:4" cx="-2.8" cy="22.9" r="2.3"/><circle class="gd-hit gd-b0" style="--i:5" cx="8.2" cy="21.7" r="2.3"/><circle class="gd-hit gd-b0" style="--i:6" cx="-25.3" cy="8.1" r="2.3"/><circle class="gd-hit gd-b0" style="--i:7" cx="-19.9" cy="18.2" r="2.3"/><circle class="gd-hit gd-b0" style="--i:8" cx="-5.1" cy="26.9" r="2.3"/><circle class="gd-hit gd-b0" style="--i:9" cx="4.4" cy="27.7" r="2.3"/><circle class="gd-hit gd-b1" style="--i:0" cx="28.5" cy="7.4" r="2.3"/><circle class="gd-hit gd-b1" style="--i:1" cx="-20.7" cy="23.2" r="2.3"/><circle class="gd-hit gd-b1" style="--i:2" cx="-12.6" cy="28.9" r="2.3"/><circle class="gd-hit gd-b1" style="--i:3" cx="9.8" cy="30.6" r="2.3"/><circle class="gd-hit gd-b1" style="--i:4" cx="-31.4" cy="10.4" r="2.3"/><circle class="gd-hit gd-b1" style="--i:5" cx="-29.5" cy="15.9" r="2.3"/><circle class="gd-hit gd-b1" style="--i:6" cx="-26.9" cy="25" r="2.3"/><circle class="gd-hit gd-b1" style="--i:7" cx="-36.8" cy="2" r="2.3"/><circle class="gd-hit gd-b1" style="--i:8" cx="-29.4" cy="-23.3" r="2.3"/><circle class="gd-hit gd-b1" style="--i:9" cx="-17.9" cy="33.3" r="2.3"/><circle class="gd-hit gd-b2" style="--i:0" cx="-35.8" cy="17.1" r="2.3"/><circle class="gd-hit gd-b2" style="--i:1" cx="-32.8" cy="23.5" r="2.3"/><circle class="gd-hit gd-b2" style="--i:2" cx="28.5" cy="30.2" r="2.3"/><circle class="gd-hit gd-b2" style="--i:3" cx="-41.4" cy="8.8" r="2.3"/><circle class="gd-hit gd-b2" style="--i:4" cx="-42.3" cy="2" r="2.3"/><circle class="gd-hit gd-b2" style="--i:5" cx="-24.9" cy="34.7" r="2.3"/><circle class="gd-hit gd-b2" style="--i:6" cx="-29.9" cy="31" r="2.3"/><circle class="gd-hit gd-b2" style="--i:7" cx="-47.7" cy="-0.1" r="2.3"/><circle class="gd-hit gd-b2" style="--i:8" cx="-46.4" cy="12.4" r="2.3"/><circle class="gd-hit gd-b2" style="--i:9" cx="-45.2" cy="-16.7" r="2.3"/>
+                <text class="gd-label gd-b0" style="--i:0" x="10.7" y="0.10000000000000009">Canela</text>
+                <circle class="gd-origin-pulse" r="4"/>
+                <circle class="gd-origin" r="3.4"/>
+                <text class="gd-origin-label" x="-6" y="-6" text-anchor="end">Gramado</text>
+              </svg>
+              <div class="gd-ask"><span class="gd-ask__avatar"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#pin"></use></svg></span><p class="gd-ask__bubble">Any developer jobs near Gramado, RS?</p></div>
+              <div class="gd-panel">
+                <p class="gd-panel__req">POST /proximity/search <span>origin=Gramado</span></p>
+                <ol>
+                <li class="gd-b0">batch 1 → <b>10 cities</b> · up to 28 km</li>
+                <li class="gd-b1">batch 2 → <b>10 cities</b> · up to 38 km</li>
+                <li class="gd-b2">batch 3 → <b>10 cities</b> · up to 48 km</li>
+                </ol>
+              </div>
+            </div>
+            <figcaption>Animation: someone asks for developer jobs near Gramado, RS. The map of Brazil, drawn from its 5,571 municipalities, zooms into Gramado and GPA returns the nearest cities in batches of 10: Canela first, then neighbors up to 48 km away. Real coordinates and distances from the GPA dataset.</figcaption>
+          </figure>
+          </div>
+        </div>
+      </header>
+      <div class="container">
+        <div class="article-layout">
+          <aside class="article-aside">
+            <div class="article-aside__inner">
+              <nav class="toc" aria-labelledby="toc-title">
+                <h2 id="toc-title">On this page</h2>
+                <ol>
+                <li><a href="#overview">Overview</a></li>
+                <li><a href="#context">Context</a></li>
+                <li><a href="#problem">Problem</a></li>
+                <li><a href="#solution">Solution</a></li>
+                <li><a href="#architecture">Architecture</a></li>
+                <li><a href="#decisions">Technical decisions</a></li>
+                <li><a href="#technologies">Technologies</a></li>
+                <li><a href="#results">Results</a></li>
+                <li><a href="#related">Related</a></li>
+                </ol>
+              </nav>
+            </div>
+          </aside>
+          <div class="article-main prose case-prose">
+            <h2 id="overview">Overview</h2>
+            <p><strong>GPA (Geographic Proximity API)</strong> is a proximity engine that answers one question: <em>given an origin, which places should I search next, in order of distance?</em> It returns candidate municipalities in batches; the consuming system searches its own data and asks for the next batch when it needs more. GPA knows nothing about the consumer's business rules.</p>
+
+            <h2 id="context">Context</h2>
+            <p>Many products need to find something "near" a place: candidates for a job, sellers in a marketplace, properties, delivery partners. The usual approach is a fixed radius, which returns too much in dense regions and nothing in sparse ones. Each team ends up re-implementing the same distance logic, usually inside the database of a specific product.</p>
+            <p>GPA covers Brazil's 5,571 municipalities, using IBGE data and an open dataset of municipal coordinates, and was designed as an independent, reusable service.</p>
+
+            <h2 id="problem">Problem</h2>
+            <p>The requirements that shaped the design:</p>
+            <ul>
+              <li>Order results by straight-line distance, across state borders.</li>
+              <li>Never cap the list of neighbors artificially; the consumer decides when to stop.</li>
+              <li>Scale horizontally without session state.</li>
+              <li>Run without a mandatory database.</li>
+              <li>Publish no capacity number without a load test behind it.</li>
+            </ul>
+
+            <h2 id="solution">Solution</h2>
+            <p>A <strong>progressive search</strong>: the consumer starts a search with an origin (an IBGE code or coordinates) and a batch size, and receives the nearest municipalities plus a cursor. When it needs more, it sends the cursor back and receives the next batch, with no repeats. Policies such as "same state first", state filters, a maximum distance and a total limit are applied on top of the same precomputed ordering.</p>
+            <figure class="figure">
+  <div class="figure__frame" tabindex="0">
+  <svg viewBox="0 0 680 300" role="img" aria-labelledby="gpa-t gpa-d" xmlns="http://www.w3.org/2000/svg">
+  <title id="gpa-t">Progressive proximity search</title><desc id="gpa-d">The consumer starts a search with an origin and batch size. GPA returns the nearest municipalities and a signed cursor. The consumer searches its own data, then requests the next batch with the cursor and receives the next municipalities without repeats.</desc>
+  <defs><marker id="ah-en-gpa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0 0L10 5L0 10z"/></marker></defs>
+  <rect class="dg-box" x="40" y="0" width="150" height="40" rx="8"/><text class="dg-text" x="115" y="25" text-anchor="middle">Consumer</text>
+  <rect class="dg-box dg-box--accent" x="490" y="0" width="150" height="40" rx="8"/><text class="dg-text" x="565" y="25" text-anchor="middle">GPA</text>
+  <path class="dg-line" d="M115 40V296" stroke-dasharray="3 5"/><path class="dg-line" d="M565 40V296" stroke-dasharray="3 5"/>
+  <path class="dg-line" pathLength="1" d="M115 80H559" marker-end="url(#ah-en-gpa)"/><text class="dg-label" x="340" y="70" text-anchor="middle">POST /api/v1/proximity/search</text><text class="dg-label" x="340" y="96" text-anchor="middle">origin · batch_size</text>
+  <path class="dg-line" pathLength="1" d="M565 130H121" marker-end="url(#ah-en-gpa)"/><text class="dg-label" x="340" y="120" text-anchor="middle">10 municipalities + next_cursor</text>
+  <rect class="dg-box" x="40" y="150" width="150" height="36" rx="6"/><text class="dg-label" x="115" y="172" text-anchor="middle">searches its own data</text>
+  <path class="dg-line" pathLength="1" d="M115 220H559" marker-end="url(#ah-en-gpa)"/><text class="dg-label" x="340" y="210" text-anchor="middle">GET …/search/{id}/next?cursor=</text>
+  <path class="dg-line" pathLength="1" d="M565 266H121" marker-end="url(#ah-en-gpa)"/><text class="dg-label" x="340" y="256" text-anchor="middle">next 10, no repeats</text>
+</svg>
+  </div>
+  <figcaption>Progressive search: GPA returns candidates in distance order; the consumer decides when it needs more. The cursor carries all state, so any replica can serve the next batch.</figcaption>
+</figure>
+
+            <h2 id="architecture">Architecture</h2>
+            <p>GPA is a single Go binary with the geographic data embedded. Versioned JSON files, one per state, are verified against SHA-256 hashes in a manifest at startup; loading and validating the whole catalog takes about 32 ms. An immutable data snapshot can be swapped atomically, so a dataset update never serves a half-loaded state.</p>
+            <ul>
+              <li><strong>httpapi:</strong> middleware, handlers and an OpenAPI 3.1 contract served with Swagger UI.</li>
+              <li><strong>proximity:</strong> search policies and iteration over the precomputed ordering.</li>
+              <li><strong>cursor:</strong> HMAC-signed, stateless cursors.</li>
+              <li><strong>spatial:</strong> nearest-neighbor search for arbitrary coordinates.</li>
+              <li><strong>datasets:</strong> catalog, per-state partitions and an on-demand cache with de-duplicated loading.</li>
+            </ul>
+            <p>PostgreSQL is optional and only backs administrative features: API keys, consumers, usage and audit logs.</p>
+
+            <h2 id="decisions">Technical decisions</h2>
+            <h3>Dot products instead of Haversine for ordering</h3>
+            <p>Each municipality stores a precomputed 3D unit vector. Chord distance between unit vectors is monotonic with great-circle distance, so ordering by dot product (three multiplications) gives exactly the same order as Haversine (several trigonometric functions). Haversine is used only to report the distance in kilometres.</p>
+            <h3>Store the full ordering, not a top-100</h3>
+            <p>Storing only <code>uint16</code> indices, the complete neighbor ordering for every origin in Brazil takes about 62 MB (5,570 × 5,569 × 2 bytes). That made the "no artificial cap" requirement affordable. Partitions are built per state on demand, and pointer-free structures keep the garbage collector from scanning them.</p>
+            <h3>A hybrid spatial index, chosen by benchmark</h3>
+            <p>The specification asked for a KD-tree. Benchmarked against brute force, the KD-tree was 11× faster for the 10 nearest neighbors (3.1 µs versus 36 µs) but slower for a full ranking (724 µs versus 558 µs). GPA uses the KD-tree for small <em>k</em> and a linear scan above that.</p>
+            <h3>Signed cursors instead of sessions</h3>
+            <p>The cursor carries the search parameters and position, signed with HMAC-SHA-256 and a key ID for rotation. Any replica can continue any search, tampering invalidates the signature, and the deterministic tie-break (distance, then IBGE code) guarantees no duplicates across pages.</p>
+
+            <h2 id="technologies">Technologies</h2>
+            <p>Go (standard library <code>net/http</code>), HMAC-SHA-256, OpenAPI 3.1, Prometheus metrics, Docker (distroless, non-root, amd64 and arm64 images), optional PostgreSQL, and an offline Python script that builds and validates the dataset.</p>
+
+            <h2 id="results">Results</h2>
+            <p>Version 0.1.0 was released in November 2026 with every phase of the original plan complete: data, proximity engine, cache, progressive search API, authentication and rate limiting, production deployment, observability and load testing.</p>
+            <p>A first load test, run on a 2-core laptop with the server and the load generator competing for the same CPU, sustained about <strong>11,800 requests per second with a P99 of 4.4 ms</strong> without authentication and about <strong>9,400 requests per second with a P99 of 6.2 ms</strong> with API-key verification, with zero errors in both runs. These are floor values from a constrained environment, not production capacity; measurements on production hardware haven't been made yet.</p>
+
+            <h2 id="related">Related</h2>
+            <ul>
+              <li><a href="/projects/radar.html">Radar IA</a> — A platform that shows companies how AI assistants describe them as employers, by asking several LLM providers the same standardized questions.</li>
+            </ul>
+            <ul>
+              <li><a href="/writing/postgresql-indexes-explain-analyze.html">PostgreSQL indexes: B-tree, GIN and partial indexes, validated with EXPLAIN ANALYZE</a></li>
+              <li><a href="/writing/uptime-monitoring-consecutive-failures.html">Uptime monitoring: why you should alert only after consecutive failures</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="site-footer__grid">
+          <div class="site-footer__about">
+            <a class="brand" href="/"><span class="brand__mark" aria-hidden="true">OJ</span><span class="brand__name">Oscar Júnior</span></a>
+            <p>Software Engineer and AI Engineer based in Brazil, writing about building software products and intelligent systems.</p>
+          </div>
+          <nav aria-label="Site">
+            <h2>Site</h2>
+            <ul>
+              <li><a href="/writing/">Writing</a></li>
+              <li><a href="/projects/">Projects</a></li>
+              <li><a href="/about.html">About</a></li>
+              <li><a href="/now.html">Now</a></li>
+              <li><a href="/contact.html">Contact</a></li>
+            </ul>
+          </nav>
+          <div>
+            <h2>Elsewhere</h2>
+            <ul>
+              <li><a href="https://www.linkedin.com/in/oscar-flavio-60192b373/" rel="me">LinkedIn</a></li>
+              <li><a href="https://github.com/OscarFlavioJr" rel="me">GitHub</a></li>
+              <li><a href="mailto:oscarflaviojur@gmail.com">Email</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Follow</h2>
+            <ul>
+              <li><a href="/feed.xml">RSS feed</a></li>
+              <li><a href="/llms.txt">llms.txt</a></li>
+              <li><a href="/sitemap.xml">Sitemap</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="site-footer__base">
+          <p>© 2026 Oscar Júnior · oscarjunior.dev</p>
+          <p>Static HTML, CSS and a little JavaScript. No trackers.</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Monitorar sites offline: alertas após falhas seguidas — Oscar Júnior</title>
+    <meta name="description" content="Como montar um monitor de disponibilidade que detecta quedas reais sem alertas falsos: falhas consecutivas, tempo de detecção, estados e exemplo em C#.">
+    <link rel="canonical" href="https://oscarjunior.dev/pt/artigos/monitoramento-sites-offline-alertas.html">
+    <link rel="alternate" hreflang="en" href="https://oscarjunior.dev/writing/uptime-monitoring-consecutive-failures.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://oscarjunior.dev/pt/artigos/monitoramento-sites-offline-alertas.html">
+    <link rel="alternate" hreflang="x-default" href="https://oscarjunior.dev/writing/uptime-monitoring-consecutive-failures.html">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+    <meta name="author" content="Oscar Júnior">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#050507">
+    <meta property="og:site_name" content="Oscar Júnior">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Monitoramento de sites offline: por que alertar só após falhas consecutivas">
+    <meta property="og:description" content="Como montar um monitor de disponibilidade que detecta quedas reais sem alertas falsos: falhas consecutivas, tempo de detecção, estados e exemplo em C#.">
+    <meta property="og:url" content="https://oscarjunior.dev/pt/artigos/monitoramento-sites-offline-alertas.html">
+    <meta property="og:image" content="https://oscarjunior.dev/assets/og/monitoramento-sites-offline-alertas.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Monitoramento de sites offline: por que alertar só após falhas consecutivas">
+    <meta property="article:published_time" content="2026-11-30T09:00:00-03:00">
+    <meta property="article:modified_time" content="2026-11-30T09:00:00-03:00">
+    <meta property="article:author" content="https://oscarjunior.dev/pt/sobre.html">
+    <meta property="article:section" content="Engenharia de Software">
+    <meta property="article:tag" content="Monitoramento">
+    <meta property="article:tag" content="Alertas">
+    <meta property="article:tag" content="C#">
+    <meta property="article:tag" content=".NET">
+    <meta property="article:tag" content="SRE">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Monitoramento de sites offline: por que alertar só após falhas consecutivas">
+    <meta name="twitter:description" content="Como montar um monitor de disponibilidade que detecta quedas reais sem alertas falsos: falhas consecutivas, tempo de detecção, estados e exemplo em C#.">
+    <meta name="twitter:image" content="https://oscarjunior.dev/assets/og/monitoramento-sites-offline-alertas.png">
+    <meta name="twitter:image:alt" content="Monitoramento de sites offline: por que alertar só após falhas consecutivas">
+    <link rel="alternate" type="application/rss+xml" title="Oscar Júnior — Artigos" href="https://oscarjunior.dev/pt/feed.xml">
+    <link rel="author" href="/pt/sobre.html">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+    <link rel="stylesheet" href="/assets/css/main.css?v=af62a0f5">
+    <script src="/assets/js/site.js?v=ad8f795a" defer></script>
+    <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.xml","/*.txt"]}}]},"eagerness":"moderate"}]}</script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://oscarjunior.dev/#website",
+      "url": "https://oscarjunior.dev/",
+      "name": "Oscar Júnior",
+      "description": "Personal website and technical writing of Oscar Júnior, Software Engineer and AI Engineer.",
+      "inLanguage": [
+        "en",
+        "pt-BR"
+      ],
+      "author": {
+        "@id": "https://oscarjunior.dev/#person"
+      },
+      "publisher": {
+        "@id": "https://oscarjunior.dev/#person"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://oscarjunior.dev/#person",
+      "name": "Oscar Júnior",
+      "alternateName": [
+        "Oscar Flávio Júnior",
+        "Oscar Flávio Jr."
+      ],
+      "givenName": "Oscar",
+      "familyName": "Júnior",
+      "url": "https://oscarjunior.dev/about.html",
+      "jobTitle": [
+        "Engenheiro de Software",
+        "Engenheiro de IA"
+      ],
+      "worksFor": {
+        "@type": "Organization",
+        "name": "ILoveMyJob"
+      },
+      "description": "Engenheiro de Software na ILoveMyJob, no Brasil. Constrói produtos de software de ponta a ponta com Ruby on Rails, Go, Python e PostgreSQL, e trabalha com IA além de simples chamadas de API.",
+      "email": "mailto:oscarflaviojur@gmail.com",
+      "homeLocation": {
+        "@type": "Country",
+        "name": "Brasil"
+      },
+      "alumniOf": {
+        "@type": "CollegeOrUniversity",
+        "name": "Centro Universitário Ritter dos Reis",
+        "alternateName": "UniRitter",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Porto Alegre",
+          "addressRegion": "RS",
+          "addressCountry": "BR"
+        }
+      },
+      "hasCredential": {
+        "@type": "EducationalOccupationalCredential",
+        "credentialCategory": "degree",
+        "name": "Bacharelado em Ciência da Computação",
+        "recognizedBy": {
+          "@type": "CollegeOrUniversity",
+          "name": "Centro Universitário Ritter dos Reis"
+        }
+      },
+      "knowsAbout": [
+        "Software Engineering",
+        "AI Engineering",
+        "Product Engineering",
+        "Retrieval-Augmented Generation",
+        "Large Language Models",
+        "Ruby on Rails",
+        "Go",
+        "Python",
+        "PostgreSQL",
+        "API design",
+        "Observability"
+      ],
+      "knowsLanguage": [
+        "pt-BR",
+        "en"
+      ],
+      "sameAs": [
+        "https://www.linkedin.com/in/oscar-flavio-60192b373/",
+        "https://github.com/OscarFlavioJr"
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://oscarjunior.dev/pt/artigos/monitoramento-sites-offline-alertas.html#webpage",
+      "url": "https://oscarjunior.dev/pt/artigos/monitoramento-sites-offline-alertas.html",
+      "name": "Monitoramento de sites offline: por que alertar só após falhas consecutivas",
+      "description": "Como montar um monitor de disponibilidade que detecta quedas reais sem alertas falsos: falhas consecutivas, tempo de detecção, estados e exemplo em C#.",
+      "inLanguage": "pt-BR",
+      "isPartOf": {
+        "@id": "https://oscarjunior.dev/#website"
+      },
+      "author": {
+        "@id": "https://oscarjunior.dev/#person"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://oscarjunior.dev/assets/og/monitoramento-sites-offline-alertas.png",
+        "width": 1200,
+        "height": 630
+      },
+      "breadcrumb": {
+        "@id": "https://oscarjunior.dev/pt/artigos/monitoramento-sites-offline-alertas.html#breadcrumb"
+      },
+      "datePublished": "2026-11-30T09:00:00-03:00",
+      "dateModified": "2026-11-30T09:00:00-03:00",
+      "mainEntity": {
+        "@id": "https://oscarjunior.dev/pt/artigos/monitoramento-sites-offline-alertas.html#article"
+      }
+    },
+    {
+      "@type": "BlogPosting",
+      "@id": "https://oscarjunior.dev/pt/artigos/monitoramento-sites-offline-alertas.html#article",
+      "headline": "Monitoramento de sites offline: por que alertar só após falhas consecutivas",
+      "alternativeHeadline": "Como montar um monitor de disponibilidade que detecta quedas reais sem alertas falsos: falhas consecutivas, tempo de detecção, estados e exemplo em C#.",
+      "description": "Como montar um monitor de disponibilidade que detecta quedas reais sem alertas falsos: falhas consecutivas, tempo de detecção, estados e exemplo em C#.",
+      "abstract": "Uma única verificação com falha não significa que o site caiu: oscilações de rede, timeouts de DNS e deploys causam falhas isoladas. Um monitor confiável só alerta depois de N falhas consecutivas (ou de várias localidades ao mesmo tempo), avisa uma única vez na transição para \"fora do ar\" e envia outro aviso quando o serviço volta. O tempo máximo de detecção fica em torno de intervalo × N + timeout.",
+      "url": "https://oscarjunior.dev/pt/artigos/monitoramento-sites-offline-alertas.html",
+      "mainEntityOfPage": {
+        "@id": "https://oscarjunior.dev/pt/artigos/monitoramento-sites-offline-alertas.html#webpage"
+      },
+      "isPartOf": {
+        "@id": "https://oscarjunior.dev/pt/artigos/#blog"
+      },
+      "inLanguage": "pt-BR",
+      "datePublished": "2026-11-30T09:00:00-03:00",
+      "dateModified": "2026-11-30T09:00:00-03:00",
+      "author": {
+        "@id": "https://oscarjunior.dev/#person"
+      },
+      "publisher": {
+        "@id": "https://oscarjunior.dev/#person"
+      },
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://oscarjunior.dev/assets/og/monitoramento-sites-offline-alertas.png",
+        "width": 1200,
+        "height": 630
+      },
+      "articleSection": "Engenharia de Software",
+      "keywords": [
+        "Monitoramento",
+        "Alertas",
+        "C#",
+        ".NET",
+        "SRE"
+      ],
+      "wordCount": 627,
+      "timeRequired": "PT4M",
+      "citation": [
+        {
+          "@type": "CreativeWork",
+          "name": "Monitoring Distributed Systems",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+          "publisher": {
+            "@type": "Organization",
+            "name": "Google — Site Reliability Engineering"
+          }
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Practical Alerting from Time-Series Data",
+          "url": "https://sre.google/sre-book/practical-alerting/",
+          "publisher": {
+            "@type": "Organization",
+            "name": "Google — Site Reliability Engineering"
+          }
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Alerting rules — cláusula for",
+          "url": "https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/",
+          "publisher": {
+            "@type": "Organization",
+            "name": "Prometheus"
+          }
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "HttpClient.Timeout Property",
+          "url": "https://learn.microsoft.com/dotnet/api/system.net.http.httpclient.timeout",
+          "publisher": {
+            "@type": "Organization",
+            "name": "Microsoft Learn"
+          }
+        }
+      ],
+      "translationOfWork": {
+        "@id": "https://oscarjunior.dev/writing/uptime-monitoring-consecutive-failures.html#article"
+      },
+      "relatedLink": [
+        "https://oscarjunior.dev/pt/artigos/consultas-n-mais-1-rails.html",
+        "https://oscarjunior.dev/pt/artigos/indices-postgresql-explain-analyze.html",
+        "https://oscarjunior.dev/pt/artigos/rag-local-com-ollama.html"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://oscarjunior.dev/pt/artigos/monitoramento-sites-offline-alertas.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Início",
+          "item": "https://oscarjunior.dev/pt/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Artigos",
+          "item": "https://oscarjunior.dev/pt/artigos/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Engenharia de Software",
+          "item": "https://oscarjunior.dev/pt/artigos/categoria/engenharia-de-software.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Monitoramento de sites offline: por que alertar só após falhas consecutivas",
+          "item": "https://oscarjunior.dev/pt/artigos/monitoramento-sites-offline-alertas.html"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Pular para o conteúdo</a>
+    <div class="progress" aria-hidden="true"></div>
+    <header class="site-header" data-header>
+      <div class="container site-header__inner">
+        <a class="brand" href="/pt/"><span class="brand__mark" aria-hidden="true">OJ</span><span class="brand__name">Oscar Júnior</span></a>
+        <nav class="site-nav" aria-label="Principal">
+          <ul>
+              <li><a href="/pt/artigos/" aria-current="page">Artigos</a></li>
+              <li><a href="/pt/projetos/">Projetos</a></li>
+              <li><a href="/pt/sobre.html">Sobre</a></li>
+              <li><a href="/pt/agora.html">Agora</a></li>
+              <li><a href="/pt/contato.html">Contato</a></li>
+          </ul>
+        </nav>
+        <div class="site-tools">
+          <a class="lang-switch" href="/writing/uptime-monitoring-consecutive-failures.html" hreflang="en" lang="en" aria-label="Read this page in English">EN</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="content">
+      <article>
+      <header class="page-hero">
+        <div class="container">
+          <nav class="breadcrumbs" aria-label="Trilha de navegação">
+            <ol>
+              <li><a href="/pt/">Início</a></li>
+              <li><a href="/pt/artigos/">Artigos</a></li>
+              <li><a href="/pt/artigos/categoria/engenharia-de-software.html">Engenharia de Software</a></li>
+              <li><span aria-current="page">Monitoramento de sites offline: por que alertar só após falhas consecutivas</span></li>
+            </ol>
+          </nav>
+          <span class="app-icon" style="--c1:#5ee27a;--c2:#138a3e;view-transition-name:icon-a3" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#pulse"></use></svg></span>
+          <p class="eyebrow"><a href="/pt/artigos/categoria/engenharia-de-software.html">Engenharia de Software</a></p>
+          <h1>Monitoramento de sites offline: por que alertar só após falhas consecutivas</h1>
+          <p class="lead">Como montar um monitor de disponibilidade que detecta quedas reais sem alertas falsos: falhas consecutivas, tempo de detecção, estados e exemplo em C#.</p>
+          <div class="feature-meta">
+            <span class="byline__author"><span class="avatar" aria-hidden="true">OJ</span><span>Por <a href="/pt/sobre.html" rel="author"><span>Oscar Júnior</span></a></span></span>
+            <dl>
+              <div><dt>Publicado</dt><dd><time datetime="2026-11-30T09:00:00-03:00">30 de novembro de 2026</time></dd></div>
+              <div><dt>Atualizado</dt><dd><time datetime="2026-11-30T09:00:00-03:00">30 de novembro de 2026</time></dd></div>
+              <div><dt>Leitura</dt><dd>4 min de leitura</dd></div>
+            </dl>
+          </div>
+        </div>
+      </header>
+      <div class="container">
+
+        <div class="article-layout">
+          <aside class="article-aside">
+            <div class="article-aside__inner">
+              <nav class="toc" aria-labelledby="toc-title">
+                <h2 id="toc-title">Nesta página</h2>
+                <ol>
+                  <li><a href="#o-problema-dos-alertas-falsos">O problema dos alertas falsos</a></li>
+                  <li><a href="#falhas-consecutivas-o-limiar-mais-simples-que-funciona">Falhas consecutivas: o limiar mais simples que funciona</a></li>
+                  <li><a href="#quanto-tempo-leva-para-detectar-uma-queda">Quanto tempo leva para detectar uma queda</a></li>
+                  <li><a href="#pense-em-estados-nao-em-verificacoes">Pense em estados, não em verificações</a></li>
+                  <li><a href="#exemplo-em-c">Exemplo em C#</a></li>
+                  <li><a href="#o-que-conta-como-falha">O que conta como falha</a></li>
+                  <li><a href="#verifique-de-mais-de-um-lugar">Verifique de mais de um lugar</a></li>
+                  <li><a href="#references">Referências</a></li>
+                </ol>
+              </nav>
+            </div>
+          </aside>
+
+          <div class="article-main">
+            <section class="summary-box" aria-labelledby="in-short">
+              <h2 id="in-short">Em resumo</h2>
+              <p>Uma única verificação com falha não significa que o site caiu: oscilações de rede, timeouts de DNS e deploys causam falhas isoladas. Um monitor confiável só alerta depois de N falhas consecutivas (ou de várias localidades ao mesmo tempo), avisa uma única vez na transição para "fora do ar" e envia outro aviso quando o serviço volta. O tempo máximo de detecção fica em torno de intervalo × N + timeout.</p>
+            </section>
+
+            <div class="prose">
+<!-- article:start -->
+<h2 id="o-problema-dos-alertas-falsos">O problema dos alertas falsos</h2>
+<p>O monitor mais simples possível faz uma requisição a cada minuto e envia um alerta se ela falhar. Na prática, ele alerta demais: uma perda de pacote, um timeout de DNS, um reinício durante o deploy ou uma instabilidade momentânea do próprio servidor de monitoramento produzem falhas isoladas que se resolvem sozinhas.</p>
+<p>O efeito é conhecido em operações: quando a maioria dos alertas não exige ação, as pessoas passam a ignorá-los, e o alerta verdadeiro se perde. O livro de SRE do Google resume o critério: todo alerta deve ser acionável e indicar um problema real para o usuário.</p>
+
+<h2 id="falhas-consecutivas-o-limiar-mais-simples-que-funciona">Falhas consecutivas: o limiar mais simples que funciona</h2>
+<p>Em vez de alertar na primeira falha, o monitor conta falhas seguidas e só alerta quando o contador atinge um limiar <code>N</code>. Qualquer sucesso zera o contador. Falhas isoladas nunca chegam ao limiar; uma queda real chega em poucos ciclos.</p>
+<p>A mesma ideia aparece em ferramentas consolidadas: no Prometheus, a cláusula <code>for</code> de uma regra de alerta exige que a condição se mantenha verdadeira por um período antes de disparar.</p>
+
+<h2 id="quanto-tempo-leva-para-detectar-uma-queda">Quanto tempo leva para detectar uma queda</h2>
+<p>O custo do limiar é atraso. No pior caso, a queda começa logo após uma verificação bem-sucedida, e o tempo até o alerta é aproximadamente <strong>intervalo × N + timeout</strong>.</p>
+<div class="table-wrap" tabindex="0">
+<table>
+  <thead>
+    <tr><th scope="col">Intervalo</th><th scope="col">Falhas (N)</th><th scope="col">Timeout</th><th scope="col">Detecção no pior caso</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>60 s</td><td>1</td><td>10 s</td><td>~1 min 10 s, com muitos falsos positivos</td></tr>
+    <tr><td>60 s</td><td>3</td><td>10 s</td><td>~3 min 10 s</td></tr>
+    <tr><td>30 s</td><td>3</td><td>10 s</td><td>~1 min 40 s</td></tr>
+    <tr><td>300 s</td><td>2</td><td>10 s</td><td>~10 min 10 s</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Reduzir o intervalo compensa um <code>N</code> maior sem aumentar o tempo de detecção. Para a maioria dos sites, verificar a cada 30–60 segundos com <code>N = 3</code> é um bom equilíbrio.</p>
+
+<h2 id="pense-em-estados-nao-em-verificacoes">Pense em estados, não em verificações</h2>
+<p>Outra fonte de ruído é alertar a cada verificação com falha depois que o limiar foi atingido. Um site fora do ar por uma hora não deveria gerar 60 mensagens. Modelar o monitor como uma pequena máquina de estados resolve:</p>
+<figure class="figure">
+  <div class="figure__frame" tabindex="0">
+  <svg viewBox="0 0 680 220" role="img" aria-labelledby="st-t st-d" xmlns="http://www.w3.org/2000/svg">
+  <title id="st-t">Máquina de estados do monitor</title><desc id="st-d">No ar passa a Suspeito em uma falha. Suspeito volta a No ar com um sucesso, ou passa a Fora do ar após N falhas seguidas, enviando um alerta. Fora do ar passa a Recuperado no primeiro sucesso, enviando um aviso de recuperação, e depois volta a No ar.</desc>
+  <defs><marker id="ah-pt-st" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0 0L10 5L0 10z"/></marker></defs>
+  <rect class="dg-box" x="0" y="70" width="140" height="44" rx="22"/><text class="dg-text" x="70" y="97" text-anchor="middle">No ar</text>
+  <rect class="dg-box" x="180" y="70" width="140" height="44" rx="22"/><text class="dg-text" x="250" y="97" text-anchor="middle">Suspeito</text>
+  <rect class="dg-box dg-box--accent" x="360" y="70" width="140" height="44" rx="22"/><text class="dg-text" x="430" y="97" text-anchor="middle">Fora do ar</text>
+  <rect class="dg-box" x="540" y="70" width="140" height="44" rx="22"/><text class="dg-text" x="610" y="97" text-anchor="middle">Recuperado</text>
+  <path class="dg-line" pathLength="1" d="M140 92H174" marker-end="url(#ah-pt-st)"/><text class="dg-label" x="160" y="60" text-anchor="middle">falha</text>
+  <path class="dg-line" pathLength="1" d="M320 92H354" marker-end="url(#ah-pt-st)"/><text class="dg-label" x="340" y="60" text-anchor="middle">N seguidas</text>
+  <path class="dg-line" pathLength="1" d="M500 92H534" marker-end="url(#ah-pt-st)"/><text class="dg-label" x="520" y="60" text-anchor="middle">sucesso</text>
+  <path class="dg-line" pathLength="1" d="M240 70V30H70V64" marker-end="url(#ah-pt-st)"/>
+  <text class="dg-label" x="155" y="22" text-anchor="middle">sucesso · zera contador</text>
+  <path class="dg-line" pathLength="1" d="M610 114V170H70V120" marker-end="url(#ah-pt-st)"/>
+  <text class="dg-label" x="340" y="190" text-anchor="middle">volta ao normal</text>
+  <text class="dg-label" x="430" y="136" text-anchor="middle">1 alerta</text>
+  <text class="dg-label" x="618" y="136">1 aviso</text>
+</svg>
+  </div>
+  <figcaption>Os alertas disparam nas transições, não a cada verificação com falha: um alerta ao entrar em Fora do ar e um aviso na recuperação.</figcaption>
+</figure>
+<ul>
+  <li><strong>No ar:</strong> verificações passando, contador em zero.</li>
+  <li><strong>Suspeito:</strong> uma ou mais falhas, abaixo do limiar. Nenhum alerta.</li>
+  <li><strong>Fora do ar:</strong> limiar atingido. Um alerta na entrada deste estado, e nenhum outro enquanto ele durar.</li>
+  <li><strong>Recuperado:</strong> primeira verificação bem-sucedida após "fora do ar". Envia um aviso de recuperação com a duração da queda e volta para "no ar".</li>
+</ul>
+
+<h2 id="exemplo-em-c">Exemplo em C#</h2>
+<p>Uma implementação mínima com <code>HttpClient</code>. Um timeout do <code>HttpClient</code> aparece como <code>TaskCanceledException</code>; o filtro <code>when</code> diferencia isso de um cancelamento pedido pela própria aplicação.</p>
+<pre><code class="language-csharp">public sealed class SiteMonitor
+{
+    private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(10) };
+    private readonly Uri _url;
+    private readonly int _threshold;
+    private readonly Func&lt;string, Task&gt; _notify;
+    private int _consecutiveFailures;
+    private DateTimeOffset? _downSince;
+
+    public SiteMonitor(Uri url, int threshold, Func&lt;string, Task&gt; notify)
+    {
+        _url = url;
+        _threshold = threshold;
+        _notify = notify;
+    }
+
+    public async Task CheckAsync(CancellationToken ct)
+    {
+        bool healthy;
+        try
+        {
+            using var response = await _http.GetAsync(_url, ct);
+            healthy = response.IsSuccessStatusCode;
+        }
+        catch (HttpRequestException)
+        {
+            healthy = false;
+        }
+        catch (TaskCanceledException) when (!ct.IsCancellationRequested)
+        {
+            healthy = false; // timeout
+        }
+
+        if (healthy)
+        {
+            if (_downSince is { } since)
+                await _notify($&quot;{_url} voltou a responder após {DateTimeOffset.UtcNow - since:hh\\:mm\\:ss} fora do ar.&quot;);
+            _consecutiveFailures = 0;
+            _downSince = null;
+            return;
+        }
+
+        _consecutiveFailures++;
+        if (_downSince is null &amp;&amp; _consecutiveFailures &gt;= _threshold)
+        {
+            _downSince = DateTimeOffset.UtcNow;
+            await _notify($&quot;{_url} fora do ar após {_consecutiveFailures} falhas consecutivas.&quot;);
+        }
+    }
+}</code></pre>
+<p>O <code>HttpClient</code> é reaproveitado entre verificações; criar uma instância por requisição pode esgotar as portas disponíveis em monitores que rodam por muito tempo.</p>
+
+<h2 id="o-que-conta-como-falha">O que conta como falha</h2>
+<p>Status HTTP 200 não garante que o site está funcionando. Algumas verificações adicionais pegam falhas que o status não mostra:</p>
+<ul>
+  <li><strong>Conteúdo esperado:</strong> procurar um texto que só aparece na página correta, para detectar páginas de erro servidas com status 200.</li>
+  <li><strong>Tempo de resposta:</strong> tratar como falha uma resposta acima de um limite. Um site que leva 20 segundos para responder está, na prática, fora do ar. Lentidão súbita em aplicações Rails muitas vezes vem de <a href="/pt/artigos/consultas-n-mais-1-rails.html">consultas N+1</a> ou de <a href="/pt/artigos/indices-postgresql-explain-analyze.html">índices ausentes</a>.</li>
+  <li><strong>Certificado TLS:</strong> alertar com dias de antecedência quando o certificado está perto de expirar.</li>
+</ul>
+
+<h2 id="verifique-de-mais-de-um-lugar">Verifique de mais de um lugar</h2>
+<p>Se o servidor de monitoramento perde a conexão, todos os sites parecem fora do ar ao mesmo tempo. Duas medidas evitam isso: rodar o monitor fora da infraestrutura monitorada e verificar a partir de duas ou mais localidades, alertando apenas quando a maioria concorda. Um alerta "todos os sites caíram ao mesmo tempo" quase sempre indica um problema no próprio monitor.</p>
+<!-- article:end -->
+            </div>
+
+            <footer class="article-end">
+              <div class="share" aria-label="Compartilhar">
+                <span class="share__label">Compartilhar</span>
+                <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Foscarjunior.dev%2Fpt%2Fartigos%2Fmonitoramento-sites-offline-alertas.html" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#linkedin"></use></svg> LinkedIn</a>
+                <a href="https://x.com/intent/post?url=https%3A%2F%2Foscarjunior.dev%2Fpt%2Fartigos%2Fmonitoramento-sites-offline-alertas.html&amp;text=Monitoramento%20de%20sites%20offline%3A%20por%20que%20alertar%20s%C3%B3%20ap%C3%B3s%20falhas%20consecutivas" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#x"></use></svg> X</a>
+                <a href="mailto:?subject=Monitoramento%20de%20sites%20offline%3A%20por%20que%20alertar%20s%C3%B3%20ap%C3%B3s%20falhas%20consecutivas&amp;body=https%3A%2F%2Foscarjunior.dev%2Fpt%2Fartigos%2Fmonitoramento-sites-offline-alertas.html"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#mail"></use></svg> E-mail</a>
+                <button type="button" data-copy-link="https://oscarjunior.dev/pt/artigos/monitoramento-sites-offline-alertas.html" data-copied="Link copiado" hidden><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#link"></use></svg> <span>Copiar link</span></button>
+              </div>
+
+              <section class="references" aria-labelledby="references">
+                <h2 id="references">Referências</h2>
+                <ol>
+                  <li><a href="https://sre.google/sre-book/monitoring-distributed-systems/">Monitoring Distributed Systems</a> — Google — Site Reliability Engineering</li>
+                  <li><a href="https://sre.google/sre-book/practical-alerting/">Practical Alerting from Time-Series Data</a> — Google — Site Reliability Engineering</li>
+                  <li><a href="https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/">Alerting rules — cláusula for</a> — Prometheus</li>
+                  <li><a href="https://learn.microsoft.com/dotnet/api/system.net.http.httpclient.timeout">HttpClient.Timeout Property</a> — Microsoft Learn</li>
+                </ol>
+              </section>
+
+              <section aria-labelledby="tags">
+                <h2 id="tags">Tags</h2>
+                <ul class="tag-list">
+                  <li><a class="tag" href="/pt/artigos/?tag=Monitoramento" rel="tag">Monitoramento</a></li>
+                  <li><a class="tag" href="/pt/artigos/?tag=Alertas" rel="tag">Alertas</a></li>
+                  <li><a class="tag" href="/pt/artigos/?tag=C%23" rel="tag">C#</a></li>
+                  <li><a class="tag" href="/pt/artigos/?tag=.NET" rel="tag">.NET</a></li>
+                  <li><a class="tag" href="/pt/artigos/?tag=SRE" rel="tag">SRE</a></li>
+                </ul>
+              </section>
+
+              <section class="author-card" aria-labelledby="author">
+                <span class="avatar" aria-hidden="true">OJ</span>
+                <div>
+                  <h2 id="author"><a href="/pt/sobre.html" rel="author">Oscar Júnior</a></h2>
+                  <p>Engenheiro de Software na ILoveMyJob, no Brasil. Constrói produtos de software de ponta a ponta com Ruby on Rails, Go, Python e PostgreSQL, e trabalha com IA além de simples chamadas de API.</p>
+                  <p class="link-row">
+                    <a class="link-arrow" href="/pt/sobre.html">Mais sobre o Oscar <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a>
+                    <a class="link-arrow" href="https://www.linkedin.com/in/oscar-flavio-60192b373/" rel="me"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#linkedin"></use></svg> LinkedIn</a>
+                    <a class="link-arrow" href="https://github.com/OscarFlavioJr" rel="me"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#github"></use></svg> GitHub</a>
+                  </p>
+                </div>
+              </section>
+
+              <p class="translation-note">Also available in English: <a href="/writing/uptime-monitoring-consecutive-failures.html" hreflang="en" lang="en">Uptime monitoring: why you should alert only after consecutive failures</a></p>
+            </footer>
+          </div>
+        </div>
+
+        <section class="section" aria-labelledby="related">
+          <div class="section__head"><h2 id="related">Leia também</h2><a class="link-arrow" href="/pt/artigos/">Todos os artigos <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></div>
+          <ul class="post-list">
+              <li class="post-row" data-post data-category="software-engineering" data-tags="Ruby on Rails|Active Record|Performance|SQL">
+                <span class="app-icon app-icon--sm" style="--c1:#5ac8fa;--c2:#0a5fd6;view-transition-name:icon-a0" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#database"></use></svg></span>
+                <div>
+                  <p class="post-row__kicker">Engenharia de Software · <time datetime="2026-11-30">30 de nov de 2026</time> · 3 min de leitura</p>
+                  <h3><a href="/pt/artigos/consultas-n-mais-1-rails.html">Consultas N+1 no Rails: como identificar, corrigir e evitar regressões</a></h3>
+                  <p>O que é o problema N+1 no Active Record, quando usar includes, preload ou eager_load e como strict_loading impede que ele volte a aparecer.</p>
+                  <div class="post-row__meta">
+                    <ul class="tag-list" aria-label="Tags"><li><span class="tag">Ruby on Rails</span></li><li><span class="tag">Active Record</span></li><li><span class="tag">Performance</span></li><li><span class="tag">SQL</span></li></ul>
+                  </div>
+                </div>
+              </li>
+              <li class="post-row" data-post data-category="software-engineering" data-tags="PostgreSQL|SQL|Performance|Ruby on Rails">
+                <span class="app-icon app-icon--sm" style="--c1:#64d2ff;--c2:#00609a;view-transition-name:icon-a1" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#branch"></use></svg></span>
+                <div>
+                  <p class="post-row__kicker">Engenharia de Software · <time datetime="2026-11-30">30 de nov de 2026</time> · 3 min de leitura</p>
+                  <h3><a href="/pt/artigos/indices-postgresql-explain-analyze.html">Índices no PostgreSQL: B-tree, GIN e índices parciais validados com EXPLAIN ANALYZE</a></h3>
+                  <p>Como escolher entre índices B-tree, GIN, compostos e parciais no PostgreSQL, ler o plano de execução com EXPLAIN ANALYZE e criar índices sem travar produção.</p>
+                  <div class="post-row__meta">
+                    <ul class="tag-list" aria-label="Tags"><li><span class="tag">PostgreSQL</span></li><li><span class="tag">SQL</span></li><li><span class="tag">Performance</span></li><li><span class="tag">Ruby on Rails</span></li></ul>
+                  </div>
+                </div>
+              </li>
+              <li class="post-row" data-post data-category="ai-engineering" data-tags="RAG|Ollama|Embeddings|Python|LLM">
+                <span class="app-icon app-icon--sm" style="--c1:#ff7ae0;--c2:#9c1fb8;view-transition-name:icon-a2" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#cube"></use></svg></span>
+                <div>
+                  <p class="post-row__kicker">Engenharia de IA · <time datetime="2026-11-30">30 de nov de 2026</time> · 4 min de leitura</p>
+                  <h3><a href="/pt/artigos/rag-local-com-ollama.html">RAG local com Ollama: como funciona a geração aumentada por recuperação</a></h3>
+                  <p>O que é RAG, como funciona cada etapa (chunking, embeddings, recuperação e geração) e como montar uma versão local e privada com Ollama e Python.</p>
+                  <div class="post-row__meta">
+                    <ul class="tag-list" aria-label="Tags"><li><span class="tag">RAG</span></li><li><span class="tag">Ollama</span></li><li><span class="tag">Embeddings</span></li><li><span class="tag">Python</span></li><li><span class="tag">LLM</span></li></ul>
+                  </div>
+                </div>
+              </li>
+          </ul>
+        </section>
+      </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="site-footer__grid">
+          <div class="site-footer__about">
+            <a class="brand" href="/pt/"><span class="brand__mark" aria-hidden="true">OJ</span><span class="brand__name">Oscar Júnior</span></a>
+            <p>Engenheiro de Software e Engenheiro de IA no Brasil, escrevendo sobre como construir produtos de software e sistemas inteligentes.</p>
+          </div>
+          <nav aria-label="Site">
+            <h2>Site</h2>
+            <ul>
+              <li><a href="/pt/artigos/">Artigos</a></li>
+              <li><a href="/pt/projetos/">Projetos</a></li>
+              <li><a href="/pt/sobre.html">Sobre</a></li>
+              <li><a href="/pt/agora.html">Agora</a></li>
+              <li><a href="/pt/contato.html">Contato</a></li>
+            </ul>
+          </nav>
+          <div>
+            <h2>Em outros lugares</h2>
+            <ul>
+              <li><a href="https://www.linkedin.com/in/oscar-flavio-60192b373/" rel="me">LinkedIn</a></li>
+              <li><a href="https://github.com/OscarFlavioJr" rel="me">GitHub</a></li>
+              <li><a href="mailto:oscarflaviojur@gmail.com">E-mail</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Acompanhe</h2>
+            <ul>
+              <li><a href="/pt/feed.xml">Feed RSS</a></li>
+              <li><a href="/llms.txt">llms.txt</a></li>
+              <li><a href="/sitemap.xml">Sitemap</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="site-footer__base">
+          <p>© 2026 Oscar Júnior · oscarjunior.dev</p>
+          <p>HTML estático, CSS e um pouco de JavaScript. Sem rastreadores.</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

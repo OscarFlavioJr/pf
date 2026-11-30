@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>RAG local com Ollama: como funciona, passo a passo — Oscar Júnior</title>
+    <meta name="description" content="O que é RAG, como funciona cada etapa (chunking, embeddings, recuperação e geração) e como montar uma versão local e privada com Ollama e Python.">
+    <link rel="canonical" href="https://oscarjunior.dev/pt/artigos/rag-local-com-ollama.html">
+    <link rel="alternate" hreflang="en" href="https://oscarjunior.dev/writing/local-rag-with-ollama.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://oscarjunior.dev/pt/artigos/rag-local-com-ollama.html">
+    <link rel="alternate" hreflang="x-default" href="https://oscarjunior.dev/writing/local-rag-with-ollama.html">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+    <meta name="author" content="Oscar Júnior">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#050507">
+    <meta property="og:site_name" content="Oscar Júnior">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="RAG local com Ollama: como funciona a geração aumentada por recuperação">
+    <meta property="og:description" content="O que é RAG, como funciona cada etapa (chunking, embeddings, recuperação e geração) e como montar uma versão local e privada com Ollama e Python.">
+    <meta property="og:url" content="https://oscarjunior.dev/pt/artigos/rag-local-com-ollama.html">
+    <meta property="og:image" content="https://oscarjunior.dev/assets/og/rag-local-com-ollama.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="RAG local com Ollama: como funciona a geração aumentada por recuperação">
+    <meta property="article:published_time" content="2026-11-30T09:00:00-03:00">
+    <meta property="article:modified_time" content="2026-11-30T09:00:00-03:00">
+    <meta property="article:author" content="https://oscarjunior.dev/pt/sobre.html">
+    <meta property="article:section" content="Engenharia de IA">
+    <meta property="article:tag" content="RAG">
+    <meta property="article:tag" content="Ollama">
+    <meta property="article:tag" content="Embeddings">
+    <meta property="article:tag" content="Python">
+    <meta property="article:tag" content="LLM">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="RAG local com Ollama: como funciona a geração aumentada por recuperação">
+    <meta name="twitter:description" content="O que é RAG, como funciona cada etapa (chunking, embeddings, recuperação e geração) e como montar uma versão local e privada com Ollama e Python.">
+    <meta name="twitter:image" content="https://oscarjunior.dev/assets/og/rag-local-com-ollama.png">
+    <meta name="twitter:image:alt" content="RAG local com Ollama: como funciona a geração aumentada por recuperação">
+    <link rel="alternate" type="application/rss+xml" title="Oscar Júnior — Artigos" href="https://oscarjunior.dev/pt/feed.xml">
+    <link rel="author" href="/pt/sobre.html">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+    <link rel="stylesheet" href="/assets/css/main.css?v=af62a0f5">
+    <script src="/assets/js/site.js?v=ad8f795a" defer></script>
+    <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.xml","/*.txt"]}}]},"eagerness":"moderate"}]}</script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://oscarjunior.dev/#website",
+      "url": "https://oscarjunior.dev/",
+      "name": "Oscar Júnior",
+      "description": "Personal website and technical writing of Oscar Júnior, Software Engineer and AI Engineer.",
+      "inLanguage": [
+        "en",
+        "pt-BR"
+      ],
+      "author": {
+        "@id": "https://oscarjunior.dev/#person"
+      },
+      "publisher": {
+        "@id": "https://oscarjunior.dev/#person"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://oscarjunior.dev/#person",
+      "name": "Oscar Júnior",
+      "alternateName": [
+        "Oscar Flávio Júnior",
+        "Oscar Flávio Jr."
+      ],
+      "givenName": "Oscar",
+      "familyName": "Júnior",
+      "url": "https://oscarjunior.dev/about.html",
+      "jobTitle": [
+        "Engenheiro de Software",
+        "Engenheiro de IA"
+      ],
+      "worksFor": {
+        "@type": "Organization",
+        "name": "ILoveMyJob"
+      },
+      "description": "Engenheiro de Software na ILoveMyJob, no Brasil. Constrói produtos de software de ponta a ponta com Ruby on Rails, Go, Python e PostgreSQL, e trabalha com IA além de simples chamadas de API.",
+      "email": "mailto:oscarflaviojur@gmail.com",
+      "homeLocation": {
+        "@type": "Country",
+        "name": "Brasil"
+      },
+      "alumniOf": {
+        "@type": "CollegeOrUniversity",
+        "name": "Centro Universitário Ritter dos Reis",
+        "alternateName": "UniRitter",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Porto Alegre",
+          "addressRegion": "RS",
+          "addressCountry": "BR"
+        }
+      },
+      "hasCredential": {
+        "@type": "EducationalOccupationalCredential",
+        "credentialCategory": "degree",
+        "name": "Bacharelado em Ciência da Computação",
+        "recognizedBy": {
+          "@type": "CollegeOrUniversity",
+          "name": "Centro Universitário Ritter dos Reis"
+        }
+      },
+      "knowsAbout": [
+        "Software Engineering",
+        "AI Engineering",
+        "Product Engineering",
+        "Retrieval-Augmented Generation",
+        "Large Language Models",
+        "Ruby on Rails",
+        "Go",
+        "Python",
+        "PostgreSQL",
+        "API design",
+        "Observability"
+      ],
+      "knowsLanguage": [
+        "pt-BR",
+        "en"
+      ],
+      "sameAs": [
+        "https://www.linkedin.com/in/oscar-flavio-60192b373/",
+        "https://github.com/OscarFlavioJr"
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://oscarjunior.dev/pt/artigos/rag-local-com-ollama.html#webpage",
+      "url": "https://oscarjunior.dev/pt/artigos/rag-local-com-ollama.html",
+      "name": "RAG local com Ollama: como funciona a geração aumentada por recuperação",
+      "description": "O que é RAG, como funciona cada etapa (chunking, embeddings, recuperação e geração) e como montar uma versão local e privada com Ollama e Python.",
+      "inLanguage": "pt-BR",
+      "isPartOf": {
+        "@id": "https://oscarjunior.dev/#website"
+      },
+      "author": {
+        "@id": "https://oscarjunior.dev/#person"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://oscarjunior.dev/assets/og/rag-local-com-ollama.png",
+        "width": 1200,
+        "height": 630
+      },
+      "breadcrumb": {
+        "@id": "https://oscarjunior.dev/pt/artigos/rag-local-com-ollama.html#breadcrumb"
+      },
+      "datePublished": "2026-11-30T09:00:00-03:00",
+      "dateModified": "2026-11-30T09:00:00-03:00",
+      "mainEntity": {
+        "@id": "https://oscarjunior.dev/pt/artigos/rag-local-com-ollama.html#article"
+      }
+    },
+    {
+      "@type": "BlogPosting",
+      "@id": "https://oscarjunior.dev/pt/artigos/rag-local-com-ollama.html#article",
+      "headline": "RAG local com Ollama: como funciona a geração aumentada por recuperação",
+      "alternativeHeadline": "O que é RAG, como funciona cada etapa (chunking, embeddings, recuperação e geração) e como montar uma versão local e privada com Ollama e Python.",
+      "description": "O que é RAG, como funciona cada etapa (chunking, embeddings, recuperação e geração) e como montar uma versão local e privada com Ollama e Python.",
+      "abstract": "RAG (Retrieval-Augmented Generation) é uma técnica em que, antes de o modelo de linguagem responder, o sistema busca os trechos mais relevantes de uma base de conhecimento própria e os inclui no prompt. Assim, a resposta se apoia em documentos que o modelo não viu no treinamento. Com o Ollama, tanto os embeddings quanto a geração rodam localmente, sem enviar dados para serviços externos.",
+      "url": "https://oscarjunior.dev/pt/artigos/rag-local-com-ollama.html",
+      "mainEntityOfPage": {
+        "@id": "https://oscarjunior.dev/pt/artigos/rag-local-com-ollama.html#webpage"
+      },
+      "isPartOf": {
+        "@id": "https://oscarjunior.dev/pt/artigos/#blog"
+      },
+      "inLanguage": "pt-BR",
+      "datePublished": "2026-11-30T09:00:00-03:00",
+      "dateModified": "2026-11-30T09:00:00-03:00",
+      "author": {
+        "@id": "https://oscarjunior.dev/#person"
+      },
+      "publisher": {
+        "@id": "https://oscarjunior.dev/#person"
+      },
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://oscarjunior.dev/assets/og/rag-local-com-ollama.png",
+        "width": 1200,
+        "height": 630
+      },
+      "articleSection": "Engenharia de IA",
+      "keywords": [
+        "RAG",
+        "Ollama",
+        "Embeddings",
+        "Python",
+        "LLM"
+      ],
+      "wordCount": 709,
+      "timeRequired": "PT4M",
+      "citation": [
+        {
+          "@type": "CreativeWork",
+          "name": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (Lewis et al., 2020)",
+          "url": "https://arxiv.org/abs/2005.11401",
+          "publisher": {
+            "@type": "Organization",
+            "name": "arXiv"
+          }
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Ollama API — Generate Embeddings e Chat",
+          "url": "https://github.com/ollama/ollama/blob/main/docs/api.md",
+          "publisher": {
+            "@type": "Organization",
+            "name": "Ollama"
+          }
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "nomic-embed-text",
+          "url": "https://ollama.com/library/nomic-embed-text",
+          "publisher": {
+            "@type": "Organization",
+            "name": "Ollama Library"
+          }
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "ollama/ollama — imagem Docker oficial",
+          "url": "https://hub.docker.com/r/ollama/ollama",
+          "publisher": {
+            "@type": "Organization",
+            "name": "Docker Hub"
+          }
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "pgvector: busca por similaridade vetorial no PostgreSQL",
+          "url": "https://github.com/pgvector/pgvector",
+          "publisher": {
+            "@type": "Organization",
+            "name": "GitHub"
+          }
+        }
+      ],
+      "translationOfWork": {
+        "@id": "https://oscarjunior.dev/writing/local-rag-with-ollama.html#article"
+      },
+      "relatedLink": [
+        "https://oscarjunior.dev/pt/artigos/indices-postgresql-explain-analyze.html",
+        "https://oscarjunior.dev/pt/artigos/monitoramento-sites-offline-alertas.html",
+        "https://oscarjunior.dev/pt/artigos/consultas-n-mais-1-rails.html"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://oscarjunior.dev/pt/artigos/rag-local-com-ollama.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Início",
+          "item": "https://oscarjunior.dev/pt/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Artigos",
+          "item": "https://oscarjunior.dev/pt/artigos/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Engenharia de IA",
+          "item": "https://oscarjunior.dev/pt/artigos/categoria/engenharia-de-ia.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "RAG local com Ollama: como funciona a geração aumentada por recuperação",
+          "item": "https://oscarjunior.dev/pt/artigos/rag-local-com-ollama.html"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Pular para o conteúdo</a>
+    <div class="progress" aria-hidden="true"></div>
+    <header class="site-header" data-header>
+      <div class="container site-header__inner">
+        <a class="brand" href="/pt/"><span class="brand__mark" aria-hidden="true">OJ</span><span class="brand__name">Oscar Júnior</span></a>
+        <nav class="site-nav" aria-label="Principal">
+          <ul>
+              <li><a href="/pt/artigos/" aria-current="page">Artigos</a></li>
+              <li><a href="/pt/projetos/">Projetos</a></li>
+              <li><a href="/pt/sobre.html">Sobre</a></li>
+              <li><a href="/pt/agora.html">Agora</a></li>
+              <li><a href="/pt/contato.html">Contato</a></li>
+          </ul>
+        </nav>
+        <div class="site-tools">
+          <a class="lang-switch" href="/writing/local-rag-with-ollama.html" hreflang="en" lang="en" aria-label="Read this page in English">EN</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="content">
+      <article>
+      <header class="page-hero">
+        <div class="container">
+          <nav class="breadcrumbs" aria-label="Trilha de navegação">
+            <ol>
+              <li><a href="/pt/">Início</a></li>
+              <li><a href="/pt/artigos/">Artigos</a></li>
+              <li><a href="/pt/artigos/categoria/engenharia-de-ia.html">Engenharia de IA</a></li>
+              <li><span aria-current="page">RAG local com Ollama: como funciona a geração aumentada por recuperação</span></li>
+            </ol>
+          </nav>
+          <span class="app-icon" style="--c1:#ff7ae0;--c2:#9c1fb8;view-transition-name:icon-a2" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#cube"></use></svg></span>
+          <p class="eyebrow"><a href="/pt/artigos/categoria/engenharia-de-ia.html">Engenharia de IA</a></p>
+          <h1>RAG local com Ollama: como funciona a geração aumentada por recuperação</h1>
+          <p class="lead">O que é RAG, como funciona cada etapa (chunking, embeddings, recuperação e geração) e como montar uma versão local e privada com Ollama e Python.</p>
+          <div class="feature-meta">
+            <span class="byline__author"><span class="avatar" aria-hidden="true">OJ</span><span>Por <a href="/pt/sobre.html" rel="author"><span>Oscar Júnior</span></a></span></span>
+            <dl>
+              <div><dt>Publicado</dt><dd><time datetime="2026-11-30T09:00:00-03:00">30 de novembro de 2026</time></dd></div>
+              <div><dt>Atualizado</dt><dd><time datetime="2026-11-30T09:00:00-03:00">30 de novembro de 2026</time></dd></div>
+              <div><dt>Leitura</dt><dd>4 min de leitura</dd></div>
+            </dl>
+          </div>
+        </div>
+      </header>
+      <div class="container">
+
+        <div class="article-layout">
+          <aside class="article-aside">
+            <div class="article-aside__inner">
+              <nav class="toc" aria-labelledby="toc-title">
+                <h2 id="toc-title">Nesta página</h2>
+                <ol>
+                  <li><a href="#o-problema-que-o-rag-resolve">O problema que o RAG resolve</a></li>
+                  <li><a href="#as-etapas-de-um-pipeline-rag">As etapas de um pipeline RAG</a></li>
+                  <li><a href="#rodando-o-ollama-localmente">Rodando o Ollama localmente</a></li>
+                  <li><a href="#um-rag-minimo-em-python">Um RAG mínimo em Python</a></li>
+                  <li><a href="#decisoes-que-mais-afetam-a-qualidade">Decisões que mais afetam a qualidade</a></li>
+                  <li><a href="#avalie-a-recuperacao-separadamente-da-geracao">Avalie a recuperação separadamente da geração</a></li>
+                  <li><a href="#limitacoes">Limitações</a></li>
+                  <li><a href="#references">Referências</a></li>
+                </ol>
+              </nav>
+            </div>
+          </aside>
+
+          <div class="article-main">
+            <section class="summary-box" aria-labelledby="in-short">
+              <h2 id="in-short">Em resumo</h2>
+              <p>RAG (<em>Retrieval-Augmented Generation</em>) é uma técnica em que, antes de o modelo de linguagem responder, o sistema busca os trechos mais relevantes de uma base de conhecimento própria e os inclui no prompt. Assim, a resposta se apoia em documentos que o modelo não viu no treinamento. Com o Ollama, tanto os embeddings quanto a geração rodam localmente, sem enviar dados para serviços externos.</p>
+            </section>
+
+            <div class="prose">
+<!-- article:start -->
+<h2 id="o-problema-que-o-rag-resolve">O problema que o RAG resolve</h2>
+<p>Um modelo de linguagem só sabe o que estava nos dados de treinamento. Ele não conhece a documentação interna da sua empresa, o manual do seu produto nem o que mudou na semana passada. Perguntado sobre isso, tende a responder com segurança e errar.</p>
+<p>O RAG, descrito por Lewis e colegas em 2020, separa duas funções: <strong>recuperar</strong> informação de uma fonte confiável e <strong>gerar</strong> a resposta em linguagem natural. O modelo deixa de ser a fonte do conhecimento e passa a ser quem redige a resposta a partir do contexto fornecido. Atualizar o conhecimento passa a ser reindexar documentos, não treinar um modelo.</p>
+
+<h2 id="as-etapas-de-um-pipeline-rag">As etapas de um pipeline RAG</h2>
+<figure class="figure">
+  <div class="figure__frame" tabindex="0">
+  <svg viewBox="0 0 680 230" role="img" aria-labelledby="rag-t rag-d" xmlns="http://www.w3.org/2000/svg">
+  <title id="rag-t">Pipeline de RAG</title><desc id="rag-d">Indexação: documentos são divididos em trechos, vetorizados e guardados em um banco vetorial. Consulta: a pergunta é vetorizada, os trechos mais próximos são recuperados e enviados com a pergunta ao modelo de linguagem, que redige a resposta.</desc>
+  <defs><marker id="ah-pt-rag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0 0L10 5L0 10z"/></marker></defs>
+  <text class="dg-label" x="0" y="14">INDEXAÇÃO · UMA VEZ POR CONJUNTO</text>
+  <rect class="dg-box" x="0" y="26" width="140" height="44" rx="8"/><text class="dg-text" x="70" y="53" text-anchor="middle">Documentos</text>
+  <rect class="dg-box" x="180" y="26" width="140" height="44" rx="8"/><text class="dg-text" x="250" y="53" text-anchor="middle">Trechos</text>
+  <rect class="dg-box" x="360" y="26" width="140" height="44" rx="8"/><text class="dg-text" x="430" y="53" text-anchor="middle">Embeddings</text>
+  <rect class="dg-box dg-box--accent" x="540" y="26" width="140" height="44" rx="8"/><text class="dg-text" x="610" y="53" text-anchor="middle">Banco vetorial</text>
+  <path class="dg-line" pathLength="1" d="M140 48H174" marker-end="url(#ah-pt-rag)"/>
+  <path class="dg-line" pathLength="1" d="M320 48H354" marker-end="url(#ah-pt-rag)"/>
+  <path class="dg-line" pathLength="1" d="M500 48H534" marker-end="url(#ah-pt-rag)"/>
+  <text class="dg-label" x="0" y="150">CONSULTA · A CADA PERGUNTA</text>
+  <rect class="dg-box" x="0" y="162" width="140" height="44" rx="8"/><text class="dg-text" x="70" y="189" text-anchor="middle">Pergunta</text>
+  <rect class="dg-box" x="180" y="162" width="140" height="44" rx="8"/><text class="dg-text" x="250" y="189" text-anchor="middle">Recuperação top-k</text>
+  <rect class="dg-box dg-box--accent" x="360" y="162" width="140" height="44" rx="8"/><text class="dg-text" x="430" y="189" text-anchor="middle">LLM + contexto</text>
+  <rect class="dg-box" x="540" y="162" width="140" height="44" rx="8"/><text class="dg-text" x="610" y="189" text-anchor="middle">Resposta</text>
+  <path class="dg-line" pathLength="1" d="M140 184H174" marker-end="url(#ah-pt-rag)"/>
+  <path class="dg-line" pathLength="1" d="M320 184H354" marker-end="url(#ah-pt-rag)"/>
+  <path class="dg-line" pathLength="1" d="M500 184H534" marker-end="url(#ah-pt-rag)"/>
+  <path class="dg-line" pathLength="1" d="M610 70V112H250V156" marker-end="url(#ah-pt-rag)"/>
+</svg>
+  </div>
+  <figcaption>As duas metades de um sistema RAG. A indexação roda quando os documentos mudam; recuperação e geração rodam a cada pergunta.</figcaption>
+</figure>
+<ol>
+  <li><strong>Ingestão:</strong> extrair texto das fontes (Markdown, PDF, páginas, tickets).</li>
+  <li><strong>Divisão em trechos (chunking):</strong> quebrar documentos em pedaços de algumas centenas de palavras.</li>
+  <li><strong>Embeddings:</strong> transformar cada trecho em um vetor numérico que representa seu significado.</li>
+  <li><strong>Armazenamento:</strong> guardar trechos e vetores (em memória, em arquivo ou em um banco vetorial).</li>
+  <li><strong>Recuperação:</strong> transformar a pergunta em vetor e buscar os trechos mais próximos.</li>
+  <li><strong>Geração:</strong> enviar pergunta e trechos ao modelo, com instruções para responder só com base neles.</li>
+</ol>
+
+<h2 id="rodando-o-ollama-localmente">Rodando o Ollama localmente</h2>
+<p>O Ollama serve modelos de linguagem e de embeddings por uma API HTTP local, por padrão na porta 11434. Com Docker:</p>
+<pre><code class="language-bash">docker run -d --name ollama -p 11434:11434 -v ollama:/root/.ollama ollama/ollama
+
+docker exec ollama ollama pull nomic-embed-text
+docker exec ollama ollama pull llama3.2</code></pre>
+<p>São dois modelos com papéis diferentes: <code>nomic-embed-text</code> gera os vetores e <code>llama3.2</code> redige as respostas. Qualquer par equivalente funciona, desde que o <strong>mesmo modelo de embeddings</strong> seja usado para indexar os documentos e para vetorizar as perguntas. Trocar o modelo de embeddings exige reindexar tudo, porque vetores de modelos diferentes não são comparáveis.</p>
+
+<h2 id="um-rag-minimo-em-python">Um RAG mínimo em Python</h2>
+<p>O exemplo abaixo usa apenas a biblioteca <code>requests</code> e similaridade de cosseno calculada em Python puro. Serve para entender o mecanismo; para milhares de trechos, use um índice vetorial.</p>
+<pre><code class="language-python">import math
+import requests
+
+OLLAMA = &quot;http://localhost:11434&quot;
+
+def embed(texts):
+    response = requests.post(f&quot;{OLLAMA}/api/embed&quot;,
+                             json={&quot;model&quot;: &quot;nomic-embed-text&quot;, &quot;input&quot;: texts})
+    response.raise_for_status()
+    return response.json()[&quot;embeddings&quot;]
+
+def cosine(a, b):
+    dot = sum(x * y for x, y in zip(a, b))
+    return dot / (math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b)))
+
+chunks = [
+    &quot;O plano Pro permite até 10 usuários e inclui suporte por e-mail.&quot;,
+    &quot;Reembolsos podem ser solicitados em até 7 dias após a compra.&quot;,
+    &quot;A API tem limite de 100 requisições por minuto por chave.&quot;,
+]
+vectors = embed([&quot;search_document: &quot; + c for c in chunks])
+
+def retrieve(question, k=2):
+    q = embed([&quot;search_query: &quot; + question])[0]
+    ranked = sorted(zip(chunks, vectors), key=lambda cv: cosine(q, cv[1]), reverse=True)
+    return [chunk for chunk, _ in ranked[:k]]
+
+def answer(question):
+    context = &quot;\n&quot;.join(f&quot;[{i + 1}] {c}&quot; for i, c in enumerate(retrieve(question)))
+    messages = [
+        {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: (
+            &quot;Responda apenas com base no contexto fornecido. &quot;
+            &quot;Se a resposta não estiver no contexto, diga que não sabe. &quot;
+            &quot;Indique os trechos usados no formato [n].&quot;)},
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;Contexto:\n{context}\n\nPergunta: {question}&quot;},
+    ]
+    response = requests.post(f&quot;{OLLAMA}/api/chat&quot;,
+                             json={&quot;model&quot;: &quot;llama3.2&quot;, &quot;messages&quot;: messages, &quot;stream&quot;: False})
+    response.raise_for_status()
+    return response.json()[&quot;message&quot;][&quot;content&quot;]
+
+print(answer(&quot;Qual o prazo para pedir reembolso?&quot;))</code></pre>
+<p>Os prefixos <code>search_document:</code> e <code>search_query:</code> são uma convenção específica do <code>nomic-embed-text</code>, que foi treinado para distinguir documentos de perguntas. Outros modelos de embeddings têm convenções próprias ou nenhuma; consulte a página do modelo.</p>
+
+<h2 id="decisoes-que-mais-afetam-a-qualidade">Decisões que mais afetam a qualidade</h2>
+<h3 id="tamanho-e-fronteira-dos-trechos">Tamanho e fronteira dos trechos</h3>
+<p>Trechos grandes demais diluem o significado e ocupam o contexto do modelo; pequenos demais perdem informação necessária para responder. Um ponto de partida comum é de 200 a 500 palavras com alguma sobreposição entre trechos vizinhos. Mais importante que o número é respeitar a estrutura do documento: dividir por seção ou título evita cortar uma explicação ao meio.</p>
+<h3 id="quantos-trechos-recuperar">Quantos trechos recuperar</h3>
+<p>Aumentar <code>k</code> aumenta a chance de o trecho certo estar no contexto, mas também traz ruído e torna a geração mais lenta em modelos locais. Ajuste com perguntas reais, não com intuição.</p>
+<h3 id="onde-guardar-os-vetores">Onde guardar os vetores</h3>
+<p>Para poucos milhares de trechos, uma lista em memória basta. Acima disso, um índice vetorial evita comparar a pergunta com todos os vetores. Se a aplicação já usa PostgreSQL, a extensão pgvector guarda os embeddings ao lado dos dados e oferece índices aproximados (HNSW e IVFFlat); as mesmas práticas de <a href="/pt/artigos/indices-postgresql-explain-analyze.html">escolher e validar índices com EXPLAIN ANALYZE</a> se aplicam.</p>
+
+<h2 id="avalie-a-recuperacao-separadamente-da-geracao">Avalie a recuperação separadamente da geração</h2>
+<p>Quando um RAG responde errado, a causa costuma estar em uma de duas etapas: o trecho certo não foi recuperado, ou foi recuperado e o modelo não o usou bem. Misturar as duas leva a ajustar o prompt quando o problema era o chunking.</p>
+<p>Uma prática simples e eficaz é montar uma lista de perguntas reais com o trecho que deveria responder cada uma e medir, antes de qualquer geração, em quantas perguntas esse trecho aparece entre os <code>k</code> primeiros. Só quando a recuperação está boa vale a pena ajustar o prompt e o modelo de geração.</p>
+
+<h2 id="limitacoes">Limitações</h2>
+<ul>
+  <li>O RAG reduz respostas inventadas, mas não as elimina; o modelo ainda pode interpretar mal o contexto.</li>
+  <li>Perguntas que exigem agregar informação de muitos documentos ("quantos clientes reclamaram disso?") não se resolvem bem com busca por similaridade.</li>
+  <li>Modelos locais pequenos são mais rápidos e privados, mas seguem instruções com menos rigor do que modelos maiores.</li>
+</ul>
+<p>Em produção, um assistente RAG é um serviço como outro qualquer: precisa de <a href="/pt/artigos/monitoramento-sites-offline-alertas.html">monitoramento de disponibilidade e alertas</a>, especialmente quando depende de um servidor de modelos separado.</p>
+<!-- article:end -->
+            </div>
+
+            <footer class="article-end">
+              <div class="share" aria-label="Compartilhar">
+                <span class="share__label">Compartilhar</span>
+                <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Foscarjunior.dev%2Fpt%2Fartigos%2Frag-local-com-ollama.html" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#linkedin"></use></svg> LinkedIn</a>
+                <a href="https://x.com/intent/post?url=https%3A%2F%2Foscarjunior.dev%2Fpt%2Fartigos%2Frag-local-com-ollama.html&amp;text=RAG%20local%20com%20Ollama%3A%20como%20funciona%20a%20gera%C3%A7%C3%A3o%20aumentada%20por%20recupera%C3%A7%C3%A3o" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#x"></use></svg> X</a>
+                <a href="mailto:?subject=RAG%20local%20com%20Ollama%3A%20como%20funciona%20a%20gera%C3%A7%C3%A3o%20aumentada%20por%20recupera%C3%A7%C3%A3o&amp;body=https%3A%2F%2Foscarjunior.dev%2Fpt%2Fartigos%2Frag-local-com-ollama.html"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#mail"></use></svg> E-mail</a>
+                <button type="button" data-copy-link="https://oscarjunior.dev/pt/artigos/rag-local-com-ollama.html" data-copied="Link copiado" hidden><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#link"></use></svg> <span>Copiar link</span></button>
+              </div>
+
+              <section class="references" aria-labelledby="references">
+                <h2 id="references">Referências</h2>
+                <ol>
+                  <li><a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (Lewis et al., 2020)</a> — arXiv</li>
+                  <li><a href="https://github.com/ollama/ollama/blob/main/docs/api.md">Ollama API — Generate Embeddings e Chat</a> — Ollama</li>
+                  <li><a href="https://ollama.com/library/nomic-embed-text">nomic-embed-text</a> — Ollama Library</li>
+                  <li><a href="https://hub.docker.com/r/ollama/ollama">ollama/ollama — imagem Docker oficial</a> — Docker Hub</li>
+                  <li><a href="https://github.com/pgvector/pgvector">pgvector: busca por similaridade vetorial no PostgreSQL</a> — GitHub</li>
+                </ol>
+              </section>
+
+              <section aria-labelledby="tags">
+                <h2 id="tags">Tags</h2>
+                <ul class="tag-list">
+                  <li><a class="tag" href="/pt/artigos/?tag=RAG" rel="tag">RAG</a></li>
+                  <li><a class="tag" href="/pt/artigos/?tag=Ollama" rel="tag">Ollama</a></li>
+                  <li><a class="tag" href="/pt/artigos/?tag=Embeddings" rel="tag">Embeddings</a></li>
+                  <li><a class="tag" href="/pt/artigos/?tag=Python" rel="tag">Python</a></li>
+                  <li><a class="tag" href="/pt/artigos/?tag=LLM" rel="tag">LLM</a></li>
+                </ul>
+              </section>
+
+              <section class="author-card" aria-labelledby="author">
+                <span class="avatar" aria-hidden="true">OJ</span>
+                <div>
+                  <h2 id="author"><a href="/pt/sobre.html" rel="author">Oscar Júnior</a></h2>
+                  <p>Engenheiro de Software na ILoveMyJob, no Brasil. Constrói produtos de software de ponta a ponta com Ruby on Rails, Go, Python e PostgreSQL, e trabalha com IA além de simples chamadas de API.</p>
+                  <p class="link-row">
+                    <a class="link-arrow" href="/pt/sobre.html">Mais sobre o Oscar <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a>
+                    <a class="link-arrow" href="https://www.linkedin.com/in/oscar-flavio-60192b373/" rel="me"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#linkedin"></use></svg> LinkedIn</a>
+                    <a class="link-arrow" href="https://github.com/OscarFlavioJr" rel="me"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#github"></use></svg> GitHub</a>
+                  </p>
+                </div>
+              </section>
+
+              <p class="translation-note">Also available in English: <a href="/writing/local-rag-with-ollama.html" hreflang="en" lang="en">Local RAG with Ollama: how retrieval-augmented generation works</a></p>
+            </footer>
+          </div>
+        </div>
+
+        <section class="section" aria-labelledby="related">
+          <div class="section__head"><h2 id="related">Leia também</h2><a class="link-arrow" href="/pt/artigos/">Todos os artigos <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></div>
+          <ul class="post-list">
+              <li class="post-row" data-post data-category="software-engineering" data-tags="PostgreSQL|SQL|Performance|Ruby on Rails">
+                <span class="app-icon app-icon--sm" style="--c1:#64d2ff;--c2:#00609a;view-transition-name:icon-a1" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#branch"></use></svg></span>
+                <div>
+                  <p class="post-row__kicker">Engenharia de Software · <time datetime="2026-11-30">30 de nov de 2026</time> · 3 min de leitura</p>
+                  <h3><a href="/pt/artigos/indices-postgresql-explain-analyze.html">Índices no PostgreSQL: B-tree, GIN e índices parciais validados com EXPLAIN ANALYZE</a></h3>
+                  <p>Como escolher entre índices B-tree, GIN, compostos e parciais no PostgreSQL, ler o plano de execução com EXPLAIN ANALYZE e criar índices sem travar produção.</p>
+                  <div class="post-row__meta">
+                    <ul class="tag-list" aria-label="Tags"><li><span class="tag">PostgreSQL</span></li><li><span class="tag">SQL</span></li><li><span class="tag">Performance</span></li><li><span class="tag">Ruby on Rails</span></li></ul>
+                  </div>
+                </div>
+              </li>
+              <li class="post-row" data-post data-category="software-engineering" data-tags="Monitoramento|Alertas|C#|.NET|SRE">
+                <span class="app-icon app-icon--sm" style="--c1:#5ee27a;--c2:#138a3e;view-transition-name:icon-a3" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#pulse"></use></svg></span>
+                <div>
+                  <p class="post-row__kicker">Engenharia de Software · <time datetime="2026-11-30">30 de nov de 2026</time> · 4 min de leitura</p>
+                  <h3><a href="/pt/artigos/monitoramento-sites-offline-alertas.html">Monitoramento de sites offline: por que alertar só após falhas consecutivas</a></h3>
+                  <p>Como montar um monitor de disponibilidade que detecta quedas reais sem alertas falsos: falhas consecutivas, tempo de detecção, estados e exemplo em C#.</p>
+                  <div class="post-row__meta">
+                    <ul class="tag-list" aria-label="Tags"><li><span class="tag">Monitoramento</span></li><li><span class="tag">Alertas</span></li><li><span class="tag">C#</span></li><li><span class="tag">.NET</span></li><li><span class="tag">SRE</span></li></ul>
+                  </div>
+                </div>
+              </li>
+              <li class="post-row" data-post data-category="software-engineering" data-tags="Ruby on Rails|Active Record|Performance|SQL">
+                <span class="app-icon app-icon--sm" style="--c1:#5ac8fa;--c2:#0a5fd6;view-transition-name:icon-a0" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#database"></use></svg></span>
+                <div>
+                  <p class="post-row__kicker">Engenharia de Software · <time datetime="2026-11-30">30 de nov de 2026</time> · 3 min de leitura</p>
+                  <h3><a href="/pt/artigos/consultas-n-mais-1-rails.html">Consultas N+1 no Rails: como identificar, corrigir e evitar regressões</a></h3>
+                  <p>O que é o problema N+1 no Active Record, quando usar includes, preload ou eager_load e como strict_loading impede que ele volte a aparecer.</p>
+                  <div class="post-row__meta">
+                    <ul class="tag-list" aria-label="Tags"><li><span class="tag">Ruby on Rails</span></li><li><span class="tag">Active Record</span></li><li><span class="tag">Performance</span></li><li><span class="tag">SQL</span></li></ul>
+                  </div>
+                </div>
+              </li>
+          </ul>
+        </section>
+      </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="site-footer__grid">
+          <div class="site-footer__about">
+            <a class="brand" href="/pt/"><span class="brand__mark" aria-hidden="true">OJ</span><span class="brand__name">Oscar Júnior</span></a>
+            <p>Engenheiro de Software e Engenheiro de IA no Brasil, escrevendo sobre como construir produtos de software e sistemas inteligentes.</p>
+          </div>
+          <nav aria-label="Site">
+            <h2>Site</h2>
+            <ul>
+              <li><a href="/pt/artigos/">Artigos</a></li>
+              <li><a href="/pt/projetos/">Projetos</a></li>
+              <li><a href="/pt/sobre.html">Sobre</a></li>
+              <li><a href="/pt/agora.html">Agora</a></li>
+              <li><a href="/pt/contato.html">Contato</a></li>
+            </ul>
+          </nav>
+          <div>
+            <h2>Em outros lugares</h2>
+            <ul>
+              <li><a href="https://www.linkedin.com/in/oscar-flavio-60192b373/" rel="me">LinkedIn</a></li>
+              <li><a href="https://github.com/OscarFlavioJr" rel="me">GitHub</a></li>
+              <li><a href="mailto:oscarflaviojur@gmail.com">E-mail</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Acompanhe</h2>
+            <ul>
+              <li><a href="/pt/feed.xml">Feed RSS</a></li>
+              <li><a href="/llms.txt">llms.txt</a></li>
+              <li><a href="/sitemap.xml">Sitemap</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="site-footer__base">
+          <p>© 2026 Oscar Júnior · oscarjunior.dev</p>
+          <p>HTML estático, CSS e um pouco de JavaScript. Sem rastreadores.</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,272 +1,405 @@
-<!DOCTYPE html>
-<html lang="pt-br" class="transition-colors duration-600">
+<!doctype html>
+<html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <title>Oscar Flávio Jr's Portfolio</title>
-
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <script>
-      tailwind.config = {
-        darkMode: "class",
-        theme: {
-          extend: {
-            fontFamily: {
-              antonio: ["Antonio", "sans-serif"],
-              sans: ["Fira Sans", "ui-sans-serif", "system-ui"],
-              mono: ["Inconsolata", "monospace"],
-            },
-          },
-        },
-      };
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Oscar Júnior — Software Engineer · AI Engineer</title>
+    <meta name="description" content="Oscar Júnior is a Software Engineer and AI Engineer in Brazil building software products, intelligent systems and engineering solutions. Projects and technical writing.">
+    <link rel="canonical" href="https://oscarjunior.dev/">
+    <link rel="alternate" hreflang="en" href="https://oscarjunior.dev/">
+    <link rel="alternate" hreflang="pt-BR" href="https://oscarjunior.dev/pt/">
+    <link rel="alternate" hreflang="x-default" href="https://oscarjunior.dev/">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+    <meta name="author" content="Oscar Júnior">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#050507">
+    <meta property="og:site_name" content="Oscar Júnior">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="pt_BR">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Oscar Júnior — Software Engineer · AI Engineer">
+    <meta property="og:description" content="Oscar Júnior is a Software Engineer and AI Engineer in Brazil building software products, intelligent systems and engineering solutions. Projects and technical writing.">
+    <meta property="og:url" content="https://oscarjunior.dev/">
+    <meta property="og:image" content="https://oscarjunior.dev/assets/og/default-en.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Oscar Júnior — Software Engineer · AI Engineer">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Oscar Júnior — Software Engineer · AI Engineer">
+    <meta name="twitter:description" content="Oscar Júnior is a Software Engineer and AI Engineer in Brazil building software products, intelligent systems and engineering solutions. Projects and technical writing.">
+    <meta name="twitter:image" content="https://oscarjunior.dev/assets/og/default-en.png">
+    <meta name="twitter:image:alt" content="Oscar Júnior — Software Engineer · AI Engineer">
+    <link rel="alternate" type="application/rss+xml" title="Oscar Júnior — Writing" href="https://oscarjunior.dev/feed.xml">
+    <link rel="author" href="/about.html">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+    <link rel="stylesheet" href="/assets/css/main.css?v=af62a0f5">
+    <script src="/assets/js/site.js?v=ad8f795a" defer></script>
+    <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.xml","/*.txt"]}}]},"eagerness":"moderate"}]}</script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://oscarjunior.dev/#website",
+      "url": "https://oscarjunior.dev/",
+      "name": "Oscar Júnior",
+      "description": "Personal website and technical writing of Oscar Júnior, Software Engineer and AI Engineer.",
+      "inLanguage": [
+        "en",
+        "pt-BR"
+      ],
+      "author": {
+        "@id": "https://oscarjunior.dev/#person"
+      },
+      "publisher": {
+        "@id": "https://oscarjunior.dev/#person"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://oscarjunior.dev/#person",
+      "name": "Oscar Júnior",
+      "alternateName": [
+        "Oscar Flávio Júnior",
+        "Oscar Flávio Jr."
+      ],
+      "givenName": "Oscar",
+      "familyName": "Júnior",
+      "url": "https://oscarjunior.dev/about.html",
+      "jobTitle": [
+        "Software Engineer",
+        "AI Engineer"
+      ],
+      "worksFor": {
+        "@type": "Organization",
+        "name": "ILoveMyJob"
+      },
+      "description": "Software Engineer at ILoveMyJob, based in Brazil. Builds software products end to end with Ruby on Rails, Go, Python and PostgreSQL, and works on AI products beyond simple API calls.",
+      "email": "mailto:oscarflaviojur@gmail.com",
+      "homeLocation": {
+        "@type": "Country",
+        "name": "Brazil"
+      },
+      "alumniOf": {
+        "@type": "CollegeOrUniversity",
+        "name": "Centro Universitário Ritter dos Reis",
+        "alternateName": "UniRitter",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Porto Alegre",
+          "addressRegion": "RS",
+          "addressCountry": "BR"
+        }
+      },
+      "hasCredential": {
+        "@type": "EducationalOccupationalCredential",
+        "credentialCategory": "degree",
+        "name": "Bachelor's degree in Computer Science",
+        "recognizedBy": {
+          "@type": "CollegeOrUniversity",
+          "name": "Centro Universitário Ritter dos Reis"
+        }
+      },
+      "knowsAbout": [
+        "Software Engineering",
+        "AI Engineering",
+        "Product Engineering",
+        "Retrieval-Augmented Generation",
+        "Large Language Models",
+        "Ruby on Rails",
+        "Go",
+        "Python",
+        "PostgreSQL",
+        "API design",
+        "Observability"
+      ],
+      "knowsLanguage": [
+        "pt-BR",
+        "en"
+      ],
+      "sameAs": [
+        "https://www.linkedin.com/in/oscar-flavio-60192b373/",
+        "https://github.com/OscarFlavioJr"
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://oscarjunior.dev/#webpage",
+      "url": "https://oscarjunior.dev/",
+      "name": "Oscar Júnior — Software Engineer · AI Engineer",
+      "description": "Oscar Júnior is a Software Engineer and AI Engineer in Brazil building software products, intelligent systems and engineering solutions. Projects and technical writing.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://oscarjunior.dev/#website"
+      },
+      "author": {
+        "@id": "https://oscarjunior.dev/#person"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://oscarjunior.dev/assets/og/default-en.png",
+        "width": 1200,
+        "height": 630
+      },
+      "about": {
+        "@id": "https://oscarjunior.dev/#person"
+      },
+      "mainEntity": {
+        "@id": "https://oscarjunior.dev/#person"
+      }
+    }
+  ]
+}
     </script>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Antonio:wght@100..700&family=Fira+Sans:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Inconsolata:wght@200..900&display=swap"
-      rel="stylesheet"
-    />
   </head>
-
-  <body
-    class="bg-white text-black dark:bg-black dark:text-white transition-colors duration-300"
-  >
-    <!-- HEADER -->
-    <header>
-      <div class="flex justify-end p-4">
-        <button
-          id="themeToggle"
-          class="relative w-14 h-8 rounded-full bg-gray-300 dark:bg-gray-700 transition-colors duration-300 focus:outline-none"
-          aria-label="Alternar tema"
-        >
-          <span
-            id="toggleDot"
-            class="absolute top-1 left-1 w-6 h-6 rounded-full bg-white flex items-center justify-center text-xs transition-all duration-300 dark:translate-x-6"
-          >
-            🌙
-          </span>
-        </button>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <header class="site-header" data-header>
+      <div class="container site-header__inner">
+        <a class="brand" href="/" aria-current="page"><span class="brand__mark" aria-hidden="true">OJ</span><span class="brand__name">Oscar Júnior</span></a>
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+              <li><a href="/writing/">Writing</a></li>
+              <li><a href="/projects/">Projects</a></li>
+              <li><a href="/about.html">About</a></li>
+              <li><a href="/now.html">Now</a></li>
+              <li><a href="/contact.html">Contact</a></li>
+          </ul>
+        </nav>
+        <div class="site-tools">
+          <a class="lang-switch" href="/pt/" hreflang="pt-BR" lang="pt-BR" aria-label="Ler esta página em português">PT</a>
+        </div>
       </div>
-
-      <nav
-        id="heading"
-        class="flex flex-wrap justify-center gap-4 px-4 pt-4 text-sm opacity-0 transition-opacity duration-700 sm:gap-6"
-      >
-        <a href="#about" class="opacity-60 hover:opacity-100 transition py-2"
-          >Sobre Mim</a
-        >
-        <a
-          href="#portfolio"
-          class="opacity-60 hover:opacity-100 transition py-2"
-          >Portfólio</a
-        >
-        <a href="#stack" class="opacity-60 hover:opacity-100 transition py-2"
-          >Stack</a
-        >
-        <a href="#contact" class="opacity-60 hover:opacity-100 transition py-2"
-          >Contato</a
-        >
-      </nav>
     </header>
 
-    <!-- HERO -->
-    <main
-      id="name"
-      class="h-[80vh] flex flex-col items-center justify-center text-center px-4 opacity-0 transition-opacity duration-700"
-    >
-      <h1 class="font-antonio text-4xl sm:text-5xl font-bold">
-        Oscar Flávio Jr.
-      </h1>
-      <h2 class="font-antonio text-lg sm:text-xl opacity-70 mt-3 tracking-wide">
-        Software Engineer
-      </h2>
+    <main id="content">
+      <section class="hero" aria-labelledby="hero-name">
+        <div class="container hero__inner">
+          <p class="hero__eyebrow reveal">Software Engineer · AI Engineer</p>
+          <h1 class="hero__title reveal reveal--2" id="hero-name">Oscar Júnior</h1>
+          <p class="hero__statement reveal reveal--3">Building software products, intelligent systems, and engineering solutions for complex problems.</p>
+          <div class="hero__actions reveal reveal--4">
+            <a class="pill" href="/projects/">View projects</a>
+            <a class="link-arrow" href="/contact.html">Get in touch <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#chevron-right"></use></svg></a>
+          </div>
+          <p class="hero__location reveal reveal--4"><span class="status-dot" aria-hidden="true"></span>Software Engineer at ILoveMyJob · Brazil</p>
+          <ul class="hero__social reveal reveal--4">
+            <li><a href="https://www.linkedin.com/in/oscar-flavio-60192b373/" rel="me"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#linkedin"></use></svg> LinkedIn</a></li>
+            <li><a href="https://github.com/OscarFlavioJr" rel="me"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#github"></use></svg> GitHub</a></li>
+            <li><a href="mailto:oscarflaviojur@gmail.com"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#mail"></use></svg> Email</a></li>
+          </ul>
+        </div>
+      </section>
+
+      <div class="container">
+        <section class="section split" aria-labelledby="intro" style="padding-top: var(--space-7)">
+          <div class="section__head">
+            <div><span class="eyebrow" aria-hidden="true">Introduction</span><h2 id="intro">Products, end to end.</h2></div>
+            
+          </div>
+          <div class="text-body">
+            <p>I'm a software engineer who builds products end to end: from the first conversation about the problem to the service running in production. Most of my work happens in <strong>Ruby on Rails, Go, Python and PostgreSQL</strong>, and increasingly where products meet large language models.</p>
+            <p>Recent work includes <a href="/projects/radar.html">Radar IA</a>, an ILoveMyJob platform that analyzes how AI assistants describe companies as employers, and <a href="/projects/gpa.html">GPA</a>, a geographic proximity engine written in Go. Alongside the work, I write about what I learn building these systems.</p>
+            <p>I hold a bachelor's degree in Computer Science from Centro Universitário Ritter dos Reis (UniRitter), in Porto Alegre.</p>
+            <p><a class="link-arrow" href="/about.html">More about me <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#chevron-right"></use></svg></a></p>
+          </div>
+        </section>
+      </div>
+
+      <div class="container">
+        <section class="section" aria-labelledby="projects">
+          <div class="section__head">
+            <h2 id="projects">Selected projects</h2>
+            <a class="link-arrow" href="/projects/">All projects <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#chevron-right"></use></svg></a>
+            
+          </div>
+          <div class="grid grid--3 grid--bento">
+            <article class="card card--link card--feature" style="--c1:#30d5c8">
+                <span class="card__glow" aria-hidden="true"></span>
+                <span class="app-icon" style="--c1:#30d5c8;--c2:#0b6e6a;view-transition-name:icon-gpa" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#pin"></use></svg></span>
+                <p class="card__eyebrow">Go · Algorithms · API design</p>
+                <h3><a href="/projects/gpa.html">GPA — Geographic Proximity API</a></h3>
+                <p>A progressive proximity engine in Go: given an origin, it returns the next places to search, in distance order, in signed and stateless batches.</p>
+                
+                <p class="card__more" aria-hidden="true">Case study ›</p>
+              </article>
+            <article class="card card--link" style="--c1:#ff7a66">
+                <span class="card__glow" aria-hidden="true"></span>
+                <span class="app-icon" style="--c1:#ff7a66;--c2:#c4271a;view-transition-name:icon-radar" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#spark"></use></svg></span>
+                <p class="card__eyebrow">AI Engineering · Rails · Python</p>
+                <h3><a href="/projects/radar.html">Radar IA</a></h3>
+                <p>A platform that shows companies how AI assistants describe them as employers, by asking several LLM providers the same standardized questions.</p>
+                
+                <p class="card__more" aria-hidden="true">Case study ›</p>
+              </article>
+            <article class="card card--link" style="--c1:#b38cff">
+                <span class="card__glow" aria-hidden="true"></span>
+                <span class="app-icon" style="--c1:#b38cff;--c2:#5e2bd9;view-transition-name:icon-allan" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#terminal"></use></svg></span>
+                <p class="card__eyebrow">Python · Ollama · GTK</p>
+                <h3><a href="https://github.com/OscarFlavioJr/Allan">Allan</a></h3>
+                <p>A local, always-on AI assistant for the Linux desktop. It runs models through Ollama and handles apps, music, files and system tasks in natural language.</p>
+                
+                <p class="card__more" aria-hidden="true">GitHub ›</p>
+              </article>
+          </div>
+        </section>
+      </div>
+
+      <div class="container">
+        <section class="section" aria-labelledby="expertise">
+          <div class="section__head">
+            <h2 id="expertise">Areas of expertise</h2>
+            
+            
+          </div>
+          <div class="grid grid--4">
+            <article class="card" style="--c1:#5ac8fa">
+                <span class="card__glow" aria-hidden="true"></span>
+                <span class="app-icon" style="--c1:#5ac8fa;--c2:#0a5fd6" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#code"></use></svg></span>
+                
+                <h3>Software Engineering</h3>
+                
+                <ul><li>Rails and Go services</li><li>PostgreSQL performance</li><li>APIs, auth, observability</li></ul>
+                
+              </article>
+            <article class="card" style="--c1:#ff7ae0">
+                <span class="card__glow" aria-hidden="true"></span>
+                <span class="app-icon" style="--c1:#ff7ae0;--c2:#9c1fb8" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#cpu"></use></svg></span>
+                
+                <h3>AI Engineering</h3>
+                
+                <ul><li>Multi-provider LLMs</li><li>RAG and embeddings</li><li>Local models, evaluation</li></ul>
+                
+              </article>
+            <article class="card" style="--c1:#ffc15e">
+                <span class="card__glow" aria-hidden="true"></span>
+                <span class="app-icon" style="--c1:#ffc15e;--c2:#d9650b" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#layers"></use></svg></span>
+                
+                <h3>Product Engineering</h3>
+                
+                <ul><li>Problem to production</li><li>Internal SaaS, dashboards</li><li>Scope, cost, maintenance</li></ul>
+                
+              </article>
+            <article class="card" style="--c1:#5ee27a">
+                <span class="card__glow" aria-hidden="true"></span>
+                <span class="app-icon" style="--c1:#5ee27a;--c2:#138a3e" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#pulse"></use></svg></span>
+                
+                <h3>Reliability</h3>
+                
+                <ul><li>Actionable alerting</li><li>Measured capacity</li><li>Container deployments</li></ul>
+                
+              </article>
+          </div>
+        </section>
+      </div>
+
+      <div class="container">
+        <section class="section" aria-labelledby="writing">
+          <div class="section__head">
+            <h2 id="writing">Latest writing</h2>
+            <a class="link-arrow" href="/writing/">All writing <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#chevron-right"></use></svg></a>
+            
+          </div>
+          <div class="grid grid--3">
+            <article class="card card--link" style="--c1:#5ac8fa">
+                <span class="card__glow" aria-hidden="true"></span>
+                <span class="app-icon" style="--c1:#5ac8fa;--c2:#0a5fd6;view-transition-name:icon-a0" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#database"></use></svg></span>
+                <p class="card__eyebrow">Software Engineering · 3 min read</p>
+                <h3><a href="/writing/rails-n-plus-one-queries.html">N+1 queries in Rails: how to find them, fix them and keep them from coming back</a></h3>
+                <p>What the N+1 problem is in Active Record, when to use includes, preload or eager_load, and how strict_loading stops regressions.</p>
+                
+                <p class="card__more" aria-hidden="true">Read ›</p>
+              </article>
+            <article class="card card--link" style="--c1:#64d2ff">
+                <span class="card__glow" aria-hidden="true"></span>
+                <span class="app-icon" style="--c1:#64d2ff;--c2:#00609a;view-transition-name:icon-a1" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#branch"></use></svg></span>
+                <p class="card__eyebrow">Software Engineering · 3 min read</p>
+                <h3><a href="/writing/postgresql-indexes-explain-analyze.html">PostgreSQL indexes: B-tree, GIN and partial indexes, validated with EXPLAIN ANALYZE</a></h3>
+                <p>How to choose between B-tree, GIN, composite and partial indexes in PostgreSQL, read the plan with EXPLAIN ANALYZE, and create indexes without locking production.</p>
+                
+                <p class="card__more" aria-hidden="true">Read ›</p>
+              </article>
+            <article class="card card--link" style="--c1:#ff7ae0">
+                <span class="card__glow" aria-hidden="true"></span>
+                <span class="app-icon" style="--c1:#ff7ae0;--c2:#9c1fb8;view-transition-name:icon-a2" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#cube"></use></svg></span>
+                <p class="card__eyebrow">AI Engineering · 4 min read</p>
+                <h3><a href="/writing/local-rag-with-ollama.html">Local RAG with Ollama: how retrieval-augmented generation works</a></h3>
+                <p>What RAG is, how each stage works (chunking, embeddings, retrieval and generation), and how to build a local, private version with Ollama and Python.</p>
+                
+                <p class="card__more" aria-hidden="true">Read ›</p>
+              </article>
+          </div>
+        </section>
+      </div>
+
+      <div class="container">
+        <section class="section" aria-labelledby="philosophy">
+          <div class="section__head"><h2 id="philosophy">Engineering philosophy</h2></div>
+          <ol class="principles principles--cards">
+              <li><strong>Context over hype.</strong><span>Technology choices follow the problem, the team and the cost of maintaining them, not trends.</span></li>
+              <li><strong>Measure before claiming.</strong><span>Performance and capacity numbers come from measurements, with their limits stated.</span></li>
+              <li><strong>Simple until proven otherwise.</strong><span>Start with the simplest design that works; add complexity only when a real constraint demands it.</span></li>
+              <li><strong>Observable by default.</strong><span>Clear APIs, useful logs and metrics, and alerts that mean something.</span></li>
+              <li><strong>AI is a component, not magic.</strong><span>Language models get the same discipline as any dependency: contracts, timeouts, fallbacks and evaluation.</span></li>
+            </ol>
+        </section>
+
+        <section class="section" aria-labelledby="cta">
+          <div class="cta">
+            <h2 id="cta">Want to talk engineering or AI products?</h2>
+            <p>I'm not looking for new roles, but I'm always happy to talk about software, AI engineering and the articles here.</p>
+            <div class="cta__actions">
+              <a class="pill" href="/contact.html">Get in touch</a>
+              <a class="link-arrow" href="mailto:oscarflaviojur@gmail.com">oscarflaviojur@gmail.com <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#chevron-right"></use></svg></a>
+            </div>
+          </div>
+        </section>
+      </div>
     </main>
 
-    <!-- SOBRE -->
-    <section
-      id="about"
-      class="scroll-mt-20 max-w-3xl mx-auto px-5 py-16 sm:py-24"
-    >
-      <h3 class="font-antonio text-2xl sm:text-3xl mb-6">sobre mim</h3>
-
-      <p class="text-sm sm:text-base leading-relaxed opacity-80">
-        Sou engenheiro de Software com foco em desenvolvimento Web Full Stack,
-        criação de produtos e sistemas desde a concepção até a entrega. Cada
-        produto exige decisões próprias — da stack à performance em produção.
-        Trabalho diariamente com Ruby on Rails, JavaScript e PostgreSQL, além de
-        experiência sólida com Java, Golang, Python e C#. Atuo como único
-        desenvolvedor do setor na empresa atual, sendo responsável por features,
-        sistemas preventivos, dashboards, SaaS internos e soluções de impacto
-        direto no negócio.
-      </p>
-    </section>
-
-    <!-- PORTFÓLIO -->
-    <section
-      id="portfolio"
-      class="scroll-mt-20 max-w-3xl mx-auto px-5 py-16 sm:py-24"
-    >
-      <h3 class="font-antonio text-2xl sm:text-3xl mb-8">portfólio</h3>
-
-      <div class="space-y-8">
-        <div
-          class="border border-neutral-300 dark:border-neutral-700 p-5 sm:p-6 rounded-xl"
-        >
-          <h4 class="font-antonio text-lg sm:text-xl mb-2">
-            HUB de conhecimento
-          </h4>
-          <p class="opacity-80 text-sm leading-relaxed mb-2">
-            Centralização de conteúdo, streaming e métricas para análise de uso
-            e evolução de features internas.
-          </p>
-          <p class="text-xs opacity-60">Rails · Golang · Next · PostgreSQL</p>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="site-footer__grid">
+          <div class="site-footer__about">
+            <a class="brand" href="/"><span class="brand__mark" aria-hidden="true">OJ</span><span class="brand__name">Oscar Júnior</span></a>
+            <p>Software Engineer and AI Engineer based in Brazil, writing about building software products and intelligent systems.</p>
+          </div>
+          <nav aria-label="Site">
+            <h2>Site</h2>
+            <ul>
+              <li><a href="/writing/">Writing</a></li>
+              <li><a href="/projects/">Projects</a></li>
+              <li><a href="/about.html">About</a></li>
+              <li><a href="/now.html">Now</a></li>
+              <li><a href="/contact.html">Contact</a></li>
+            </ul>
+          </nav>
+          <div>
+            <h2>Elsewhere</h2>
+            <ul>
+              <li><a href="https://www.linkedin.com/in/oscar-flavio-60192b373/" rel="me">LinkedIn</a></li>
+              <li><a href="https://github.com/OscarFlavioJr" rel="me">GitHub</a></li>
+              <li><a href="mailto:oscarflaviojur@gmail.com">Email</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Follow</h2>
+            <ul>
+              <li><a href="/feed.xml">RSS feed</a></li>
+              <li><a href="/llms.txt">llms.txt</a></li>
+              <li><a href="/sitemap.xml">Sitemap</a></li>
+            </ul>
+          </div>
         </div>
-
-        <div
-          class="border border-neutral-300 dark:border-neutral-700 p-5 sm:p-6 rounded-xl"
-        >
-          <h4 class="font-antonio text-lg sm:text-xl mb-2">
-            IA Conversacional
-          </h4>
-          <p class="opacity-80 text-sm leading-relaxed mb-2">
-            Sistema de IA conversacional com RAG para respostas precisas
-            baseadas em conhecimento customizado.
-          </p>
-          <p class="text-xs opacity-60">Python · Ollama · Docker</p>
-        </div>
-
-        <div
-          class="border border-neutral-300 dark:border-neutral-700 p-5 sm:p-6 rounded-xl"
-        >
-          <h4 class="font-antonio text-lg sm:text-xl mb-2">
-            Extensão de Navegador
-          </h4>
-          <p class="opacity-80 text-sm leading-relaxed mb-2">
-            Extensão com múltiplas funcionalidades para automação e
-            produtividade.
-          </p>
-          <p class="text-xs opacity-60">JavaScript</p>
-        </div>
-
-        <div
-          class="border border-neutral-300 dark:border-neutral-700 p-5 sm:p-6 rounded-xl"
-        >
-          <h4 class="font-antonio text-lg sm:text-xl mb-2">
-            Scraper de Informações
-          </h4>
-          <p class="opacity-80 text-sm leading-relaxed mb-2">
-            Coleta automatizada de dados para análise e integração.
-          </p>
-          <p class="text-xs opacity-60">Python</p>
-        </div>
-
-        <div
-          class="border border-neutral-300 dark:border-neutral-700 p-5 sm:p-6 rounded-xl"
-        >
-          <h4 class="font-antonio text-lg sm:text-xl mb-2">
-            Alerta de Sites Offline
-          </h4>
-          <p class="opacity-80 text-sm leading-relaxed mb-2">
-            Monitoramento com envio automático de alertas após falhas
-            recorrentes.
-          </p>
-          <p class="text-xs opacity-60">C#</p>
+        <div class="site-footer__base">
+          <p>© 2026 Oscar Júnior · oscarjunior.dev</p>
+          <p>Static HTML, CSS and a little JavaScript. No trackers.</p>
         </div>
       </div>
-    </section>
-
-    <!-- COMO EU CONSTRUO -->
-    <section class="max-w-3xl mx-auto px-5 py-16 sm:py-24">
-      <h3 class="font-antonio text-2xl sm:text-3xl mb-6">
-        como eu construo software
-      </h3>
-
-      <ul class="space-y-3 text-sm leading-relaxed opacity-80">
-        <li>• Decisões técnicas baseadas em contexto, não em hype</li>
-        <li>• Simplicidade acima de complexidade desnecessária</li>
-        <li>• APIs claras, observáveis e fáceis de manter</li>
-        <li>• Performance e manutenção caminham juntas</li>
-      </ul>
-    </section>
-
-    <!-- STACK -->
-    <section
-      id="stack"
-      class="scroll-mt-20 max-w-3xl mx-auto px-5 py-16 sm:py-24"
-    >
-      <h3 class="font-antonio text-2xl sm:text-3xl mb-8">stack</h3>
-
-      <div class="space-y-8 text-sm">
-        <div>
-          <h4 class="font-antonio text-lg sm:text-xl mb-2">uso diário</h4>
-          <p class="opacity-80 leading-relaxed">
-            Ruby on Rails · JavaScript · PostgreSQL · REST APIs
-          </p>
-        </div>
-
-        <div>
-          <h4 class="font-antonio text-lg sm:text-xl mb-2">produção</h4>
-          <p class="opacity-80 leading-relaxed">
-            Golang · Python · C# · Docker
-          </p>
-        </div>
-
-        <div>
-          <h4 class="font-antonio text-lg sm:text-xl mb-2">conceitos</h4>
-          <p class="opacity-80 leading-relaxed">
-            Arquitetura de APIs · Autenticação · Observabilidade · Dashboards ·
-            SaaS interno
-          </p>
-          <p class="text-xs opacity-60 mt-6">
-            Stack definida por contexto, custo, manutenção e impacto no produto.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- CONTATO -->
-    <section
-      id="contact"
-      class="scroll-mt-20 max-w-3xl mx-auto px-5 py-16 sm:py-24 text-center"
-    >
-      <h3 class="font-antonio text-2xl sm:text-3xl mb-6">contato</h3>
-
-      <p class="opacity-80 mb-8 text-sm leading-relaxed">
-        Aberto para conversar sobre projetos, produtos, sistemas e desafios
-        técnicos.
-      </p>
-
-      <div class="flex flex-col sm:flex-row justify-center gap-6 text-sm">
-        <a
-          href="mailto:oscarflaviojur@gmail.com"
-          class="opacity-70 hover:opacity-100 transition underline py-2"
-        >
-          Email
-        </a>
-
-        <a
-          href="https://www.linkedin.com/in/oscar-flavio-60192b373/"
-          target="_blank"
-          class="opacity-70 hover:opacity-100 transition underline py-2"
-        >
-          LinkedIn
-        </a>
-
-        <a
-          href="https://github.com/OscarFlavioJr"
-          target="_blank"
-          class="opacity-70 hover:opacity-100 transition underline py-2"
-        >
-          GitHub
-        </a>
-      </div>
-
-      <p class="text-xs opacity-60 mt-10">Respondo normalmente em até 24h.</p>
-    </section>
-
-    <script src="script.js"></script>
+    </footer>
   </body>
 </html>

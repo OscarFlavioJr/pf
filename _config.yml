@@ -1,0 +1,6 @@
+# GitHub Pages serves this repository as-is: plain HTML, CSS and JS, no build step.
+# Jekyll skips folders that start with "_" (like _tools/), so they are never published.
+exclude:
+  - README.md
+include:
+  - llms.txt

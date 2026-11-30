@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>N+1 Queries in Rails: Find, Fix and Prevent — Oscar Júnior</title>
+    <meta name="description" content="What the N+1 problem is in Active Record, when to use includes, preload or eager_load, and how strict_loading stops regressions.">
+    <link rel="canonical" href="https://oscarjunior.dev/writing/rails-n-plus-one-queries.html">
+    <link rel="alternate" hreflang="en" href="https://oscarjunior.dev/writing/rails-n-plus-one-queries.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://oscarjunior.dev/pt/artigos/consultas-n-mais-1-rails.html">
+    <link rel="alternate" hreflang="x-default" href="https://oscarjunior.dev/writing/rails-n-plus-one-queries.html">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+    <meta name="author" content="Oscar Júnior">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#050507">
+    <meta property="og:site_name" content="Oscar Júnior">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="pt_BR">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="N+1 queries in Rails: how to find them, fix them and keep them from coming back">
+    <meta property="og:description" content="What the N+1 problem is in Active Record, when to use includes, preload or eager_load, and how strict_loading stops regressions.">
+    <meta property="og:url" content="https://oscarjunior.dev/writing/rails-n-plus-one-queries.html">
+    <meta property="og:image" content="https://oscarjunior.dev/assets/og/rails-n-plus-one-queries.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="N+1 queries in Rails: how to find them, fix them and keep them from coming back">
+    <meta property="article:published_time" content="2026-11-30T09:00:00-03:00">
+    <meta property="article:modified_time" content="2026-11-30T09:00:00-03:00">
+    <meta property="article:author" content="https://oscarjunior.dev/about.html">
+    <meta property="article:section" content="Software Engineering">
+    <meta property="article:tag" content="Ruby on Rails">
+    <meta property="article:tag" content="Active Record">
+    <meta property="article:tag" content="Performance">
+    <meta property="article:tag" content="SQL">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="N+1 queries in Rails: how to find them, fix them and keep them from coming back">
+    <meta name="twitter:description" content="What the N+1 problem is in Active Record, when to use includes, preload or eager_load, and how strict_loading stops regressions.">
+    <meta name="twitter:image" content="https://oscarjunior.dev/assets/og/rails-n-plus-one-queries.png">
+    <meta name="twitter:image:alt" content="N+1 queries in Rails: how to find them, fix them and keep them from coming back">
+    <link rel="alternate" type="application/rss+xml" title="Oscar Júnior — Writing" href="https://oscarjunior.dev/feed.xml">
+    <link rel="author" href="/about.html">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+    <link rel="stylesheet" href="/assets/css/main.css?v=af62a0f5">
+    <script src="/assets/js/site.js?v=ad8f795a" defer></script>
+    <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.xml","/*.txt"]}}]},"eagerness":"moderate"}]}</script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://oscarjunior.dev/#website",
+      "url": "https://oscarjunior.dev/",
+      "name": "Oscar Júnior",
+      "description": "Personal website and technical writing of Oscar Júnior, Software Engineer and AI Engineer.",
+      "inLanguage": [
+        "en",
+        "pt-BR"
+      ],
+      "author": {
+        "@id": "https://oscarjunior.dev/#person"
+      },
+      "publisher": {
+        "@id": "https://oscarjunior.dev/#person"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://oscarjunior.dev/#person",
+      "name": "Oscar Júnior",
+      "alternateName": [
+        "Oscar Flávio Júnior",
+        "Oscar Flávio Jr."
+      ],
+      "givenName": "Oscar",
+      "familyName": "Júnior",
+      "url": "https://oscarjunior.dev/about.html",
+      "jobTitle": [
+        "Software Engineer",
+        "AI Engineer"
+      ],
+      "worksFor": {
+        "@type": "Organization",
+        "name": "ILoveMyJob"
+      },
+      "description": "Software Engineer at ILoveMyJob, based in Brazil. Builds software products end to end with Ruby on Rails, Go, Python and PostgreSQL, and works on AI products beyond simple API calls.",
+      "email": "mailto:oscarflaviojur@gmail.com",
+      "homeLocation": {
+        "@type": "Country",
+        "name": "Brazil"
+      },
+      "alumniOf": {
+        "@type": "CollegeOrUniversity",
+        "name": "Centro Universitário Ritter dos Reis",
+        "alternateName": "UniRitter",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Porto Alegre",
+          "addressRegion": "RS",
+          "addressCountry": "BR"
+        }
+      },
+      "hasCredential": {
+        "@type": "EducationalOccupationalCredential",
+        "credentialCategory": "degree",
+        "name": "Bachelor's degree in Computer Science",
+        "recognizedBy": {
+          "@type": "CollegeOrUniversity",
+          "name": "Centro Universitário Ritter dos Reis"
+        }
+      },
+      "knowsAbout": [
+        "Software Engineering",
+        "AI Engineering",
+        "Product Engineering",
+        "Retrieval-Augmented Generation",
+        "Large Language Models",
+        "Ruby on Rails",
+        "Go",
+        "Python",
+        "PostgreSQL",
+        "API design",
+        "Observability"
+      ],
+      "knowsLanguage": [
+        "pt-BR",
+        "en"
+      ],
+      "sameAs": [
+        "https://www.linkedin.com/in/oscar-flavio-60192b373/",
+        "https://github.com/OscarFlavioJr"
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://oscarjunior.dev/writing/rails-n-plus-one-queries.html#webpage",
+      "url": "https://oscarjunior.dev/writing/rails-n-plus-one-queries.html",
+      "name": "N+1 queries in Rails: how to find them, fix them and keep them from coming back",
+      "description": "What the N+1 problem is in Active Record, when to use includes, preload or eager_load, and how strict_loading stops regressions.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://oscarjunior.dev/#website"
+      },
+      "author": {
+        "@id": "https://oscarjunior.dev/#person"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://oscarjunior.dev/assets/og/rails-n-plus-one-queries.png",
+        "width": 1200,
+        "height": 630
+      },
+      "breadcrumb": {
+        "@id": "https://oscarjunior.dev/writing/rails-n-plus-one-queries.html#breadcrumb"
+      },
+      "datePublished": "2026-11-30T09:00:00-03:00",
+      "dateModified": "2026-11-30T09:00:00-03:00",
+      "mainEntity": {
+        "@id": "https://oscarjunior.dev/writing/rails-n-plus-one-queries.html#article"
+      }
+    },
+    {
+      "@type": "BlogPosting",
+      "@id": "https://oscarjunior.dev/writing/rails-n-plus-one-queries.html#article",
+      "headline": "N+1 queries in Rails: how to find them, fix them and keep them from coming back",
+      "alternativeHeadline": "What the N+1 problem is in Active Record, when to use includes, preload or eager_load, and how strict_loading stops regressions.",
+      "description": "What the N+1 problem is in Active Record, when to use includes, preload or eager_load, and how strict_loading stops regressions.",
+      "abstract": "An N+1 query happens when code loads a list of records with one query and then fires one extra query per record to read an association. In Rails you fix it by loading the association up front with includes, preload or eager_load; to prevent regressions, enable strict_loading, which raises (or logs) whenever an association is lazily loaded.",
+      "url": "https://oscarjunior.dev/writing/rails-n-plus-one-queries.html",
+      "mainEntityOfPage": {
+        "@id": "https://oscarjunior.dev/writing/rails-n-plus-one-queries.html#webpage"
+      },
+      "isPartOf": {
+        "@id": "https://oscarjunior.dev/writing/#blog"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-11-30T09:00:00-03:00",
+      "dateModified": "2026-11-30T09:00:00-03:00",
+      "author": {
+        "@id": "https://oscarjunior.dev/#person"
+      },
+      "publisher": {
+        "@id": "https://oscarjunior.dev/#person"
+      },
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://oscarjunior.dev/assets/og/rails-n-plus-one-queries.png",
+        "width": 1200,
+        "height": 630
+      },
+      "articleSection": "Software Engineering",
+      "keywords": [
+        "Ruby on Rails",
+        "Active Record",
+        "Performance",
+        "SQL"
+      ],
+      "wordCount": 539,
+      "timeRequired": "PT3M",
+      "citation": [
+        {
+          "@type": "CreativeWork",
+          "name": "Active Record Query Interface — Eager Loading Associations",
+          "url": "https://guides.rubyonrails.org/active_record_querying.html#eager-loading-associations",
+          "publisher": {
+            "@type": "Organization",
+            "name": "Rails Guides"
+          }
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "ActiveRecord::QueryMethods#strict_loading",
+          "url": "https://api.rubyonrails.org/classes/ActiveRecord/QueryMethods.html#method-i-strict_loading",
+          "publisher": {
+            "@type": "Organization",
+            "name": "Ruby on Rails API"
+          }
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Active Record Associations — counter_cache",
+          "url": "https://guides.rubyonrails.org/association_basics.html",
+          "publisher": {
+            "@type": "Organization",
+            "name": "Rails Guides"
+          }
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Bullet: N+1 and unused eager loading detection",
+          "url": "https://github.com/flyerhzm/bullet",
+          "publisher": {
+            "@type": "Organization",
+            "name": "GitHub"
+          }
+        }
+      ],
+      "workTranslation": {
+        "@id": "https://oscarjunior.dev/pt/artigos/consultas-n-mais-1-rails.html#article"
+      },
+      "relatedLink": [
+        "https://oscarjunior.dev/writing/postgresql-indexes-explain-analyze.html",
+        "https://oscarjunior.dev/writing/uptime-monitoring-consecutive-failures.html",
+        "https://oscarjunior.dev/writing/local-rag-with-ollama.html"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://oscarjunior.dev/writing/rails-n-plus-one-queries.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://oscarjunior.dev/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Writing",
+          "item": "https://oscarjunior.dev/writing/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Software Engineering",
+          "item": "https://oscarjunior.dev/writing/category/software-engineering.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "N+1 queries in Rails: how to find them, fix them and keep them from coming back",
+          "item": "https://oscarjunior.dev/writing/rails-n-plus-one-queries.html"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <div class="progress" aria-hidden="true"></div>
+    <header class="site-header" data-header>
+      <div class="container site-header__inner">
+        <a class="brand" href="/"><span class="brand__mark" aria-hidden="true">OJ</span><span class="brand__name">Oscar Júnior</span></a>
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+              <li><a href="/writing/" aria-current="page">Writing</a></li>
+              <li><a href="/projects/">Projects</a></li>
+              <li><a href="/about.html">About</a></li>
+              <li><a href="/now.html">Now</a></li>
+              <li><a href="/contact.html">Contact</a></li>
+          </ul>
+        </nav>
+        <div class="site-tools">
+          <a class="lang-switch" href="/pt/artigos/consultas-n-mais-1-rails.html" hreflang="pt-BR" lang="pt-BR" aria-label="Ler esta página em português">PT</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="content">
+      <article>
+      <header class="page-hero">
+        <div class="container">
+          <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <ol>
+              <li><a href="/">Home</a></li>
+              <li><a href="/writing/">Writing</a></li>
+              <li><a href="/writing/category/software-engineering.html">Software Engineering</a></li>
+              <li><span aria-current="page">N+1 queries in Rails: how to find them, fix them and keep them from coming back</span></li>
+            </ol>
+          </nav>
+          <span class="app-icon" style="--c1:#5ac8fa;--c2:#0a5fd6;view-transition-name:icon-a0" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#database"></use></svg></span>
+          <p class="eyebrow"><a href="/writing/category/software-engineering.html">Software Engineering</a></p>
+          <h1>N+1 queries in Rails: how to find them, fix them and keep them from coming back</h1>
+          <p class="lead">What the N+1 problem is in Active Record, when to use includes, preload or eager_load, and how strict_loading stops regressions.</p>
+          <div class="feature-meta">
+            <span class="byline__author"><span class="avatar" aria-hidden="true">OJ</span><span>By <a href="/about.html" rel="author"><span>Oscar Júnior</span></a></span></span>
+            <dl>
+              <div><dt>Published</dt><dd><time datetime="2026-11-30T09:00:00-03:00">30 November 2026</time></dd></div>
+              <div><dt>Updated</dt><dd><time datetime="2026-11-30T09:00:00-03:00">30 November 2026</time></dd></div>
+              <div><dt>Reading time</dt><dd>3 min read</dd></div>
+            </dl>
+          </div>
+        </div>
+      </header>
+      <div class="container">
+
+        <div class="article-layout">
+          <aside class="article-aside">
+            <div class="article-aside__inner">
+              <nav class="toc" aria-labelledby="toc-title">
+                <h2 id="toc-title">On this page</h2>
+                <ol>
+                  <li><a href="#what-an-n-1-query-is">What an N+1 query is</a></li>
+                  <li><a href="#includes-preload-and-eager-load-which-one-to-use">includes, preload and eager_load: which one to use</a></li>
+                  <li><a href="#counting-count-size-and-counter-cache">Counting: count, size and counter_cache</a></li>
+                  <li><a href="#preventing-regressions-with-strict-loading">Preventing regressions with strict_loading</a></li>
+                  <li><a href="#how-to-find-n-1-queries-in-an-existing-application">How to find N+1 queries in an existing application</a></li>
+                  <li><a href="#references">References</a></li>
+                </ol>
+              </nav>
+            </div>
+          </aside>
+
+          <div class="article-main">
+            <section class="summary-box" aria-labelledby="in-short">
+              <h2 id="in-short">In short</h2>
+              <p>An N+1 query happens when code loads a list of records with one query and then fires one extra query per record to read an association. In Rails you fix it by loading the association up front with <code>includes</code>, <code>preload</code> or <code>eager_load</code>; to prevent regressions, enable <code>strict_loading</code>, which raises (or logs) whenever an association is lazily loaded.</p>
+            </section>
+
+            <div class="prose">
+<!-- article:start -->
+<h2 id="what-an-n-1-query-is">What an N+1 query is</h2>
+<p>The name describes the query count: <strong>1</strong> query to fetch the main list and <strong>N</strong> additional queries, one per item, when an association is accessed. The code looks harmless because Active Record loads associations lazily: the query only runs when the attribute is read.</p>
+<pre><code class="language-ruby">posts = Post.order(created_at: :desc).limit(20)
+
+posts.each do |post|
+  puts &quot;#{post.title} — #{post.author.name}&quot;
+end</code></pre>
+<p>This snippet runs 21 queries: one for the posts and twenty for the authors. The development log makes the pattern easy to spot, because the same query repeats with different IDs:</p>
+<pre><code class="language-sql">SELECT &quot;posts&quot;.* FROM &quot;posts&quot; ORDER BY &quot;posts&quot;.&quot;created_at&quot; DESC LIMIT 20
+SELECT &quot;authors&quot;.* FROM &quot;authors&quot; WHERE &quot;authors&quot;.&quot;id&quot; = $1 LIMIT 1  [[&quot;id&quot;, 7]]
+SELECT &quot;authors&quot;.* FROM &quot;authors&quot; WHERE &quot;authors&quot;.&quot;id&quot; = $1 LIMIT 1  [[&quot;id&quot;, 3]]
+SELECT &quot;authors&quot;.* FROM &quot;authors&quot; WHERE &quot;authors&quot;.&quot;id&quot; = $1 LIMIT 1  [[&quot;id&quot;, 7]]
+...</code></pre>
+<p>With 20 records the cost goes unnoticed. With a paginated list of 100 items and two associations per item, that is 201 round trips to the database per request, and the network latency between application and database starts to dominate response time.</p>
+
+<h2 id="includes-preload-and-eager-load-which-one-to-use">includes, preload and eager_load: which one to use</h2>
+<p>All three solve the problem by loading the association before the loop, but they generate different SQL.</p>
+<div class="table-wrap" tabindex="0">
+<table>
+  <thead>
+    <tr><th scope="col">Method</th><th scope="col">Generated SQL</th><th scope="col">When to use it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>preload</code></td><td>One separate query per association, with <code>WHERE id IN (...)</code></td><td>When you only need to display the associated data</td></tr>
+    <tr><td><code>eager_load</code></td><td>A single query with <code>LEFT OUTER JOIN</code></td><td>When you need to filter or sort by columns of the association</td></tr>
+    <tr><td><code>includes</code></td><td>Uses <code>preload</code> by default and switches to <code>eager_load</code> when the query references the associated table</td><td>A reasonable default when you don't want to decide manually</td></tr>
+  </tbody>
+</table>
+</div>
+<pre><code class="language-ruby"># 2 queries: posts + authors WHERE id IN (...)
+Post.preload(:author).limit(20)
+
+# 1 query with LEFT OUTER JOIN, allows filtering by the association
+Post.eager_load(:author).where(authors: { active: true })
+
+# includes decides on its own: here it becomes eager_load because of the where on authors
+Post.includes(:author).where(authors: { active: true })
+
+# nested associations
+Post.includes(comments: :author).limit(20)</code></pre>
+<p>A practical note: <code>eager_load</code> on <code>has_many</code> associations multiplies the returned rows (a post with 50 comments becomes 50 rows in the result). For large lists, <code>preload</code> usually transfers less data, even though it runs more than one query.</p>
+
+<h2 id="counting-count-size-and-counter-cache">Counting: count, size and counter_cache</h2>
+<p>A less obvious N+1 shows up in counts. <code>post.comments.count</code> always runs a <code>SELECT COUNT(*)</code>, even when the comments were already loaded with <code>includes</code>. <code>post.comments.size</code>, on the other hand, uses the loaded collection when it exists and only queries the database when it doesn't.</p>
+<pre><code class="language-ruby">posts = Post.includes(:comments).limit(20)
+
+posts.each { |post| post.comments.count } # 20 COUNT queries, ignores the preload
+posts.each { |post| post.comments.size }  # 0 extra queries</code></pre>
+<p>When the page only needs the number, loading every comment is waste. In that case a <code>counter_cache</code> keeps the count in a column on the post itself:</p>
+<pre><code class="language-ruby">class Comment &lt; ApplicationRecord
+  belongs_to :post, counter_cache: true # requires a posts.comments_count column
+end</code></pre>
+
+<h2 id="preventing-regressions-with-strict-loading">Preventing regressions with strict_loading</h2>
+<p>Fixing an N+1 once doesn't stop another one from appearing in the next view change. Since Rails 6.1, <code>strict_loading</code> turns lazy loading into an error, so the problem surfaces in tests instead of in production.</p>
+<pre><code class="language-ruby"># On a single query
+posts = Post.strict_loading.limit(20)
+posts.first.author # =&gt; ActiveRecord::StrictLoadingViolationError
+
+# On a whole model
+class Post &lt; ApplicationRecord
+  self.strict_loading_by_default = true
+end
+
+# Application-wide (config/application.rb or per environment)
+config.active_record.strict_loading_by_default = true</code></pre>
+<p>In an existing codebase, turning strict mode on globally breaks a lot at once. Gradual adoption works better: set <code>config.active_record.action_on_strict_loading_violation = :log</code> in production to only record violations, keep raising in development and test, and fix each spot as it shows up.</p>
+
+<h2 id="how-to-find-n-1-queries-in-an-existing-application">How to find N+1 queries in an existing application</h2>
+<ul>
+  <li><strong>Development log:</strong> look for the same query repeated with different IDs within a single request.</li>
+  <li><strong>The Bullet gem:</strong> detects N+1 queries and also the opposite case, when an <code>includes</code> loads data that is never used.</li>
+  <li><strong>Tests with strict_loading:</strong> running the suite with strict mode on reveals the lazy-loading spots that your tests cover.</li>
+  <li><strong>APM in production:</strong> tracing tools show requests with dozens of identical database spans.</li>
+</ul>
+<p>Once the N+1 is gone, the next bottleneck is usually the query itself. If it filters or sorts by columns without an index, see <a href="/writing/postgresql-indexes-explain-analyze.html">how to choose PostgreSQL indexes and validate them with EXPLAIN ANALYZE</a>. And to notice when a performance regression reaches production, <a href="/writing/uptime-monitoring-consecutive-failures.html">monitoring with a response-time threshold</a> helps you catch the slowdown before your users do.</p>
+<!-- article:end -->
+            </div>
+
+            <footer class="article-end">
+              <div class="share" aria-label="Share">
+                <span class="share__label">Share</span>
+                <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Foscarjunior.dev%2Fwriting%2Frails-n-plus-one-queries.html" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#linkedin"></use></svg> LinkedIn</a>
+                <a href="https://x.com/intent/post?url=https%3A%2F%2Foscarjunior.dev%2Fwriting%2Frails-n-plus-one-queries.html&amp;text=N%2B1%20queries%20in%20Rails%3A%20how%20to%20find%20them%2C%20fix%20them%20and%20keep%20them%20from%20coming%20back" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#x"></use></svg> X</a>
+                <a href="mailto:?subject=N%2B1%20queries%20in%20Rails%3A%20how%20to%20find%20them%2C%20fix%20them%20and%20keep%20them%20from%20coming%20back&amp;body=https%3A%2F%2Foscarjunior.dev%2Fwriting%2Frails-n-plus-one-queries.html"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#mail"></use></svg> Email</a>
+                <button type="button" data-copy-link="https://oscarjunior.dev/writing/rails-n-plus-one-queries.html" data-copied="Link copied" hidden><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#link"></use></svg> <span>Copy link</span></button>
+              </div>
+
+              <section class="references" aria-labelledby="references">
+                <h2 id="references">References</h2>
+                <ol>
+                  <li><a href="https://guides.rubyonrails.org/active_record_querying.html#eager-loading-associations">Active Record Query Interface — Eager Loading Associations</a> — Rails Guides</li>
+                  <li><a href="https://api.rubyonrails.org/classes/ActiveRecord/QueryMethods.html#method-i-strict_loading">ActiveRecord::QueryMethods#strict_loading</a> — Ruby on Rails API</li>
+                  <li><a href="https://guides.rubyonrails.org/association_basics.html">Active Record Associations — counter_cache</a> — Rails Guides</li>
+                  <li><a href="https://github.com/flyerhzm/bullet">Bullet: N+1 and unused eager loading detection</a> — GitHub</li>
+                </ol>
+              </section>
+
+              <section aria-labelledby="tags">
+                <h2 id="tags">Tags</h2>
+                <ul class="tag-list">
+                  <li><a class="tag" href="/writing/?tag=Ruby%20on%20Rails" rel="tag">Ruby on Rails</a></li>
+                  <li><a class="tag" href="/writing/?tag=Active%20Record" rel="tag">Active Record</a></li>
+                  <li><a class="tag" href="/writing/?tag=Performance" rel="tag">Performance</a></li>
+                  <li><a class="tag" href="/writing/?tag=SQL" rel="tag">SQL</a></li>
+                </ul>
+              </section>
+
+              <section class="author-card" aria-labelledby="author">
+                <span class="avatar" aria-hidden="true">OJ</span>
+                <div>
+                  <h2 id="author"><a href="/about.html" rel="author">Oscar Júnior</a></h2>
+                  <p>Software Engineer at ILoveMyJob, based in Brazil. Builds software products end to end with Ruby on Rails, Go, Python and PostgreSQL, and works on AI products beyond simple API calls.</p>
+                  <p class="link-row">
+                    <a class="link-arrow" href="/about.html">More about Oscar <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a>
+                    <a class="link-arrow" href="https://www.linkedin.com/in/oscar-flavio-60192b373/" rel="me"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#linkedin"></use></svg> LinkedIn</a>
+                    <a class="link-arrow" href="https://github.com/OscarFlavioJr" rel="me"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#github"></use></svg> GitHub</a>
+                  </p>
+                </div>
+              </section>
+
+              <p class="translation-note">Também disponível em português: <a href="/pt/artigos/consultas-n-mais-1-rails.html" hreflang="pt-BR" lang="pt-BR">Consultas N+1 no Rails: como identificar, corrigir e evitar regressões</a></p>
+            </footer>
+          </div>
+        </div>
+
+        <section class="section" aria-labelledby="related">
+          <div class="section__head"><h2 id="related">Related writing</h2><a class="link-arrow" href="/writing/">All writing <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></div>
+          <ul class="post-list">
+              <li class="post-row" data-post data-category="software-engineering" data-tags="PostgreSQL|SQL|Performance|Ruby on Rails">
+                <span class="app-icon app-icon--sm" style="--c1:#64d2ff;--c2:#00609a;view-transition-name:icon-a1" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#branch"></use></svg></span>
+                <div>
+                  <p class="post-row__kicker">Software Engineering · <time datetime="2026-11-30">30 Nov 2026</time> · 3 min read</p>
+                  <h3><a href="/writing/postgresql-indexes-explain-analyze.html">PostgreSQL indexes: B-tree, GIN and partial indexes, validated with EXPLAIN ANALYZE</a></h3>
+                  <p>How to choose between B-tree, GIN, composite and partial indexes in PostgreSQL, read the plan with EXPLAIN ANALYZE, and create indexes without locking production.</p>
+                  <div class="post-row__meta">
+                    <ul class="tag-list" aria-label="Tags"><li><span class="tag">PostgreSQL</span></li><li><span class="tag">SQL</span></li><li><span class="tag">Performance</span></li><li><span class="tag">Ruby on Rails</span></li></ul>
+                  </div>
+                </div>
+              </li>
+              <li class="post-row" data-post data-category="software-engineering" data-tags="Monitoring|Alerting|C#|.NET|SRE">
+                <span class="app-icon app-icon--sm" style="--c1:#5ee27a;--c2:#138a3e;view-transition-name:icon-a3" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#pulse"></use></svg></span>
+                <div>
+                  <p class="post-row__kicker">Software Engineering · <time datetime="2026-11-30">30 Nov 2026</time> · 4 min read</p>
+                  <h3><a href="/writing/uptime-monitoring-consecutive-failures.html">Uptime monitoring: why you should alert only after consecutive failures</a></h3>
+                  <p>How to build an availability monitor that catches real outages without false alarms: consecutive failures, detection time, states and a C# example.</p>
+                  <div class="post-row__meta">
+                    <ul class="tag-list" aria-label="Tags"><li><span class="tag">Monitoring</span></li><li><span class="tag">Alerting</span></li><li><span class="tag">C#</span></li><li><span class="tag">.NET</span></li><li><span class="tag">SRE</span></li></ul>
+                  </div>
+                </div>
+              </li>
+              <li class="post-row" data-post data-category="ai-engineering" data-tags="RAG|Ollama|Embeddings|Python|LLM">
+                <span class="app-icon app-icon--sm" style="--c1:#ff7ae0;--c2:#9c1fb8;view-transition-name:icon-a2" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#cube"></use></svg></span>
+                <div>
+                  <p class="post-row__kicker">AI Engineering · <time datetime="2026-11-30">30 Nov 2026</time> · 4 min read</p>
+                  <h3><a href="/writing/local-rag-with-ollama.html">Local RAG with Ollama: how retrieval-augmented generation works</a></h3>
+                  <p>What RAG is, how each stage works (chunking, embeddings, retrieval and generation), and how to build a local, private version with Ollama and Python.</p>
+                  <div class="post-row__meta">
+                    <ul class="tag-list" aria-label="Tags"><li><span class="tag">RAG</span></li><li><span class="tag">Ollama</span></li><li><span class="tag">Embeddings</span></li><li><span class="tag">Python</span></li><li><span class="tag">LLM</span></li></ul>
+                  </div>
+                </div>
+              </li>
+          </ul>
+        </section>
+      </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="site-footer__grid">
+          <div class="site-footer__about">
+            <a class="brand" href="/"><span class="brand__mark" aria-hidden="true">OJ</span><span class="brand__name">Oscar Júnior</span></a>
+            <p>Software Engineer and AI Engineer based in Brazil, writing about building software products and intelligent systems.</p>
+          </div>
+          <nav aria-label="Site">
+            <h2>Site</h2>
+            <ul>
+              <li><a href="/writing/">Writing</a></li>
+              <li><a href="/projects/">Projects</a></li>
+              <li><a href="/about.html">About</a></li>
+              <li><a href="/now.html">Now</a></li>
+              <li><a href="/contact.html">Contact</a></li>
+            </ul>
+          </nav>
+          <div>
+            <h2>Elsewhere</h2>
+            <ul>
+              <li><a href="https://www.linkedin.com/in/oscar-flavio-60192b373/" rel="me">LinkedIn</a></li>
+              <li><a href="https://github.com/OscarFlavioJr" rel="me">GitHub</a></li>
+              <li><a href="mailto:oscarflaviojur@gmail.com">Email</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Follow</h2>
+            <ul>
+              <li><a href="/feed.xml">RSS feed</a></li>
+              <li><a href="/llms.txt">llms.txt</a></li>
+              <li><a href="/sitemap.xml">Sitemap</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="site-footer__base">
+          <p>© 2026 Oscar Júnior · oscarjunior.dev</p>
+          <p>Static HTML, CSS and a little JavaScript. No trackers.</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

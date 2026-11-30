@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PostgreSQL Indexes: B-tree, GIN and Partial Indexes — Oscar Júnior</title>
+    <meta name="description" content="How to choose between B-tree, GIN, composite and partial indexes in PostgreSQL, read the plan with EXPLAIN ANALYZE, and create indexes without locking production.">
+    <link rel="canonical" href="https://oscarjunior.dev/writing/postgresql-indexes-explain-analyze.html">
+    <link rel="alternate" hreflang="en" href="https://oscarjunior.dev/writing/postgresql-indexes-explain-analyze.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://oscarjunior.dev/pt/artigos/indices-postgresql-explain-analyze.html">
+    <link rel="alternate" hreflang="x-default" href="https://oscarjunior.dev/writing/postgresql-indexes-explain-analyze.html">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+    <meta name="author" content="Oscar Júnior">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#050507">
+    <meta property="og:site_name" content="Oscar Júnior">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="pt_BR">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="PostgreSQL indexes: B-tree, GIN and partial indexes, validated with EXPLAIN ANALYZE">
+    <meta property="og:description" content="How to choose between B-tree, GIN, composite and partial indexes in PostgreSQL, read the plan with EXPLAIN ANALYZE, and create indexes without locking production.">
+    <meta property="og:url" content="https://oscarjunior.dev/writing/postgresql-indexes-explain-analyze.html">
+    <meta property="og:image" content="https://oscarjunior.dev/assets/og/postgresql-indexes-explain-analyze.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="PostgreSQL indexes: B-tree, GIN and partial indexes, validated with EXPLAIN ANALYZE">
+    <meta property="article:published_time" content="2026-11-30T09:00:00-03:00">
+    <meta property="article:modified_time" content="2026-11-30T09:00:00-03:00">
+    <meta property="article:author" content="https://oscarjunior.dev/about.html">
+    <meta property="article:section" content="Software Engineering">
+    <meta property="article:tag" content="PostgreSQL">
+    <meta property="article:tag" content="SQL">
+    <meta property="article:tag" content="Performance">
+    <meta property="article:tag" content="Ruby on Rails">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="PostgreSQL indexes: B-tree, GIN and partial indexes, validated with EXPLAIN ANALYZE">
+    <meta name="twitter:description" content="How to choose between B-tree, GIN, composite and partial indexes in PostgreSQL, read the plan with EXPLAIN ANALYZE, and create indexes without locking production.">
+    <meta name="twitter:image" content="https://oscarjunior.dev/assets/og/postgresql-indexes-explain-analyze.png">
+    <meta name="twitter:image:alt" content="PostgreSQL indexes: B-tree, GIN and partial indexes, validated with EXPLAIN ANALYZE">
+    <link rel="alternate" type="application/rss+xml" title="Oscar Júnior — Writing" href="https://oscarjunior.dev/feed.xml">
+    <link rel="author" href="/about.html">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+    <link rel="stylesheet" href="/assets/css/main.css?v=af62a0f5">
+    <script src="/assets/js/site.js?v=ad8f795a" defer></script>
+    <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.xml","/*.txt"]}}]},"eagerness":"moderate"}]}</script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://oscarjunior.dev/#website",
+      "url": "https://oscarjunior.dev/",
+      "name": "Oscar Júnior",
+      "description": "Personal website and technical writing of Oscar Júnior, Software Engineer and AI Engineer.",
+      "inLanguage": [
+        "en",
+        "pt-BR"
+      ],
+      "author": {
+        "@id": "https://oscarjunior.dev/#person"
+      },
+      "publisher": {
+        "@id": "https://oscarjunior.dev/#person"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://oscarjunior.dev/#person",
+      "name": "Oscar Júnior",
+      "alternateName": [
+        "Oscar Flávio Júnior",
+        "Oscar Flávio Jr."
+      ],
+      "givenName": "Oscar",
+      "familyName": "Júnior",
+      "url": "https://oscarjunior.dev/about.html",
+      "jobTitle": [
+        "Software Engineer",
+        "AI Engineer"
+      ],
+      "worksFor": {
+        "@type": "Organization",
+        "name": "ILoveMyJob"
+      },
+      "description": "Software Engineer at ILoveMyJob, based in Brazil. Builds software products end to end with Ruby on Rails, Go, Python and PostgreSQL, and works on AI products beyond simple API calls.",
+      "email": "mailto:oscarflaviojur@gmail.com",
+      "homeLocation": {
+        "@type": "Country",
+        "name": "Brazil"
+      },
+      "alumniOf": {
+        "@type": "CollegeOrUniversity",
+        "name": "Centro Universitário Ritter dos Reis",
+        "alternateName": "UniRitter",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Porto Alegre",
+          "addressRegion": "RS",
+          "addressCountry": "BR"
+        }
+      },
+      "hasCredential": {
+        "@type": "EducationalOccupationalCredential",
+        "credentialCategory": "degree",
+        "name": "Bachelor's degree in Computer Science",
+        "recognizedBy": {
+          "@type": "CollegeOrUniversity",
+          "name": "Centro Universitário Ritter dos Reis"
+        }
+      },
+      "knowsAbout": [
+        "Software Engineering",
+        "AI Engineering",
+        "Product Engineering",
+        "Retrieval-Augmented Generation",
+        "Large Language Models",
+        "Ruby on Rails",
+        "Go",
+        "Python",
+        "PostgreSQL",
+        "API design",
+        "Observability"
+      ],
+      "knowsLanguage": [
+        "pt-BR",
+        "en"
+      ],
+      "sameAs": [
+        "https://www.linkedin.com/in/oscar-flavio-60192b373/",
+        "https://github.com/OscarFlavioJr"
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://oscarjunior.dev/writing/postgresql-indexes-explain-analyze.html#webpage",
+      "url": "https://oscarjunior.dev/writing/postgresql-indexes-explain-analyze.html",
+      "name": "PostgreSQL indexes: B-tree, GIN and partial indexes, validated with EXPLAIN ANALYZE",
+      "description": "How to choose between B-tree, GIN, composite and partial indexes in PostgreSQL, read the plan with EXPLAIN ANALYZE, and create indexes without locking production.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://oscarjunior.dev/#website"
+      },
+      "author": {
+        "@id": "https://oscarjunior.dev/#person"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://oscarjunior.dev/assets/og/postgresql-indexes-explain-analyze.png",
+        "width": 1200,
+        "height": 630
+      },
+      "breadcrumb": {
+        "@id": "https://oscarjunior.dev/writing/postgresql-indexes-explain-analyze.html#breadcrumb"
+      },
+      "datePublished": "2026-11-30T09:00:00-03:00",
+      "dateModified": "2026-11-30T09:00:00-03:00",
+      "mainEntity": {
+        "@id": "https://oscarjunior.dev/writing/postgresql-indexes-explain-analyze.html#article"
+      }
+    },
+    {
+      "@type": "BlogPosting",
+      "@id": "https://oscarjunior.dev/writing/postgresql-indexes-explain-analyze.html#article",
+      "headline": "PostgreSQL indexes: B-tree, GIN and partial indexes, validated with EXPLAIN ANALYZE",
+      "alternativeHeadline": "How to choose between B-tree, GIN, composite and partial indexes in PostgreSQL, read the plan with EXPLAIN ANALYZE, and create indexes without locking production.",
+      "description": "How to choose between B-tree, GIN, composite and partial indexes in PostgreSQL, read the plan with EXPLAIN ANALYZE, and create indexes without locking production.",
+      "abstract": "Use B-tree (the default) for equality, ranges and sorting; GIN for searching inside jsonb, arrays and full text; and partial indexes when queries always filter the same subset of rows. Before and after creating an index, confirm its effect with EXPLAIN (ANALYZE, BUFFERS), and in production create it with CREATE INDEX CONCURRENTLY so writes aren't blocked.",
+      "url": "https://oscarjunior.dev/writing/postgresql-indexes-explain-analyze.html",
+      "mainEntityOfPage": {
+        "@id": "https://oscarjunior.dev/writing/postgresql-indexes-explain-analyze.html#webpage"
+      },
+      "isPartOf": {
+        "@id": "https://oscarjunior.dev/writing/#blog"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-11-30T09:00:00-03:00",
+      "dateModified": "2026-11-30T09:00:00-03:00",
+      "author": {
+        "@id": "https://oscarjunior.dev/#person"
+      },
+      "publisher": {
+        "@id": "https://oscarjunior.dev/#person"
+      },
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://oscarjunior.dev/assets/og/postgresql-indexes-explain-analyze.png",
+        "width": 1200,
+        "height": 630
+      },
+      "articleSection": "Software Engineering",
+      "keywords": [
+        "PostgreSQL",
+        "SQL",
+        "Performance",
+        "Ruby on Rails"
+      ],
+      "wordCount": 607,
+      "timeRequired": "PT3M",
+      "citation": [
+        {
+          "@type": "CreativeWork",
+          "name": "Using EXPLAIN",
+          "url": "https://www.postgresql.org/docs/current/using-explain.html",
+          "publisher": {
+            "@type": "Organization",
+            "name": "PostgreSQL Documentation"
+          }
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Index Types",
+          "url": "https://www.postgresql.org/docs/current/indexes-types.html",
+          "publisher": {
+            "@type": "Organization",
+            "name": "PostgreSQL Documentation"
+          }
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Multicolumn Indexes",
+          "url": "https://www.postgresql.org/docs/current/indexes-multicolumn.html",
+          "publisher": {
+            "@type": "Organization",
+            "name": "PostgreSQL Documentation"
+          }
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Partial Indexes",
+          "url": "https://www.postgresql.org/docs/current/indexes-partial.html",
+          "publisher": {
+            "@type": "Organization",
+            "name": "PostgreSQL Documentation"
+          }
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "JSON Types — jsonb Indexing",
+          "url": "https://www.postgresql.org/docs/current/datatype-json.html#JSON-INDEXING",
+          "publisher": {
+            "@type": "Organization",
+            "name": "PostgreSQL Documentation"
+          }
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "CREATE INDEX — Building Indexes Concurrently",
+          "url": "https://www.postgresql.org/docs/current/sql-createindex.html#SQL-CREATEINDEX-CONCURRENTLY",
+          "publisher": {
+            "@type": "Organization",
+            "name": "PostgreSQL Documentation"
+          }
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "The Cumulative Statistics System — pg_stat_all_indexes",
+          "url": "https://www.postgresql.org/docs/current/monitoring-stats.html",
+          "publisher": {
+            "@type": "Organization",
+            "name": "PostgreSQL Documentation"
+          }
+        }
+      ],
+      "workTranslation": {
+        "@id": "https://oscarjunior.dev/pt/artigos/indices-postgresql-explain-analyze.html#article"
+      },
+      "relatedLink": [
+        "https://oscarjunior.dev/writing/rails-n-plus-one-queries.html",
+        "https://oscarjunior.dev/writing/local-rag-with-ollama.html",
+        "https://oscarjunior.dev/writing/uptime-monitoring-consecutive-failures.html"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://oscarjunior.dev/writing/postgresql-indexes-explain-analyze.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://oscarjunior.dev/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Writing",
+          "item": "https://oscarjunior.dev/writing/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Software Engineering",
+          "item": "https://oscarjunior.dev/writing/category/software-engineering.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "PostgreSQL indexes: B-tree, GIN and partial indexes, validated with EXPLAIN ANALYZE",
+          "item": "https://oscarjunior.dev/writing/postgresql-indexes-explain-analyze.html"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <div class="progress" aria-hidden="true"></div>
+    <header class="site-header" data-header>
+      <div class="container site-header__inner">
+        <a class="brand" href="/"><span class="brand__mark" aria-hidden="true">OJ</span><span class="brand__name">Oscar Júnior</span></a>
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+              <li><a href="/writing/" aria-current="page">Writing</a></li>
+              <li><a href="/projects/">Projects</a></li>
+              <li><a href="/about.html">About</a></li>
+              <li><a href="/now.html">Now</a></li>
+              <li><a href="/contact.html">Contact</a></li>
+          </ul>
+        </nav>
+        <div class="site-tools">
+          <a class="lang-switch" href="/pt/artigos/indices-postgresql-explain-analyze.html" hreflang="pt-BR" lang="pt-BR" aria-label="Ler esta página em português">PT</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="content">
+      <article>
+      <header class="page-hero">
+        <div class="container">
+          <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <ol>
+              <li><a href="/">Home</a></li>
+              <li><a href="/writing/">Writing</a></li>
+              <li><a href="/writing/category/software-engineering.html">Software Engineering</a></li>
+              <li><span aria-current="page">PostgreSQL indexes: B-tree, GIN and partial indexes, validated with EXPLAIN ANALYZE</span></li>
+            </ol>
+          </nav>
+          <span class="app-icon" style="--c1:#64d2ff;--c2:#00609a;view-transition-name:icon-a1" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#branch"></use></svg></span>
+          <p class="eyebrow"><a href="/writing/category/software-engineering.html">Software Engineering</a></p>
+          <h1>PostgreSQL indexes: B-tree, GIN and partial indexes, validated with EXPLAIN ANALYZE</h1>
+          <p class="lead">How to choose between B-tree, GIN, composite and partial indexes in PostgreSQL, read the plan with EXPLAIN ANALYZE, and create indexes without locking production.</p>
+          <div class="feature-meta">
+            <span class="byline__author"><span class="avatar" aria-hidden="true">OJ</span><span>By <a href="/about.html" rel="author"><span>Oscar Júnior</span></a></span></span>
+            <dl>
+              <div><dt>Published</dt><dd><time datetime="2026-11-30T09:00:00-03:00">30 November 2026</time></dd></div>
+              <div><dt>Updated</dt><dd><time datetime="2026-11-30T09:00:00-03:00">30 November 2026</time></dd></div>
+              <div><dt>Reading time</dt><dd>3 min read</dd></div>
+            </dl>
+          </div>
+        </div>
+      </header>
+      <div class="container">
+
+        <div class="article-layout">
+          <aside class="article-aside">
+            <div class="article-aside__inner">
+              <nav class="toc" aria-labelledby="toc-title">
+                <h2 id="toc-title">On this page</h2>
+                <ol>
+                  <li><a href="#start-with-the-execution-plan">Start with the execution plan</a></li>
+                  <li><a href="#b-tree-the-default-for-almost-everything">B-tree: the default for almost everything</a></li>
+                  <li><a href="#partial-indexes-for-frequent-subsets">Partial indexes for frequent subsets</a></li>
+                  <li><a href="#gin-for-jsonb-arrays-and-text-search">GIN for jsonb, arrays and text search</a></li>
+                  <li><a href="#creating-indexes-in-production-without-locking-the-table">Creating indexes in production without locking the table</a></li>
+                  <li><a href="#indexes-have-a-cost">Indexes have a cost</a></li>
+                  <li><a href="#references">References</a></li>
+                </ol>
+              </nav>
+            </div>
+          </aside>
+
+          <div class="article-main">
+            <section class="summary-box" aria-labelledby="in-short">
+              <h2 id="in-short">In short</h2>
+              <p>Use B-tree (the default) for equality, ranges and sorting; GIN for searching inside <code>jsonb</code>, arrays and full text; and partial indexes when queries always filter the same subset of rows. Before and after creating an index, confirm its effect with <code>EXPLAIN (ANALYZE, BUFFERS)</code>, and in production create it with <code>CREATE INDEX CONCURRENTLY</code> so writes aren't blocked.</p>
+            </section>
+
+            <div class="prose">
+<!-- article:start -->
+<h2 id="start-with-the-execution-plan">Start with the execution plan</h2>
+<p>An index created without measuring is a guess. PostgreSQL shows exactly how it intends to run a query with <code>EXPLAIN</code>, and with <code>EXPLAIN ANALYZE</code> it actually runs the query and reports timings and real row counts for each step.</p>
+<pre><code class="language-sql">EXPLAIN (ANALYZE, BUFFERS)
+SELECT id, total
+FROM orders
+WHERE customer_id = 42
+ORDER BY created_at DESC
+LIMIT 20;</code></pre>
+<p>What to read in the output:</p>
+<ul>
+  <li><strong>Scan type:</strong> <code>Seq Scan</code> reads the whole table; <code>Index Scan</code> and <code>Bitmap Heap Scan</code> use an index; <code>Index Only Scan</code> answers from the index alone, without touching the table.</li>
+  <li><strong>Estimated versus actual rows:</strong> <code>rows=</code> in the cost is the estimate; <code>actual ... rows=</code> is reality. Differences of orders of magnitude point to stale statistics; run <code>ANALYZE orders</code>.</li>
+  <li><strong>Rows Removed by Filter:</strong> many rows read and discarded is a sign that the filter lacks a suitable index.</li>
+  <li><strong>Buffers:</strong> <code>shared hit</code> came from memory, <code>read</code> came from disk. This helps separate a slow query from a cold cache.</li>
+</ul>
+<p>Careful: <code>EXPLAIN ANALYZE</code> executes the statement. To analyze an <code>UPDATE</code> or <code>DELETE</code>, wrap it in a transaction and undo it with <code>ROLLBACK</code>.</p>
+
+<h2 id="b-tree-the-default-for-almost-everything">B-tree: the default for almost everything</h2>
+<p>Without a type, <code>CREATE INDEX</code> creates a B-tree. It handles equality (<code>=</code>), ranges (<code>&lt;</code>, <code>&gt;</code>, <code>BETWEEN</code>), <code>IN</code>, <code>IS NULL</code>, and also avoids sorts, because it keeps values in order.</p>
+<p>In composite indexes, column order matters. A B-tree is most efficient when the query constrains the leftmost columns. A rule that works well: columns compared by equality first, then the range or sort column.</p>
+<pre><code class="language-sql">-- Serves WHERE customer_id = ? ORDER BY created_at DESC
+CREATE INDEX index_orders_on_customer_id_and_created_at
+  ON orders (customer_id, created_at DESC);</code></pre>
+<p>This index also serves queries that filter only by <code>customer_id</code>, but it doesn't help much for queries that filter only by <code>created_at</code>.</p>
+
+<h2 id="partial-indexes-for-frequent-subsets">Partial indexes for frequent subsets</h2>
+<p>When queries almost always look at a small fraction of a table, such as pending orders in a table dominated by completed ones, a partial index covers only those rows. It is smaller, fits better in memory and costs less to maintain.</p>
+<pre><code class="language-sql">CREATE INDEX index_orders_pending_on_created_at
+  ON orders (created_at)
+  WHERE status = 'pending';
+
+-- Uses the index: the query's filter implies the index predicate
+SELECT * FROM orders WHERE status = 'pending' AND created_at &lt; now() - interval '1 hour';</code></pre>
+<p>The planner only uses a partial index when it can prove that the query's condition implies the index's condition. A generic parameter such as <code>status = $1</code> in a prepared plan can prevent that.</p>
+
+<h2 id="gin-for-jsonb-arrays-and-text-search">GIN for jsonb, arrays and text search</h2>
+<p>A B-tree compares whole values. To ask whether a <code>jsonb</code> document contains a key, whether an array contains an element or whether a text contains words, the right type is GIN, which indexes each inner element separately.</p>
+<pre><code class="language-sql">-- jsonb_path_ops: smaller index, supports the containment operator @&gt;
+CREATE INDEX index_events_on_payload
+  ON events USING GIN (payload jsonb_path_ops);
+
+SELECT * FROM events WHERE payload @&gt; '{&quot;type&quot;: &quot;signup&quot;}';</code></pre>
+<p>The default <code>jsonb_ops</code> class also supports the key-existence operators (<code>?</code>, <code>?|</code>, <code>?&amp;</code>); <code>jsonb_path_ops</code> doesn't, but it is usually smaller and faster for containment. Choose based on the queries you actually run.</p>
+
+<h2 id="creating-indexes-in-production-without-locking-the-table">Creating indexes in production without locking the table</h2>
+<p>A plain <code>CREATE INDEX</code> blocks writes to the table until it finishes. On large tables that means minutes of stalled inserts and updates. <code>CREATE INDEX CONCURRENTLY</code> avoids the lock, at the cost of taking longer and not being allowed inside a transaction. In Rails:</p>
+<pre><code class="language-ruby">class AddIndexToOrdersOnCustomerAndCreatedAt &lt; ActiveRecord::Migration[7.1]
+  disable_ddl_transaction!
+
+  def change
+    add_index :orders, [:customer_id, :created_at],
+              order: { created_at: :desc },
+              algorithm: :concurrently
+  end
+end</code></pre>
+<p>If a concurrent build fails halfway, PostgreSQL leaves an index marked as invalid. It isn't used by queries, but it is still updated on every write. Drop it with <code>DROP INDEX CONCURRENTLY</code> and try again.</p>
+
+<h2 id="indexes-have-a-cost">Indexes have a cost</h2>
+<p>Every index makes <code>INSERT</code> and <code>UPDATE</code> slower and takes disk and memory. It's worth periodically reviewing indexes that are never used:</p>
+<pre><code class="language-sql">SELECT relname AS table_name, indexrelname AS index_name, idx_scan,
+       pg_size_pretty(pg_relation_size(indexrelid)) AS size
+FROM pg_stat_user_indexes
+WHERE idx_scan = 0
+ORDER BY pg_relation_size(indexrelid) DESC;</code></pre>
+<p>Before dropping one, confirm that the statistics cover a representative period and that the index doesn't back a <code>UNIQUE</code> constraint.</p>
+<p>Indexes fix slow queries, but they don't fix too many queries. If the log shows the same query repeated dozens of times per request, the problem is different: see <a href="/writing/rails-n-plus-one-queries.html">how to eliminate N+1 queries in Rails</a>. And if you store embeddings in PostgreSQL with pgvector, the same measure-before-you-index principle applies to the vector search described in <a href="/writing/local-rag-with-ollama.html">local RAG with Ollama</a>.</p>
+<!-- article:end -->
+            </div>
+
+            <footer class="article-end">
+              <div class="share" aria-label="Share">
+                <span class="share__label">Share</span>
+                <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Foscarjunior.dev%2Fwriting%2Fpostgresql-indexes-explain-analyze.html" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#linkedin"></use></svg> LinkedIn</a>
+                <a href="https://x.com/intent/post?url=https%3A%2F%2Foscarjunior.dev%2Fwriting%2Fpostgresql-indexes-explain-analyze.html&amp;text=PostgreSQL%20indexes%3A%20B-tree%2C%20GIN%20and%20partial%20indexes%2C%20validated%20with%20EXPLAIN%20ANALYZE" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#x"></use></svg> X</a>
+                <a href="mailto:?subject=PostgreSQL%20indexes%3A%20B-tree%2C%20GIN%20and%20partial%20indexes%2C%20validated%20with%20EXPLAIN%20ANALYZE&amp;body=https%3A%2F%2Foscarjunior.dev%2Fwriting%2Fpostgresql-indexes-explain-analyze.html"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#mail"></use></svg> Email</a>
+                <button type="button" data-copy-link="https://oscarjunior.dev/writing/postgresql-indexes-explain-analyze.html" data-copied="Link copied" hidden><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#link"></use></svg> <span>Copy link</span></button>
+              </div>
+
+              <section class="references" aria-labelledby="references">
+                <h2 id="references">References</h2>
+                <ol>
+                  <li><a href="https://www.postgresql.org/docs/current/using-explain.html">Using EXPLAIN</a> — PostgreSQL Documentation</li>
+                  <li><a href="https://www.postgresql.org/docs/current/indexes-types.html">Index Types</a> — PostgreSQL Documentation</li>
+                  <li><a href="https://www.postgresql.org/docs/current/indexes-multicolumn.html">Multicolumn Indexes</a> — PostgreSQL Documentation</li>
+                  <li><a href="https://www.postgresql.org/docs/current/indexes-partial.html">Partial Indexes</a> — PostgreSQL Documentation</li>
+                  <li><a href="https://www.postgresql.org/docs/current/datatype-json.html#JSON-INDEXING">JSON Types — jsonb Indexing</a> — PostgreSQL Documentation</li>
+                  <li><a href="https://www.postgresql.org/docs/current/sql-createindex.html#SQL-CREATEINDEX-CONCURRENTLY">CREATE INDEX — Building Indexes Concurrently</a> — PostgreSQL Documentation</li>
+                  <li><a href="https://www.postgresql.org/docs/current/monitoring-stats.html">The Cumulative Statistics System — pg_stat_all_indexes</a> — PostgreSQL Documentation</li>
+                </ol>
+              </section>
+
+              <section aria-labelledby="tags">
+                <h2 id="tags">Tags</h2>
+                <ul class="tag-list">
+                  <li><a class="tag" href="/writing/?tag=PostgreSQL" rel="tag">PostgreSQL</a></li>
+                  <li><a class="tag" href="/writing/?tag=SQL" rel="tag">SQL</a></li>
+                  <li><a class="tag" href="/writing/?tag=Performance" rel="tag">Performance</a></li>
+                  <li><a class="tag" href="/writing/?tag=Ruby%20on%20Rails" rel="tag">Ruby on Rails</a></li>
+                </ul>
+              </section>
+
+              <section class="author-card" aria-labelledby="author">
+                <span class="avatar" aria-hidden="true">OJ</span>
+                <div>
+                  <h2 id="author"><a href="/about.html" rel="author">Oscar Júnior</a></h2>
+                  <p>Software Engineer at ILoveMyJob, based in Brazil. Builds software products end to end with Ruby on Rails, Go, Python and PostgreSQL, and works on AI products beyond simple API calls.</p>
+                  <p class="link-row">
+                    <a class="link-arrow" href="/about.html">More about Oscar <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a>
+                    <a class="link-arrow" href="https://www.linkedin.com/in/oscar-flavio-60192b373/" rel="me"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#linkedin"></use></svg> LinkedIn</a>
+                    <a class="link-arrow" href="https://github.com/OscarFlavioJr" rel="me"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#github"></use></svg> GitHub</a>
+                  </p>
+                </div>
+              </section>
+
+              <p class="translation-note">Também disponível em português: <a href="/pt/artigos/indices-postgresql-explain-analyze.html" hreflang="pt-BR" lang="pt-BR">Índices no PostgreSQL: B-tree, GIN e índices parciais validados com EXPLAIN ANALYZE</a></p>
+            </footer>
+          </div>
+        </div>
+
+        <section class="section" aria-labelledby="related">
+          <div class="section__head"><h2 id="related">Related writing</h2><a class="link-arrow" href="/writing/">All writing <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></div>
+          <ul class="post-list">
+              <li class="post-row" data-post data-category="software-engineering" data-tags="Ruby on Rails|Active Record|Performance|SQL">
+                <span class="app-icon app-icon--sm" style="--c1:#5ac8fa;--c2:#0a5fd6;view-transition-name:icon-a0" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#database"></use></svg></span>
+                <div>
+                  <p class="post-row__kicker">Software Engineering · <time datetime="2026-11-30">30 Nov 2026</time> · 3 min read</p>
+                  <h3><a href="/writing/rails-n-plus-one-queries.html">N+1 queries in Rails: how to find them, fix them and keep them from coming back</a></h3>
+                  <p>What the N+1 problem is in Active Record, when to use includes, preload or eager_load, and how strict_loading stops regressions.</p>
+                  <div class="post-row__meta">
+                    <ul class="tag-list" aria-label="Tags"><li><span class="tag">Ruby on Rails</span></li><li><span class="tag">Active Record</span></li><li><span class="tag">Performance</span></li><li><span class="tag">SQL</span></li></ul>
+                  </div>
+                </div>
+              </li>
+              <li class="post-row" data-post data-category="ai-engineering" data-tags="RAG|Ollama|Embeddings|Python|LLM">
+                <span class="app-icon app-icon--sm" style="--c1:#ff7ae0;--c2:#9c1fb8;view-transition-name:icon-a2" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#cube"></use></svg></span>
+                <div>
+                  <p class="post-row__kicker">AI Engineering · <time datetime="2026-11-30">30 Nov 2026</time> · 4 min read</p>
+                  <h3><a href="/writing/local-rag-with-ollama.html">Local RAG with Ollama: how retrieval-augmented generation works</a></h3>
+                  <p>What RAG is, how each stage works (chunking, embeddings, retrieval and generation), and how to build a local, private version with Ollama and Python.</p>
+                  <div class="post-row__meta">
+                    <ul class="tag-list" aria-label="Tags"><li><span class="tag">RAG</span></li><li><span class="tag">Ollama</span></li><li><span class="tag">Embeddings</span></li><li><span class="tag">Python</span></li><li><span class="tag">LLM</span></li></ul>
+                  </div>
+                </div>
+              </li>
+              <li class="post-row" data-post data-category="software-engineering" data-tags="Monitoring|Alerting|C#|.NET|SRE">
+                <span class="app-icon app-icon--sm" style="--c1:#5ee27a;--c2:#138a3e;view-transition-name:icon-a3" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#pulse"></use></svg></span>
+                <div>
+                  <p class="post-row__kicker">Software Engineering · <time datetime="2026-11-30">30 Nov 2026</time> · 4 min read</p>
+                  <h3><a href="/writing/uptime-monitoring-consecutive-failures.html">Uptime monitoring: why you should alert only after consecutive failures</a></h3>
+                  <p>How to build an availability monitor that catches real outages without false alarms: consecutive failures, detection time, states and a C# example.</p>
+                  <div class="post-row__meta">
+                    <ul class="tag-list" aria-label="Tags"><li><span class="tag">Monitoring</span></li><li><span class="tag">Alerting</span></li><li><span class="tag">C#</span></li><li><span class="tag">.NET</span></li><li><span class="tag">SRE</span></li></ul>
+                  </div>
+                </div>
+              </li>
+          </ul>
+        </section>
+      </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="site-footer__grid">
+          <div class="site-footer__about">
+            <a class="brand" href="/"><span class="brand__mark" aria-hidden="true">OJ</span><span class="brand__name">Oscar Júnior</span></a>
+            <p>Software Engineer and AI Engineer based in Brazil, writing about building software products and intelligent systems.</p>
+          </div>
+          <nav aria-label="Site">
+            <h2>Site</h2>
+            <ul>
+              <li><a href="/writing/">Writing</a></li>
+              <li><a href="/projects/">Projects</a></li>
+              <li><a href="/about.html">About</a></li>
+              <li><a href="/now.html">Now</a></li>
+              <li><a href="/contact.html">Contact</a></li>
+            </ul>
+          </nav>
+          <div>
+            <h2>Elsewhere</h2>
+            <ul>
+              <li><a href="https://www.linkedin.com/in/oscar-flavio-60192b373/" rel="me">LinkedIn</a></li>
+              <li><a href="https://github.com/OscarFlavioJr" rel="me">GitHub</a></li>
+              <li><a href="mailto:oscarflaviojur@gmail.com">Email</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Follow</h2>
+            <ul>
+              <li><a href="/feed.xml">RSS feed</a></li>
+              <li><a href="/llms.txt">llms.txt</a></li>
+              <li><a href="/sitemap.xml">Sitemap</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="site-footer__base">
+          <p>© 2026 Oscar Júnior · oscarjunior.dev</p>
+          <p>Static HTML, CSS and a little JavaScript. No trackers.</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

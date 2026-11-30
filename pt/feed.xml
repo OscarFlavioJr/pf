@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Oscar Júnior — Artigos</title>
+    <link>https://oscarjunior.dev/pt/artigos/</link>
+    <atom:link href="https://oscarjunior.dev/pt/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Artigos técnicos de Oscar Júnior sobre engenharia de software, engenharia de IA e engenharia de produto.</description>
+    <language>pt-BR</language>
+    <lastBuildDate>Mon, 30 Nov 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Consultas N+1 no Rails: como identificar, corrigir e evitar regressões</title>
+      <link>https://oscarjunior.dev/pt/artigos/consultas-n-mais-1-rails.html</link>
+      <guid isPermaLink="true">https://oscarjunior.dev/pt/artigos/consultas-n-mais-1-rails.html</guid>
+      <pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Oscar Júnior</dc:creator>
+      <category>Engenharia de Software</category>
+      <description>O que é o problema N+1 no Active Record, quando usar includes, preload ou eager_load e como strict_loading impede que ele volte a aparecer.</description>
+      <content:encoded><![CDATA[<h2 id="o-que-e-uma-consulta-n-1">O que é uma consulta N+1</h2>
+<p>O nome descreve a contagem de consultas: <strong>1</strong> consulta para buscar a lista principal e <strong>N</strong> consultas adicionais, uma para cada item, ao acessar uma associação. O código parece inofensivo porque o Active Record carrega associações de forma preguiçosa (<em>lazy loading</em>): a consulta só acontece quando o atributo é lido.</p>
+<pre><code class="language-ruby">posts = Post.order(created_at: :desc).limit(20)
+
+posts.each do |post|
+  puts &quot;#{post.title} — #{post.author.name}&quot;
+end</code></pre>
+<p>Esse trecho executa 21 consultas: uma para os posts e vinte para os autores. No log de desenvolvimento o padrão é fácil de reconhecer, porque a mesma consulta se repete com IDs diferentes:</p>
+<pre><code class="language-sql">SELECT &quot;posts&quot;.* FROM &quot;posts&quot; ORDER BY &quot;posts&quot;.&quot;created_at&quot; DESC LIMIT 20
+SELECT &quot;authors&quot;.* FROM &quot;authors&quot; WHERE &quot;authors&quot;.&quot;id&quot; = $1 LIMIT 1  [[&quot;id&quot;, 7]]
+SELECT &quot;authors&quot;.* FROM &quot;authors&quot; WHERE &quot;authors&quot;.&quot;id&quot; = $1 LIMIT 1  [[&quot;id&quot;, 3]]
+SELECT &quot;authors&quot;.* FROM &quot;authors&quot; WHERE &quot;authors&quot;.&quot;id&quot; = $1 LIMIT 1  [[&quot;id&quot;, 7]]
+...</code></pre>
+<p>Com 20 registros o custo passa despercebido. Com uma listagem paginada de 100 itens e duas associações por item, são 201 idas ao banco por requisição, e a latência de rede entre aplicação e banco passa a dominar o tempo de resposta.</p>
+
+<h2 id="includes-preload-e-eager-load-qual-usar">includes, preload e eager_load: qual usar</h2>
+<p>Os três métodos resolvem o problema carregando a associação antes do loop, mas geram SQL diferente.</p>
+<div class="table-wrap" tabindex="0">
+<table>
+  <thead>
+    <tr><th scope="col">Método</th><th scope="col">SQL gerado</th><th scope="col">Quando usar</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>preload</code></td><td>Uma consulta separada por associação, com <code>WHERE id IN (...)</code></td><td>Quando você só precisa exibir os dados da associação</td></tr>
+    <tr><td><code>eager_load</code></td><td>Uma única consulta com <code>LEFT OUTER JOIN</code></td><td>Quando precisa filtrar ou ordenar por colunas da associação</td></tr>
+    <tr><td><code>includes</code></td><td>Usa <code>preload</code> por padrão e muda para <code>eager_load</code> quando a consulta referencia a tabela associada</td><td>Padrão razoável quando você não quer decidir manualmente</td></tr>
+  </tbody>
+</table>
+</div>
+<pre><code class="language-ruby"># 2 consultas: posts + authors WHERE id IN (...)
+Post.preload(:author).limit(20)
+
+# 1 consulta com LEFT OUTER JOIN, permite filtrar pela associação
+Post.eager_load(:author).where(authors: { active: true })
+
+# includes decide sozinho: aqui vira eager_load por causa do where na tabela authors
+Post.includes(:author).where(authors: { active: true })
+
+# associações aninhadas
+Post.includes(comments: :author).limit(20)</code></pre>
+<p>Uma observação prática: <code>eager_load</code> em associações <code>has_many</code> multiplica as linhas retornadas (um post com 50 comentários vira 50 linhas no resultado). Para listas grandes, <code>preload</code> costuma transferir menos dados, mesmo fazendo mais de uma consulta.</p>
+
+<h2 id="contagens-count-size-e-counter-cache">Contagens: count, size e counter_cache</h2>
+<p>Um N+1 menos óbvio aparece em contagens. <code>post.comments.count</code> sempre executa um <code>SELECT COUNT(*)</code>, mesmo que os comentários já tenham sido carregados com <code>includes</code>. Já <code>post.comments.size</code> usa a coleção carregada quando ela existe e só consulta o banco quando não existe.</p>
+<pre><code class="language-ruby">posts = Post.includes(:comments).limit(20)
+
+posts.each { |post| post.comments.count } # 20 consultas COUNT, ignora o preload
+posts.each { |post| post.comments.size }  # 0 consultas extras</code></pre>
+<p>Quando a tela só precisa do número, carregar todos os comentários é desperdício. Nesse caso, um <code>counter_cache</code> mantém a contagem em uma coluna do próprio post:</p>
+<pre><code class="language-ruby">class Comment &lt; ApplicationRecord
+  belongs_to :post, counter_cache: true # exige a coluna posts.comments_count
+end</code></pre>
+
+<h2 id="impedindo-regressoes-com-strict-loading">Impedindo regressões com strict_loading</h2>
+<p>Corrigir um N+1 uma vez não impede que outro apareça na próxima alteração de view. Desde o Rails 6.1, <code>strict_loading</code> transforma carregamento preguiçoso em erro, o que faz o problema aparecer nos testes em vez de aparecer em produção.</p>
+<pre><code class="language-ruby"># Em uma consulta específica
+posts = Post.strict_loading.limit(20)
+posts.first.author # =&gt; ActiveRecord::StrictLoadingViolationError
+
+# Em um model inteiro
+class Post &lt; ApplicationRecord
+  self.strict_loading_by_default = true
+end
+
+# Em toda a aplicação (config/application.rb ou por ambiente)
+config.active_record.strict_loading_by_default = true</code></pre>
+<p>Em uma base de código existente, ligar o modo estrito globalmente quebra muita coisa de uma vez. Uma adoção gradual funciona melhor: configurar <code>config.active_record.action_on_strict_loading_violation = :log</code> em produção para apenas registrar as violações, manter o erro em desenvolvimento e testes, e ir corrigindo os pontos à medida que aparecem.</p>
+
+<h2 id="como-encontrar-n-1-em-uma-aplicacao-existente">Como encontrar N+1 em uma aplicação existente</h2>
+<ul>
+  <li><strong>Log de desenvolvimento:</strong> procure a mesma consulta repetida com IDs diferentes dentro de uma única requisição.</li>
+  <li><strong>Gem Bullet:</strong> detecta N+1 e também o caso oposto, quando um <code>includes</code> carrega dados que nunca são usados.</li>
+  <li><strong>Testes com strict_loading:</strong> rodar a suíte com o modo estrito ativo revela os pontos de carregamento preguiçoso cobertos pelos testes.</li>
+  <li><strong>APM em produção:</strong> ferramentas de tracing mostram requisições com dezenas de spans de banco idênticos.</li>
+</ul>
+<p>Depois de eliminar o N+1, o próximo gargalo costuma ser a própria consulta. Se ela filtra ou ordena por colunas sem índice, veja <a href="https://oscarjunior.dev/pt/artigos/indices-postgresql-explain-analyze.html">como escolher índices no PostgreSQL e validar com EXPLAIN ANALYZE</a>. E para perceber quando uma regressão de desempenho chega a produção, um <a href="https://oscarjunior.dev/pt/artigos/monitoramento-sites-offline-alertas.html">monitoramento com limite de tempo de resposta</a> ajuda a detectar a lentidão antes dos usuários.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>Índices no PostgreSQL: B-tree, GIN e índices parciais validados com EXPLAIN ANALYZE</title>
+      <link>https://oscarjunior.dev/pt/artigos/indices-postgresql-explain-analyze.html</link>
+      <guid isPermaLink="true">https://oscarjunior.dev/pt/artigos/indices-postgresql-explain-analyze.html</guid>
+      <pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Oscar Júnior</dc:creator>
+      <category>Engenharia de Software</category>
+      <description>Como escolher entre índices B-tree, GIN, compostos e parciais no PostgreSQL, ler o plano de execução com EXPLAIN ANALYZE e criar índices sem travar produção.</description>
+      <content:encoded><![CDATA[<h2 id="comece-pelo-plano-de-execucao">Comece pelo plano de execução</h2>
+<p>Índice criado sem medir é palpite. O PostgreSQL mostra exatamente como pretende executar uma consulta com <code>EXPLAIN</code>, e com <code>EXPLAIN ANALYZE</code> ele executa a consulta de verdade e informa os tempos e o número real de linhas em cada etapa.</p>
+<pre><code class="language-sql">EXPLAIN (ANALYZE, BUFFERS)
+SELECT id, total
+FROM orders
+WHERE customer_id = 42
+ORDER BY created_at DESC
+LIMIT 20;</code></pre>
+<p>Pontos para ler no resultado:</p>
+<ul>
+  <li><strong>Tipo de varredura:</strong> <code>Seq Scan</code> lê a tabela inteira; <code>Index Scan</code> e <code>Bitmap Heap Scan</code> usam um índice; <code>Index Only Scan</code> responde só com o índice, sem ler a tabela.</li>
+  <li><strong>Linhas estimadas versus reais:</strong> <code>rows=</code> no custo é a estimativa; <code>actual ... rows=</code> é o real. Diferenças de ordens de grandeza indicam estatísticas desatualizadas; rode <code>ANALYZE orders</code>.</li>
+  <li><strong>Rows Removed by Filter:</strong> muitas linhas lidas e descartadas é sinal de que falta um índice adequado ao filtro.</li>
+  <li><strong>Buffers:</strong> <code>shared hit</code> veio da memória, <code>read</code> veio do disco. Ajuda a separar consulta lenta de cache frio.</li>
+</ul>
+<p>Cuidado: <code>EXPLAIN ANALYZE</code> executa o comando. Para analisar um <code>UPDATE</code> ou <code>DELETE</code>, envolva em uma transação e desfaça com <code>ROLLBACK</code>.</p>
+
+<h2 id="b-tree-o-padrao-para-quase-tudo">B-tree: o padrão para quase tudo</h2>
+<p>Sem especificar o tipo, <code>CREATE INDEX</code> cria um B-tree. Ele atende igualdade (<code>=</code>), intervalos (<code>&lt;</code>, <code>&gt;</code>, <code>BETWEEN</code>), <code>IN</code>, <code>IS NULL</code> e também evita ordenações, porque mantém os valores em ordem.</p>
+<p>Em índices compostos, a ordem das colunas importa. O B-tree é mais eficiente quando a consulta restringe as colunas mais à esquerda. Uma regra que funciona bem: colunas comparadas por igualdade primeiro, depois a coluna de intervalo ou ordenação.</p>
+<pre><code class="language-sql">-- Atende WHERE customer_id = ? ORDER BY created_at DESC
+CREATE INDEX index_orders_on_customer_id_and_created_at
+  ON orders (customer_id, created_at DESC);</code></pre>
+<p>Esse índice também serve para consultas que filtram só por <code>customer_id</code>, mas não ajuda muito quem filtra só por <code>created_at</code>.</p>
+
+<h2 id="indices-parciais-para-subconjuntos-frequentes">Índices parciais para subconjuntos frequentes</h2>
+<p>Quando as consultas quase sempre olham para uma fração pequena da tabela, como pedidos pendentes em uma tabela dominada por pedidos concluídos, um índice parcial indexa apenas essas linhas. Ele fica menor, cabe melhor em memória e custa menos para manter.</p>
+<pre><code class="language-sql">CREATE INDEX index_orders_pending_on_created_at
+  ON orders (created_at)
+  WHERE status = 'pending';
+
+-- Usa o índice: o filtro da consulta implica o predicado do índice
+SELECT * FROM orders WHERE status = 'pending' AND created_at &lt; now() - interval '1 hour';</code></pre>
+<p>O planejador só usa o índice parcial quando consegue provar que a condição da consulta implica a condição do índice. Um parâmetro genérico como <code>status = $1</code> em um plano preparado pode impedir esse uso.</p>
+
+<h2 id="gin-para-jsonb-arrays-e-busca-textual">GIN para jsonb, arrays e busca textual</h2>
+<p>B-tree compara valores inteiros. Para perguntar se um documento <code>jsonb</code> contém uma chave, se um array contém um elemento ou se um texto contém palavras, o tipo adequado é o GIN, que indexa cada elemento interno separadamente.</p>
+<pre><code class="language-sql">-- jsonb_path_ops: índice menor, atende o operador de contenção @&gt;
+CREATE INDEX index_events_on_payload
+  ON events USING GIN (payload jsonb_path_ops);
+
+SELECT * FROM events WHERE payload @&gt; '{&quot;type&quot;: &quot;signup&quot;}';</code></pre>
+<p>A classe padrão <code>jsonb_ops</code> também atende os operadores de existência de chave (<code>?</code>, <code>?|</code>, <code>?&amp;</code>); <code>jsonb_path_ops</code> não atende esses operadores, mas costuma ser menor e mais rápido para contenção. Escolha pela consulta que você realmente executa.</p>
+
+<h2 id="criando-indices-em-producao-sem-travar-a-tabela">Criando índices em produção sem travar a tabela</h2>
+<p>Um <code>CREATE INDEX</code> comum bloqueia escritas na tabela até terminar. Em tabelas grandes, isso significa minutos de inserções e atualizações paradas. <code>CREATE INDEX CONCURRENTLY</code> evita o bloqueio, ao custo de levar mais tempo e não poder rodar dentro de uma transação. No Rails:</p>
+<pre><code class="language-ruby">class AddIndexToOrdersOnCustomerAndCreatedAt &lt; ActiveRecord::Migration[7.1]
+  disable_ddl_transaction!
+
+  def change
+    add_index :orders, [:customer_id, :created_at],
+              order: { created_at: :desc },
+              algorithm: :concurrently
+  end
+end</code></pre>
+<p>Se a criação concorrente falhar no meio, o PostgreSQL deixa um índice marcado como inválido. Ele não é usado em consultas, mas continua sendo atualizado a cada escrita. Remova-o com <code>DROP INDEX CONCURRENTLY</code> e tente novamente.</p>
+
+<h2 id="indices-tambem-custam">Índices também custam</h2>
+<p>Cada índice deixa <code>INSERT</code> e <code>UPDATE</code> mais lentos e ocupa disco e memória. Vale revisar periodicamente os índices que nunca são usados:</p>
+<pre><code class="language-sql">SELECT relname AS tabela, indexrelname AS indice, idx_scan,
+       pg_size_pretty(pg_relation_size(indexrelid)) AS tamanho
+FROM pg_stat_user_indexes
+WHERE idx_scan = 0
+ORDER BY pg_relation_size(indexrelid) DESC;</code></pre>
+<p>Antes de remover, confirme que as estatísticas cobrem um período representativo e que o índice não sustenta uma restrição <code>UNIQUE</code>.</p>
+<p>Índices resolvem consultas lentas, mas não resolvem consultas demais. Se o log mostra a mesma consulta repetida dezenas de vezes por requisição, o problema é outro: veja <a href="https://oscarjunior.dev/pt/artigos/consultas-n-mais-1-rails.html">como eliminar consultas N+1 no Rails</a>. E se você guarda embeddings no PostgreSQL com pgvector, os mesmos princípios de medir antes de indexar valem para a busca vetorial descrita em <a href="https://oscarjunior.dev/pt/artigos/rag-local-com-ollama.html">RAG local com Ollama</a>.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>Monitoramento de sites offline: por que alertar só após falhas consecutivas</title>
+      <link>https://oscarjunior.dev/pt/artigos/monitoramento-sites-offline-alertas.html</link>
+      <guid isPermaLink="true">https://oscarjunior.dev/pt/artigos/monitoramento-sites-offline-alertas.html</guid>
+      <pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Oscar Júnior</dc:creator>
+      <category>Engenharia de Software</category>
+      <description>Como montar um monitor de disponibilidade que detecta quedas reais sem alertas falsos: falhas consecutivas, tempo de detecção, estados e exemplo em C#.</description>
+      <content:encoded><![CDATA[<h2 id="o-problema-dos-alertas-falsos">O problema dos alertas falsos</h2>
+<p>O monitor mais simples possível faz uma requisição a cada minuto e envia um alerta se ela falhar. Na prática, ele alerta demais: uma perda de pacote, um timeout de DNS, um reinício durante o deploy ou uma instabilidade momentânea do próprio servidor de monitoramento produzem falhas isoladas que se resolvem sozinhas.</p>
+<p>O efeito é conhecido em operações: quando a maioria dos alertas não exige ação, as pessoas passam a ignorá-los, e o alerta verdadeiro se perde. O livro de SRE do Google resume o critério: todo alerta deve ser acionável e indicar um problema real para o usuário.</p>
+
+<h2 id="falhas-consecutivas-o-limiar-mais-simples-que-funciona">Falhas consecutivas: o limiar mais simples que funciona</h2>
+<p>Em vez de alertar na primeira falha, o monitor conta falhas seguidas e só alerta quando o contador atinge um limiar <code>N</code>. Qualquer sucesso zera o contador. Falhas isoladas nunca chegam ao limiar; uma queda real chega em poucos ciclos.</p>
+<p>A mesma ideia aparece em ferramentas consolidadas: no Prometheus, a cláusula <code>for</code> de uma regra de alerta exige que a condição se mantenha verdadeira por um período antes de disparar.</p>
+
+<h2 id="quanto-tempo-leva-para-detectar-uma-queda">Quanto tempo leva para detectar uma queda</h2>
+<p>O custo do limiar é atraso. No pior caso, a queda começa logo após uma verificação bem-sucedida, e o tempo até o alerta é aproximadamente <strong>intervalo × N + timeout</strong>.</p>
+<div class="table-wrap" tabindex="0">
+<table>
+  <thead>
+    <tr><th scope="col">Intervalo</th><th scope="col">Falhas (N)</th><th scope="col">Timeout</th><th scope="col">Detecção no pior caso</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>60 s</td><td>1</td><td>10 s</td><td>~1 min 10 s, com muitos falsos positivos</td></tr>
+    <tr><td>60 s</td><td>3</td><td>10 s</td><td>~3 min 10 s</td></tr>
+    <tr><td>30 s</td><td>3</td><td>10 s</td><td>~1 min 40 s</td></tr>
+    <tr><td>300 s</td><td>2</td><td>10 s</td><td>~10 min 10 s</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Reduzir o intervalo compensa um <code>N</code> maior sem aumentar o tempo de detecção. Para a maioria dos sites, verificar a cada 30–60 segundos com <code>N = 3</code> é um bom equilíbrio.</p>
+
+<h2 id="pense-em-estados-nao-em-verificacoes">Pense em estados, não em verificações</h2>
+<p>Outra fonte de ruído é alertar a cada verificação com falha depois que o limiar foi atingido. Um site fora do ar por uma hora não deveria gerar 60 mensagens. Modelar o monitor como uma pequena máquina de estados resolve:</p>
+<figure class="figure">
+  <div class="figure__frame" tabindex="0">
+  <svg viewBox="0 0 680 220" role="img" aria-labelledby="st-t st-d" xmlns="http://www.w3.org/2000/svg">
+  <title id="st-t">Máquina de estados do monitor</title><desc id="st-d">No ar passa a Suspeito em uma falha. Suspeito volta a No ar com um sucesso, ou passa a Fora do ar após N falhas seguidas, enviando um alerta. Fora do ar passa a Recuperado no primeiro sucesso, enviando um aviso de recuperação, e depois volta a No ar.</desc>
+  <defs><marker id="ah-pt-st" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0 0L10 5L0 10z"/></marker></defs>
+  <rect class="dg-box" x="0" y="70" width="140" height="44" rx="22"/><text class="dg-text" x="70" y="97" text-anchor="middle">No ar</text>
+  <rect class="dg-box" x="180" y="70" width="140" height="44" rx="22"/><text class="dg-text" x="250" y="97" text-anchor="middle">Suspeito</text>
+  <rect class="dg-box dg-box--accent" x="360" y="70" width="140" height="44" rx="22"/><text class="dg-text" x="430" y="97" text-anchor="middle">Fora do ar</text>
+  <rect class="dg-box" x="540" y="70" width="140" height="44" rx="22"/><text class="dg-text" x="610" y="97" text-anchor="middle">Recuperado</text>
+  <path class="dg-line" pathLength="1" d="M140 92H174" marker-end="url(#ah-pt-st)"/><text class="dg-label" x="160" y="60" text-anchor="middle">falha</text>
+  <path class="dg-line" pathLength="1" d="M320 92H354" marker-end="url(#ah-pt-st)"/><text class="dg-label" x="340" y="60" text-anchor="middle">N seguidas</text>
+  <path class="dg-line" pathLength="1" d="M500 92H534" marker-end="url(#ah-pt-st)"/><text class="dg-label" x="520" y="60" text-anchor="middle">sucesso</text>
+  <path class="dg-line" pathLength="1" d="M240 70V30H70V64" marker-end="url(#ah-pt-st)"/>
+  <text class="dg-label" x="155" y="22" text-anchor="middle">sucesso · zera contador</text>
+  <path class="dg-line" pathLength="1" d="M610 114V170H70V120" marker-end="url(#ah-pt-st)"/>
+  <text class="dg-label" x="340" y="190" text-anchor="middle">volta ao normal</text>
+  <text class="dg-label" x="430" y="136" text-anchor="middle">1 alerta</text>
+  <text class="dg-label" x="618" y="136">1 aviso</text>
+</svg>
+  </div>
+  <figcaption>Os alertas disparam nas transições, não a cada verificação com falha: um alerta ao entrar em Fora do ar e um aviso na recuperação.</figcaption>
+</figure>
+<ul>
+  <li><strong>No ar:</strong> verificações passando, contador em zero.</li>
+  <li><strong>Suspeito:</strong> uma ou mais falhas, abaixo do limiar. Nenhum alerta.</li>
+  <li><strong>Fora do ar:</strong> limiar atingido. Um alerta na entrada deste estado, e nenhum outro enquanto ele durar.</li>
+  <li><strong>Recuperado:</strong> primeira verificação bem-sucedida após "fora do ar". Envia um aviso de recuperação com a duração da queda e volta para "no ar".</li>
+</ul>
+
+<h2 id="exemplo-em-c">Exemplo em C#</h2>
+<p>Uma implementação mínima com <code>HttpClient</code>. Um timeout do <code>HttpClient</code> aparece como <code>TaskCanceledException</code>; o filtro <code>when</code> diferencia isso de um cancelamento pedido pela própria aplicação.</p>
+<pre><code class="language-csharp">public sealed class SiteMonitor
+{
+    private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(10) };
+    private readonly Uri _url;
+    private readonly int _threshold;
+    private readonly Func&lt;string, Task&gt; _notify;
+    private int _consecutiveFailures;
+    private DateTimeOffset? _downSince;
+
+    public SiteMonitor(Uri url, int threshold, Func&lt;string, Task&gt; notify)
+    {
+        _url = url;
+        _threshold = threshold;
+        _notify = notify;
+    }
+
+    public async Task CheckAsync(CancellationToken ct)
+    {
+        bool healthy;
+        try
+        {
+            using var response = await _http.GetAsync(_url, ct);
+            healthy = response.IsSuccessStatusCode;
+        }
+        catch (HttpRequestException)
+        {
+            healthy = false;
+        }
+        catch (TaskCanceledException) when (!ct.IsCancellationRequested)
+        {
+            healthy = false; // timeout
+        }
+
+        if (healthy)
+        {
+            if (_downSince is { } since)
+                await _notify($&quot;{_url} voltou a responder após {DateTimeOffset.UtcNow - since:hh\\:mm\\:ss} fora do ar.&quot;);
+            _consecutiveFailures = 0;
+            _downSince = null;
+            return;
+        }
+
+        _consecutiveFailures++;
+        if (_downSince is null &amp;&amp; _consecutiveFailures &gt;= _threshold)
+        {
+            _downSince = DateTimeOffset.UtcNow;
+            await _notify($&quot;{_url} fora do ar após {_consecutiveFailures} falhas consecutivas.&quot;);
+        }
+    }
+}</code></pre>
+<p>O <code>HttpClient</code> é reaproveitado entre verificações; criar uma instância por requisição pode esgotar as portas disponíveis em monitores que rodam por muito tempo.</p>
+
+<h2 id="o-que-conta-como-falha">O que conta como falha</h2>
+<p>Status HTTP 200 não garante que o site está funcionando. Algumas verificações adicionais pegam falhas que o status não mostra:</p>
+<ul>
+  <li><strong>Conteúdo esperado:</strong> procurar um texto que só aparece na página correta, para detectar páginas de erro servidas com status 200.</li>
+  <li><strong>Tempo de resposta:</strong> tratar como falha uma resposta acima de um limite. Um site que leva 20 segundos para responder está, na prática, fora do ar. Lentidão súbita em aplicações Rails muitas vezes vem de <a href="https://oscarjunior.dev/pt/artigos/consultas-n-mais-1-rails.html">consultas N+1</a> ou de <a href="https://oscarjunior.dev/pt/artigos/indices-postgresql-explain-analyze.html">índices ausentes</a>.</li>
+  <li><strong>Certificado TLS:</strong> alertar com dias de antecedência quando o certificado está perto de expirar.</li>
+</ul>
+
+<h2 id="verifique-de-mais-de-um-lugar">Verifique de mais de um lugar</h2>
+<p>Se o servidor de monitoramento perde a conexão, todos os sites parecem fora do ar ao mesmo tempo. Duas medidas evitam isso: rodar o monitor fora da infraestrutura monitorada e verificar a partir de duas ou mais localidades, alertando apenas quando a maioria concorda. Um alerta "todos os sites caíram ao mesmo tempo" quase sempre indica um problema no próprio monitor.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>RAG local com Ollama: como funciona a geração aumentada por recuperação</title>
+      <link>https://oscarjunior.dev/pt/artigos/rag-local-com-ollama.html</link>
+      <guid isPermaLink="true">https://oscarjunior.dev/pt/artigos/rag-local-com-ollama.html</guid>
+      <pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Oscar Júnior</dc:creator>
+      <category>Engenharia de IA</category>
+      <description>O que é RAG, como funciona cada etapa (chunking, embeddings, recuperação e geração) e como montar uma versão local e privada com Ollama e Python.</description>
+      <content:encoded><![CDATA[<h2 id="o-problema-que-o-rag-resolve">O problema que o RAG resolve</h2>
+<p>Um modelo de linguagem só sabe o que estava nos dados de treinamento. Ele não conhece a documentação interna da sua empresa, o manual do seu produto nem o que mudou na semana passada. Perguntado sobre isso, tende a responder com segurança e errar.</p>
+<p>O RAG, descrito por Lewis e colegas em 2020, separa duas funções: <strong>recuperar</strong> informação de uma fonte confiável e <strong>gerar</strong> a resposta em linguagem natural. O modelo deixa de ser a fonte do conhecimento e passa a ser quem redige a resposta a partir do contexto fornecido. Atualizar o conhecimento passa a ser reindexar documentos, não treinar um modelo.</p>
+
+<h2 id="as-etapas-de-um-pipeline-rag">As etapas de um pipeline RAG</h2>
+<figure class="figure">
+  <div class="figure__frame" tabindex="0">
+  <svg viewBox="0 0 680 230" role="img" aria-labelledby="rag-t rag-d" xmlns="http://www.w3.org/2000/svg">
+  <title id="rag-t">Pipeline de RAG</title><desc id="rag-d">Indexação: documentos são divididos em trechos, vetorizados e guardados em um banco vetorial. Consulta: a pergunta é vetorizada, os trechos mais próximos são recuperados e enviados com a pergunta ao modelo de linguagem, que redige a resposta.</desc>
+  <defs><marker id="ah-pt-rag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0 0L10 5L0 10z"/></marker></defs>
+  <text class="dg-label" x="0" y="14">INDEXAÇÃO · UMA VEZ POR CONJUNTO</text>
+  <rect class="dg-box" x="0" y="26" width="140" height="44" rx="8"/><text class="dg-text" x="70" y="53" text-anchor="middle">Documentos</text>
+  <rect class="dg-box" x="180" y="26" width="140" height="44" rx="8"/><text class="dg-text" x="250" y="53" text-anchor="middle">Trechos</text>
+  <rect class="dg-box" x="360" y="26" width="140" height="44" rx="8"/><text class="dg-text" x="430" y="53" text-anchor="middle">Embeddings</text>
+  <rect class="dg-box dg-box--accent" x="540" y="26" width="140" height="44" rx="8"/><text class="dg-text" x="610" y="53" text-anchor="middle">Banco vetorial</text>
+  <path class="dg-line" pathLength="1" d="M140 48H174" marker-end="url(#ah-pt-rag)"/>
+  <path class="dg-line" pathLength="1" d="M320 48H354" marker-end="url(#ah-pt-rag)"/>
+  <path class="dg-line" pathLength="1" d="M500 48H534" marker-end="url(#ah-pt-rag)"/>
+  <text class="dg-label" x="0" y="150">CONSULTA · A CADA PERGUNTA</text>
+  <rect class="dg-box" x="0" y="162" width="140" height="44" rx="8"/><text class="dg-text" x="70" y="189" text-anchor="middle">Pergunta</text>
+  <rect class="dg-box" x="180" y="162" width="140" height="44" rx="8"/><text class="dg-text" x="250" y="189" text-anchor="middle">Recuperação top-k</text>
+  <rect class="dg-box dg-box--accent" x="360" y="162" width="140" height="44" rx="8"/><text class="dg-text" x="430" y="189" text-anchor="middle">LLM + contexto</text>
+  <rect class="dg-box" x="540" y="162" width="140" height="44" rx="8"/><text class="dg-text" x="610" y="189" text-anchor="middle">Resposta</text>
+  <path class="dg-line" pathLength="1" d="M140 184H174" marker-end="url(#ah-pt-rag)"/>
+  <path class="dg-line" pathLength="1" d="M320 184H354" marker-end="url(#ah-pt-rag)"/>
+  <path class="dg-line" pathLength="1" d="M500 184H534" marker-end="url(#ah-pt-rag)"/>
+  <path class="dg-line" pathLength="1" d="M610 70V112H250V156" marker-end="url(#ah-pt-rag)"/>
+</svg>
+  </div>
+  <figcaption>As duas metades de um sistema RAG. A indexação roda quando os documentos mudam; recuperação e geração rodam a cada pergunta.</figcaption>
+</figure>
+<ol>
+  <li><strong>Ingestão:</strong> extrair texto das fontes (Markdown, PDF, páginas, tickets).</li>
+  <li><strong>Divisão em trechos (chunking):</strong> quebrar documentos em pedaços de algumas centenas de palavras.</li>
+  <li><strong>Embeddings:</strong> transformar cada trecho em um vetor numérico que representa seu significado.</li>
+  <li><strong>Armazenamento:</strong> guardar trechos e vetores (em memória, em arquivo ou em um banco vetorial).</li>
+  <li><strong>Recuperação:</strong> transformar a pergunta em vetor e buscar os trechos mais próximos.</li>
+  <li><strong>Geração:</strong> enviar pergunta e trechos ao modelo, com instruções para responder só com base neles.</li>
+</ol>
+
+<h2 id="rodando-o-ollama-localmente">Rodando o Ollama localmente</h2>
+<p>O Ollama serve modelos de linguagem e de embeddings por uma API HTTP local, por padrão na porta 11434. Com Docker:</p>
+<pre><code class="language-bash">docker run -d --name ollama -p 11434:11434 -v ollama:/root/.ollama ollama/ollama
+
+docker exec ollama ollama pull nomic-embed-text
+docker exec ollama ollama pull llama3.2</code></pre>
+<p>São dois modelos com papéis diferentes: <code>nomic-embed-text</code> gera os vetores e <code>llama3.2</code> redige as respostas. Qualquer par equivalente funciona, desde que o <strong>mesmo modelo de embeddings</strong> seja usado para indexar os documentos e para vetorizar as perguntas. Trocar o modelo de embeddings exige reindexar tudo, porque vetores de modelos diferentes não são comparáveis.</p>
+
+<h2 id="um-rag-minimo-em-python">Um RAG mínimo em Python</h2>
+<p>O exemplo abaixo usa apenas a biblioteca <code>requests</code> e similaridade de cosseno calculada em Python puro. Serve para entender o mecanismo; para milhares de trechos, use um índice vetorial.</p>
+<pre><code class="language-python">import math
+import requests
+
+OLLAMA = &quot;http://localhost:11434&quot;
+
+def embed(texts):
+    response = requests.post(f&quot;{OLLAMA}/api/embed&quot;,
+                             json={&quot;model&quot;: &quot;nomic-embed-text&quot;, &quot;input&quot;: texts})
+    response.raise_for_status()
+    return response.json()[&quot;embeddings&quot;]
+
+def cosine(a, b):
+    dot = sum(x * y for x, y in zip(a, b))
+    return dot / (math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b)))
+
+chunks = [
+    &quot;O plano Pro permite até 10 usuários e inclui suporte por e-mail.&quot;,
+    &quot;Reembolsos podem ser solicitados em até 7 dias após a compra.&quot;,
+    &quot;A API tem limite de 100 requisições por minuto por chave.&quot;,
+]
+vectors = embed([&quot;search_document: &quot; + c for c in chunks])
+
+def retrieve(question, k=2):
+    q = embed([&quot;search_query: &quot; + question])[0]
+    ranked = sorted(zip(chunks, vectors), key=lambda cv: cosine(q, cv[1]), reverse=True)
+    return [chunk for chunk, _ in ranked[:k]]
+
+def answer(question):
+    context = &quot;\n&quot;.join(f&quot;[{i + 1}] {c}&quot; for i, c in enumerate(retrieve(question)))
+    messages = [
+        {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: (
+            &quot;Responda apenas com base no contexto fornecido. &quot;
+            &quot;Se a resposta não estiver no contexto, diga que não sabe. &quot;
+            &quot;Indique os trechos usados no formato [n].&quot;)},
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;Contexto:\n{context}\n\nPergunta: {question}&quot;},
+    ]
+    response = requests.post(f&quot;{OLLAMA}/api/chat&quot;,
+                             json={&quot;model&quot;: &quot;llama3.2&quot;, &quot;messages&quot;: messages, &quot;stream&quot;: False})
+    response.raise_for_status()
+    return response.json()[&quot;message&quot;][&quot;content&quot;]
+
+print(answer(&quot;Qual o prazo para pedir reembolso?&quot;))</code></pre>
+<p>Os prefixos <code>search_document:</code> e <code>search_query:</code> são uma convenção específica do <code>nomic-embed-text</code>, que foi treinado para distinguir documentos de perguntas. Outros modelos de embeddings têm convenções próprias ou nenhuma; consulte a página do modelo.</p>
+
+<h2 id="decisoes-que-mais-afetam-a-qualidade">Decisões que mais afetam a qualidade</h2>
+<h3 id="tamanho-e-fronteira-dos-trechos">Tamanho e fronteira dos trechos</h3>
+<p>Trechos grandes demais diluem o significado e ocupam o contexto do modelo; pequenos demais perdem informação necessária para responder. Um ponto de partida comum é de 200 a 500 palavras com alguma sobreposição entre trechos vizinhos. Mais importante que o número é respeitar a estrutura do documento: dividir por seção ou título evita cortar uma explicação ao meio.</p>
+<h3 id="quantos-trechos-recuperar">Quantos trechos recuperar</h3>
+<p>Aumentar <code>k</code> aumenta a chance de o trecho certo estar no contexto, mas também traz ruído e torna a geração mais lenta em modelos locais. Ajuste com perguntas reais, não com intuição.</p>
+<h3 id="onde-guardar-os-vetores">Onde guardar os vetores</h3>
+<p>Para poucos milhares de trechos, uma lista em memória basta. Acima disso, um índice vetorial evita comparar a pergunta com todos os vetores. Se a aplicação já usa PostgreSQL, a extensão pgvector guarda os embeddings ao lado dos dados e oferece índices aproximados (HNSW e IVFFlat); as mesmas práticas de <a href="https://oscarjunior.dev/pt/artigos/indices-postgresql-explain-analyze.html">escolher e validar índices com EXPLAIN ANALYZE</a> se aplicam.</p>
+
+<h2 id="avalie-a-recuperacao-separadamente-da-geracao">Avalie a recuperação separadamente da geração</h2>
+<p>Quando um RAG responde errado, a causa costuma estar em uma de duas etapas: o trecho certo não foi recuperado, ou foi recuperado e o modelo não o usou bem. Misturar as duas leva a ajustar o prompt quando o problema era o chunking.</p>
+<p>Uma prática simples e eficaz é montar uma lista de perguntas reais com o trecho que deveria responder cada uma e medir, antes de qualquer geração, em quantas perguntas esse trecho aparece entre os <code>k</code> primeiros. Só quando a recuperação está boa vale a pena ajustar o prompt e o modelo de geração.</p>
+
+<h2 id="limitacoes">Limitações</h2>
+<ul>
+  <li>O RAG reduz respostas inventadas, mas não as elimina; o modelo ainda pode interpretar mal o contexto.</li>
+  <li>Perguntas que exigem agregar informação de muitos documentos ("quantos clientes reclamaram disso?") não se resolvem bem com busca por similaridade.</li>
+  <li>Modelos locais pequenos são mais rápidos e privados, mas seguem instruções com menos rigor do que modelos maiores.</li>
+</ul>
+<p>Em produção, um assistente RAG é um serviço como outro qualquer: precisa de <a href="https://oscarjunior.dev/pt/artigos/monitoramento-sites-offline-alertas.html">monitoramento de disponibilidade e alertas</a>, especialmente quando depende de um servidor de modelos separado.</p>]]></content:encoded>
+    </item>
+  </channel>
+</rss>
