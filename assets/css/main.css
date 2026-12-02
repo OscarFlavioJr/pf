@@ -3278,3 +3278,172 @@ button.tag {
 @keyframes consent-in {
   from { opacity: 0; transform: translateY(16px) scale(0.98); }
 }
+
+/* ---------- encyclopedia entry (Oscarpédia) ---------- */
+
+.hatnote {
+  margin-bottom: var(--space-6);
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--border-strong);
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-style: italic;
+}
+
+.infobox {
+  margin-bottom: var(--space-6);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.infobox__data {
+  margin-top: var(--space-4);
+}
+
+@media (min-width: 40rem) {
+  .infobox {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: start;
+  }
+
+  .infobox__data {
+    margin-top: 0;
+  }
+
+  .infobox__data > .infobox__section:first-child {
+    margin-top: 0;
+  }
+}
+
+.infobox__title {
+  color: var(--fg);
+  font-size: var(--step-1);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.infobox__portrait {
+  display: grid;
+  place-items: center;
+  width: 6.5rem;
+  height: 6.5rem;
+  margin: var(--space-4) auto var(--space-2);
+  border-radius: 50%;
+  background: linear-gradient(145deg, #fafafa, #a8a8ad);
+  color: #000;
+  font: 700 2rem/1 var(--font-sans);
+  letter-spacing: -0.03em;
+}
+
+.infobox__caption {
+  color: var(--subtle);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.infobox__section {
+  margin: var(--space-4) 0 var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--fg);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.infobox dl > div {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: 0.35rem 0;
+}
+
+.infobox dl > div + div {
+  border-top: 1px solid var(--border);
+}
+
+.infobox dt {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.infobox dd {
+  color: var(--fg-body);
+}
+
+.infobox__map {
+  position: relative;
+  margin: var(--space-4) auto 0;
+  max-width: 12rem;
+  aspect-ratio: 1000 / 1033;
+}
+
+.infobox__map img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0.55;
+}
+
+:root[data-theme="light"] .infobox__map img {
+  filter: invert(1);
+}
+
+.infobox__pin {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: #ff453a;
+  box-shadow: 0 0 0 3px rgba(255, 69, 58, 0.3), 0 0 12px #ff453a;
+}
+
+.prose sup,
+.cn {
+  font-size: 0.7em;
+  line-height: 0;
+  vertical-align: super;
+}
+
+.prose sup a {
+  text-decoration: none;
+}
+
+.cn {
+  color: var(--subtle);
+  font-style: italic;
+  white-space: nowrap;
+}
+
+.prose .see-also {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.prose .see-also li {
+  margin: 0;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .infobox__map img {
+    filter: invert(1);
+  }
+}
+
+.infobox__pin--alt {
+  background: #0a84ff;
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.3), 0 0 12px #0a84ff;
+}

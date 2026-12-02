@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script>
+      // Theme: the saved choice, otherwise the system setting. Runs before paint to avoid a flash.
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('theme'); } catch (e) {}
+        var system = matchMedia('(prefers-color-scheme: light)');
+        document.documentElement.dataset.theme = saved || (system.matches ? 'light' : 'dark');
+        if (!saved) system.addEventListener('change', function (e) {
+          try { if (localStorage.getItem('theme')) return; } catch (x) {}
+          document.documentElement.dataset.theme = e.matches ? 'light' : 'dark';
+        });
+      })();
+    </script>
+    <script>
+      // Analytics (Google Tag Manager, Microsoft Clarity) load only after the visitor accepts.
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('consent', 'default', {analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
+      window.loadAnalytics = function () {
+        if (window.analyticsLoaded) return;
+        window.analyticsLoaded = true;
+        var start = function () {
+          gtag('consent', 'update', {analytics_storage: 'granted'});
+          gtag('js', new Date());
+          var gtm = document.createElement('script');
+          gtm.async = true;
+          gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-57TK6DM5';
+          document.head.appendChild(gtm);
+          (function(c,l,a,r,i,t,y){
+              c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+              t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+              y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+          })(window, document, "clarity", "script", "zluenpf4c3");
+          window.clarity('consentv2', {ad_Storage: 'denied', analytics_Storage: 'granted'});
+        };
+        // Prerendered pages wait until the visitor actually opens them.
+        if (document.prerendering) document.addEventListener('prerenderingchange', start, {once: true});
+        else start();
+      };
+      try { if (localStorage.getItem('consent') === 'granted') window.loadAnalytics(); } catch (e) {}
+    </script>
+    <title>Oscar Flávio Jr — Oscarpédia</title>
+    <meta name="description" content="Verbete sobre Oscar Flávio Jr: nascido em Varginha (MG) em 2004, cresceu entre o PS2 e a lan house, programa desde os 16 e hoje é engenheiro de software e de IA.">
+    <link rel="canonical" href="https://oscarflaviojr.com/pt/oscarpedia.html">
+    <link rel="alternate" hreflang="en" href="https://oscarflaviojr.com/oscarpedia.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://oscarflaviojr.com/pt/oscarpedia.html">
+    <link rel="alternate" hreflang="x-default" href="https://oscarflaviojr.com/oscarpedia.html">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+    <meta name="author" content="Oscar Flávio Jr">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta property="og:site_name" content="Oscar Flávio Jr">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:type" content="profile">
+    <meta property="og:title" content="Oscar Flávio Jr — Oscarpédia">
+    <meta property="og:description" content="Verbete sobre Oscar Flávio Jr: nascido em Varginha (MG) em 2004, cresceu entre o PS2 e a lan house, programa desde os 16 e hoje é engenheiro de software e de IA.">
+    <meta property="og:url" content="https://oscarflaviojr.com/pt/oscarpedia.html">
+    <meta property="og:image" content="https://oscarflaviojr.com/assets/og/default-pt.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Oscar Flávio Jr — Oscarpédia">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Oscar Flávio Jr — Oscarpédia">
+    <meta name="twitter:description" content="Verbete sobre Oscar Flávio Jr: nascido em Varginha (MG) em 2004, cresceu entre o PS2 e a lan house, programa desde os 16 e hoje é engenheiro de software e de IA.">
+    <meta name="twitter:image" content="https://oscarflaviojr.com/assets/og/default-pt.png">
+    <meta name="twitter:image:alt" content="Oscar Flávio Jr — Oscarpédia">
+    <link rel="alternate" type="application/rss+xml" title="Oscar Flávio Jr — Artigos" href="https://oscarflaviojr.com/pt/feed.xml">
+    <link rel="author" href="/pt/sobre.html">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+    <link rel="stylesheet" href="/assets/css/main.css?v=827671fd">
+    <script src="/assets/js/site.js?v=5b0e4194" defer></script>
+    <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.xml","/*.txt"]}}]},"eagerness":"moderate"}]}</script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://oscarflaviojr.com/#website",
+      "url": "https://oscarflaviojr.com/",
+      "name": "Oscar Flávio Jr",
+      "description": "Personal website and technical writing of Oscar Flávio Jr, Software Engineer and AI Engineer.",
+      "inLanguage": ["en", "pt-BR"],
+      "author": { "@id": "https://oscarflaviojr.com/#person" },
+      "publisher": { "@id": "https://oscarflaviojr.com/#person" }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://oscarflaviojr.com/#person",
+      "name": "Oscar Flávio Jr",
+      "alternateName": ["Oscar Flávio Pereira da Silva Júnior", "Oscar Flávio Júnior", "Oscar Júnior"],
+      "familyName": "Pereira da Silva",
+      "givenName": "Oscar",
+      "additionalName": "Flávio",
+      "honorificSuffix": "Jr.",
+      "birthDate": "2004-03-02",
+      "birthPlace": {
+        "@type": "Place",
+        "name": "Varginha",
+        "address": { "@type": "PostalAddress", "addressLocality": "Varginha", "addressRegion": "MG", "addressCountry": "BR" }
+      },
+      "nationality": { "@type": "Country", "name": "Brasil" },
+      "url": "https://oscarflaviojr.com/about.html",
+      "jobTitle": ["Engenheiro de Software", "Engenheiro de IA"],
+      "worksFor": { "@type": "Organization", "name": "ILoveMyJob" },
+      "alumniOf": {
+        "@type": "CollegeOrUniversity",
+        "name": "Centro Universitário Ritter dos Reis",
+        "alternateName": "UniRitter"
+      },
+      "knowsLanguage": ["pt-BR", "en"],
+      "sameAs": ["https://www.linkedin.com/in/oscarflaviojr/", "https://github.com/OscarFlavioJr"]
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": "https://oscarflaviojr.com/pt/oscarpedia.html#webpage",
+      "url": "https://oscarflaviojr.com/pt/oscarpedia.html",
+      "name": "Oscar Flávio Jr — Oscarpédia",
+      "description": "Verbete sobre Oscar Flávio Jr: nascido em Varginha (MG) em 2004, cresceu entre o PS2 e a lan house, programa desde os 16 e hoje é engenheiro de software e de IA.",
+      "inLanguage": "pt-BR",
+      "isPartOf": { "@id": "https://oscarflaviojr.com/#website" },
+      "author": { "@id": "https://oscarflaviojr.com/#person" },
+      "breadcrumb": { "@id": "https://oscarflaviojr.com/pt/oscarpedia.html#breadcrumb" },
+      "mainEntity": { "@id": "https://oscarflaviojr.com/#person" },
+      "about": { "@id": "https://oscarflaviojr.com/#person" },
+      "dateModified": "2026-12-02T09:00:00-03:00"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://oscarflaviojr.com/pt/oscarpedia.html#breadcrumb",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Início", "item": "https://oscarflaviojr.com/pt/" },
+        { "@type": "ListItem", "position": 2, "name": "Sobre", "item": "https://oscarflaviojr.com/pt/sobre.html" },
+        { "@type": "ListItem", "position": 3, "name": "Oscarpédia", "item": "https://oscarflaviojr.com/pt/oscarpedia.html" }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Pular para o conteúdo</a>
+    <header class="site-header" data-header>
+      <div class="container site-header__inner">
+        <a class="brand" href="/pt/"><span class="brand__name">Oscar Flávio Jr</span></a>
+        <nav class="site-nav" aria-label="Principal">
+          <ul>
+              <li><a href="/pt/artigos/">Artigos</a></li>
+              <li><a href="/pt/projetos/">Projetos</a></li>
+              <li><a href="/pt/sobre.html">Sobre</a></li>
+              <li><a href="/pt/agora.html">Agora</a></li>
+              <li><a href="/pt/contato.html">Contato</a></li>
+          </ul>
+        </nav>
+        <div class="site-tools">
+          <button class="theme-toggle" type="button" data-theme-toggle hidden aria-label="Alternar modo claro ou escuro"><svg class="icon theme-toggle__sun" aria-hidden="true"><use href="/assets/icons.svg#sun"></use></svg><svg class="icon theme-toggle__moon" aria-hidden="true"><use href="/assets/icons.svg#moon"></use></svg></button>
+          <a class="lang-switch" href="/oscarpedia.html" hreflang="en" lang="en" aria-label="Read this page in English">EN</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="content">
+      <article>
+      <header class="page-hero">
+        <div class="container">
+          <nav class="breadcrumbs" aria-label="Trilha de navegação">
+            <ol>
+              <li><a href="/pt/">Início</a></li>
+              <li><a href="/pt/sobre.html">Sobre</a></li>
+              <li><span aria-current="page">Oscarpédia</span></li>
+            </ol>
+          </nav>
+          <p class="eyebrow">Oscarpédia · a enciclopédia de um verbete só</p>
+          <h1>Oscar Flávio Jr</h1>
+          <p class="lead">Origem: Oscarpédia, a enciclopédia livre que só tem um verbete, escrito pelo próprio verbetado.</p>
+        </div>
+      </header>
+      <div class="container">
+
+        <div class="article-layout">
+          <aside class="article-aside">
+            <div class="article-aside__inner">
+              <nav class="toc" aria-labelledby="toc-title">
+                <h2 id="toc-title">Índice</h2>
+                <ol>
+                  <li><a href="#primeiros-anos">Primeiros anos</a></li>
+                  <li><a href="#inicio-na-programacao">Início na programação</a></li>
+                  <li><a href="#formacao">Formação</a></li>
+                  <li><a href="#carreira">Carreira</a></li>
+                  <li><a href="#filosofia">Filosofia de engenharia</a></li>
+                  <li><a href="#obras">Obras</a></li>
+                  <li><a href="#curiosidades">Curiosidades</a></li>
+                  <li><a href="#ver-tambem">Ver também</a></li>
+                  <li><a href="#references">Referências</a></li>
+                </ol>
+              </nav>
+            </div>
+          </aside>
+
+          <div class="article-main">
+            <p class="hatnote">Este verbete é sobre o engenheiro de software brasileiro. Para o currículo em formato tradicional, veja <a href="/pt/sobre.html">Sobre</a>.</p>
+
+            <aside class="infobox" aria-label="Ficha resumida">
+              <div class="infobox__side">
+                <p class="infobox__title">Oscar Flávio Jr</p>
+                <div class="infobox__portrait" aria-hidden="true">OF</div>
+                <p class="infobox__caption">Retrato oficial, em tipografia</p>
+                <div class="infobox__map">
+                  <img src="/assets/img/brazil-municipalities.svg" width="1000" height="1033" alt="Mapa do Brasil com Varginha (MG) marcada em vermelho e Porto Alegre (RS) em azul" decoding="async" loading="lazy">
+                  <span class="infobox__pin" style="left:72.6%;top:68.2%"></span>
+                  <span class="infobox__pin infobox__pin--alt" style="left:58%;top:89.7%"></span>
+                </div>
+                <p class="infobox__caption">Varginha (vermelho), onde nasceu, e Porto Alegre (azul), para onde se mudou em 2016</p>
+              </div>
+              <div class="infobox__data">
+              <p class="infobox__section">Informações pessoais</p>
+              <dl>
+                <div><dt>Nome completo</dt><dd>Oscar Flávio Pereira da Silva Júnior</dd></div>
+                <div><dt>Nascimento</dt><dd><time datetime="2004-03-02">2 de março de 2004</time> (<span data-age-from="2004-03-02">22</span> anos)<br>Varginha, Minas Gerais, Brasil</dd></div>
+                <div><dt>Nacionalidade</dt><dd>Brasileiro</dd></div>
+                <div><dt>Mudança</dt><dd>Porto Alegre, RS (2016)</dd></div>
+                <div><dt>Idiomas</dt><dd>Português, inglês</dd></div>
+                <div><dt>Alma mater</dt><dd>UniRitter (Ciência da Computação)</dd></div>
+              </dl>
+              <p class="infobox__section">Carreira</p>
+              <dl>
+                <div><dt>Ocupação</dt><dd>Engenheiro de Software, Engenheiro de IA</dd></div>
+                <div><dt>Empregador</dt><dd>ILoveMyJob</dd></div>
+                <div><dt>Programa desde</dt><dd>c. 2020 (aos 16 anos)</dd></div>
+                <div><dt>Linguagens</dt><dd>Ruby, Go, Python, JavaScript, C#</dd></div>
+                <div><dt>Obras notáveis</dt><dd><a href="/pt/projetos/radar.html">Radar IA</a>, <a href="/pt/projetos/gpa.html">GPA</a></dd></div>
+                <div><dt>Plataformas</dt><dd>PlayStation 2, lan house</dd></div>
+                <div><dt>Site</dt><dd><a href="/pt/">oscarflaviojr.com</a></dd></div>
+              </dl>
+              </div>
+            </aside>
+
+            <div class="prose">
+<p><strong>Oscar Flávio Pereira da Silva Júnior</strong> (Varginha, <time datetime="2004-03-02">2 de março de 2004</time>), mais conhecido como <strong>Oscar Flávio Jr</strong>, é um engenheiro de software e engenheiro de IA brasileiro. Trabalha na ILoveMyJob, onde constrói produtos de ponta a ponta com Ruby on Rails, Go, Python e PostgreSQL,<sup><a href="#ref-1">[1]</a></sup> e escreve artigos técnicos sobre engenharia de software e inteligência artificial.<sup><a href="#ref-2">[2]</a></sup> Programa desde os 16 anos.</p>
+
+<h2 id="primeiros-anos">Primeiros anos</h2>
+<p>Oscar nasceu em Varginha, no Sul de Minas Gerais, cidade conhecida pela produção de café e, no imaginário nacional, pelo caso do “ET de Varginha”, de 1996. O episódio aconteceu oito anos antes do seu nascimento, o que o isenta de qualquer envolvimento.<span class="cn">[carece de fontes]</span></p>
+<p>Cresceu na geração do <strong>PlayStation 2</strong> e das <strong>lan houses</strong>. Passava boa parte do tempo livre jogando PS2 e na lan house, os salões de computadores ligados em rede que, nos anos 2000 e no começo dos anos 2010, foram para muitos jovens brasileiros o principal ponto de acesso a computador, internet e jogos em rede. Esse contato cedo com videogames e máquinas conectadas veio antes de qualquer linha de código.</p>
+<p>Em 2016, mudou-se de Minas Gerais para <strong>Porto Alegre</strong>, no Rio Grande do Sul, trocando o pão de queijo pelo chimarrão sem abrir mão de nenhum dos dois.<span class="cn">[carece de fontes]</span> Foi em Porto Alegre que começou a programar e, mais tarde, fez a graduação.</p>
+
+<h2 id="inicio-na-programacao">Início na programação</h2>
+<p>Começou a programar aos 16 anos, por volta de 2020, já morando em Porto Alegre. Os primeiros anos foram de prática deliberada: soluções do Advent of Code em Ruby, Java, C# e C++ e pequenos projetos feitos para aprender cada linguagem de verdade, e não só a sintaxe.<sup><a href="#ref-1">[1]</a></sup></p>
+<p>Na sequência vieram as primeiras ferramentas de automação: scrapers para coleta de dados, uma extensão de navegador de produtividade e um monitor de disponibilidade em C# que só dispara alerta depois de falhas consecutivas, ideia que mais tarde virou artigo.<sup><a href="#ref-3">[3]</a></sup></p>
+
+<h2 id="formacao">Formação</h2>
+<p>É bacharel em Ciência da Computação pelo Centro Universitário Ritter dos Reis (UniRitter), em Porto Alegre, Rio Grande do Sul.<sup><a href="#ref-1">[1]</a></sup></p>
+
+<h2 id="carreira">Carreira</h2>
+<p>Trabalha como engenheiro de software full stack na <strong>ILoveMyJob</strong>. Por um bom tempo foi o único desenvolvedor da sua área de negócio, responsável pela stack, pela arquitetura, pelo monitoramento e pelas prioridades de manutenção. Nesse período construiu SaaS internos, dashboards, sistemas preventivos e um hub de conhecimento com streaming e métricas de uso, sobre Rails, Go, Next.js e PostgreSQL.<sup><a href="#ref-1">[1]</a></sup></p>
+<p>Mais recentemente, o trabalho se aproximou de produtos com inteligência artificial. Entre os projetos notáveis estão:</p>
+<ul>
+  <li><strong><a href="/pt/projetos/radar.html">Radar IA</a></strong>: plataforma que pergunta a vários provedores de IA como eles descrevem uma empresa como empregadora e transforma as respostas em um relatório com fontes.<sup><a href="#ref-4">[4]</a></sup></li>
+  <li><strong><a href="/pt/projetos/gpa.html">GPA</a></strong>: motor de proximidade em Go que devolve municípios brasileiros em ordem de distância, com cursores assinados e sem estado. A versão 0.1.0 saiu em novembro de 2026.<sup><a href="#ref-5">[5]</a></sup></li>
+  <li><strong>Allan</strong>: assistente de desktop local e sempre ativo para Linux, rodando modelos via Ollama.<sup><a href="#ref-6">[6]</a></sup></li>
+</ul>
+
+<h2 id="filosofia">Filosofia de engenharia</h2>
+<p>Em seus próprios textos, Oscar resume sua forma de trabalhar em alguns princípios: escolhas técnicas seguem o problema, e não a moda; números de desempenho vêm de medições, com os limites declarados; começa-se pelo desenho mais simples que funciona; sistemas nascem observáveis; e modelos de linguagem são tratados como qualquer outra dependência, com contratos, timeouts, fallbacks e avaliação.<sup><a href="#ref-1">[1]</a></sup></p>
+
+<h2 id="obras">Obras</h2>
+<p>Artigos técnicos publicados em <a href="/pt/artigos/">oscarflaviojr.com</a>:</p>
+<ul>
+  <li><a href="/pt/artigos/consultas-n-mais-1-rails.html">Consultas N+1 no Rails: como identificar, corrigir e evitar regressões</a> (2026)</li>
+  <li><a href="/pt/artigos/indices-postgresql-explain-analyze.html">Índices no PostgreSQL: B-tree, GIN e índices parciais validados com EXPLAIN ANALYZE</a> (2026)</li>
+  <li><a href="/pt/artigos/rag-local-com-ollama.html">RAG local com Ollama: como funciona a geração aumentada por recuperação</a> (2026)</li>
+  <li><a href="/pt/artigos/monitoramento-sites-offline-alertas.html">Monitoramento de sites offline: por que alertar só após falhas consecutivas</a> (2026)</li>
+</ul>
+
+<h2 id="curiosidades">Curiosidades</h2>
+<ul>
+  <li>Faz parte da geração que aprendeu a dividir o controle do PS2 e a negociar mais uma hora na lan house.</li>
+  <li>O próprio site é HTML, CSS e um pouco de JavaScript, sem framework e sem etapa de build.</li>
+  <li>Cada página do site existe em português e em inglês, e as duas versões são escritas à mão.</li>
+  <li>É um dos raros verbetes enciclopédicos escritos pelo próprio verbetado, o que deve ser lido com o ceticismo de costume.<span class="cn">[carece de fontes]</span></li>
+</ul>
+
+<h2 id="ver-tambem">Ver também</h2>
+<ul>
+  <li><a href="/pt/sobre.html">Sobre</a>: trajetória e competências em formato tradicional</li>
+  <li><a href="/pt/agora.html">Agora</a>: no que ele está focado neste momento</li>
+  <li><a href="/pt/projetos/">Projetos</a>: estudos de caso</li>
+  <li><a href="/pt/contato.html">Contato</a></li>
+</ul>
+            </div>
+
+            <footer class="article-end">
+              <section class="references" aria-labelledby="references">
+                <h2 id="references">Referências</h2>
+                <ol>
+                  <li id="ref-1"><a href="/pt/sobre.html">Sobre Oscar Flávio Jr</a> — oscarflaviojr.com</li>
+                  <li id="ref-2"><a href="/pt/artigos/">Artigos</a> — oscarflaviojr.com</li>
+                  <li id="ref-3"><a href="/pt/artigos/monitoramento-sites-offline-alertas.html">Monitoramento de sites offline: por que alertar só após falhas consecutivas</a> — oscarflaviojr.com</li>
+                  <li id="ref-4"><a href="/pt/projetos/radar.html">Radar IA: como assistentes de IA enxergam uma empresa como empregadora</a> — oscarflaviojr.com</li>
+                  <li id="ref-5"><a href="/pt/projetos/gpa.html">GPA: um motor de proximidade geográfica progressiva em Go</a> — oscarflaviojr.com</li>
+                  <li id="ref-6"><a href="/pt/agora.html">O que estou fazendo agora</a> — oscarflaviojr.com</li>
+                </ol>
+              </section>
+              <p class="translation-note">Also available in English: <a href="/oscarpedia.html" hreflang="en" lang="en">Oscar Flávio Jr — Oscarpedia</a></p>
+            </footer>
+          </div>
+        </div>
+      </div>
+      </article>
+    </main>
+    <script>
+      // Keeps the age in the infobox right without anyone having to edit it every March.
+      document.querySelectorAll('[data-age-from]').forEach(function (el) {
+        var b = new Date(el.dataset.ageFrom + 'T00:00:00'), n = new Date();
+        var age = n.getFullYear() - b.getFullYear();
+        if (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) age--;
+        el.textContent = age;
+      });
+    </script>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="site-footer__grid">
+          <div class="site-footer__about">
+            <a class="brand" href="/pt/"><span class="brand__name">Oscar Flávio Jr</span></a>
+            <p>Engenheiro de Software e Engenheiro de IA no Brasil, escrevendo sobre como construir produtos de software e sistemas inteligentes.</p>
+          </div>
+          <nav aria-label="Site">
+            <h2>Site</h2>
+            <ul>
+              <li><a href="/pt/artigos/">Artigos</a></li>
+              <li><a href="/pt/projetos/">Projetos</a></li>
+              <li><a href="/pt/sobre.html">Sobre</a></li>
+              <li><a href="/pt/agora.html">Agora</a></li>
+              <li><a href="/pt/contato.html">Contato</a></li>
+            </ul>
+          </nav>
+          <div>
+            <h2>Em outros lugares</h2>
+            <ul>
+              <li><a href="https://www.linkedin.com/in/oscarflaviojr/" rel="me">LinkedIn</a></li>
+              <li><a href="https://github.com/OscarFlavioJr" rel="me">GitHub</a></li>
+              <li><a href="mailto:oscarflaviopds@gmail.com">E-mail</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="site-footer__base">
+          <p>© 2026 Oscar Flávio Jr · oscarflaviojr.com</p>
+          <p>HTML estático, CSS e um pouco de JavaScript. <button class="footer-link" type="button" data-consent-open hidden>Preferências de cookies</button></p>
+        </div>
+      </div>
+    </footer>
+    <section class="consent" data-consent hidden aria-labelledby="consent-title">
+      <h2 class="consent__title" id="consent-title">Cookies</h2>
+      <p>Posso usar o Google Tag Manager e o Microsoft Clarity para entender como o site é usado? Eles usam cookies e registram como as páginas são usadas, como cliques e rolagem. Nada é carregado sem o seu aceite.</p>
+      <div class="consent__actions">
+        <button class="pill pill--ghost" type="button" data-consent-choice="denied">Recusar</button>
+        <button class="pill" type="button" data-consent-choice="granted">Aceitar</button>
+      </div>
+    </section>
+  </body>
+</html>
