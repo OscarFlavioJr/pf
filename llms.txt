@@ -19,15 +19,16 @@ All content is written by Oscar Flávio Jr. Each article opens with a short answ
 
 ## Writing
 
-### AI Engineering
-
-- [Local RAG with Ollama: how retrieval-augmented generation works](https://oscarflaviojr.com/writing/local-rag-with-ollama.html): What RAG is, how each stage works (chunking, embeddings, retrieval and generation), and how to build a local, private version with Ollama and Python.
-
 ### Software Engineering
 
+- [GPA: geographic proximity, commuting and Employer Branding](https://oscarflaviojr.com/writing/gpa-geographic-proximity-employer-branding.html): How geographic intelligence can widen the reach of job openings and change the relationship between companies and candidates.
 - [PostgreSQL indexes: B-tree, GIN and partial indexes, validated with EXPLAIN ANALYZE](https://oscarflaviojr.com/writing/postgresql-indexes-explain-analyze.html): How to choose between B-tree, GIN, composite and partial indexes in PostgreSQL, read the plan with EXPLAIN ANALYZE, and create indexes without locking production.
 - [N+1 queries in Rails: how to find them, fix them and keep them from coming back](https://oscarflaviojr.com/writing/rails-n-plus-one-queries.html): What the N+1 problem is in Active Record, when to use includes, preload or eager_load, and how strict_loading stops regressions.
 - [Uptime monitoring: why you should alert only after consecutive failures](https://oscarflaviojr.com/writing/uptime-monitoring-consecutive-failures.html): How to build an availability monitor that catches real outages without false alarms: consecutive failures, detection time, states and a C# example.
+
+### AI Engineering
+
+- [Local RAG with Ollama: how retrieval-augmented generation works](https://oscarflaviojr.com/writing/local-rag-with-ollama.html): What RAG is, how each stage works (chunking, embeddings, retrieval and generation), and how to build a local, private version with Ollama and Python.
 
 ## Em português
 
@@ -36,6 +37,7 @@ All content is written by Oscar Flávio Jr. Each article opens with a short answ
 
 ### Engenharia de Software
 
+- [GPA: proximidade geográfica, mobilidade urbana e Employer Branding](https://oscarflaviojr.com/pt/artigos/gpa-proximidade-geografica-employer-branding.html): Como a inteligência geográfica pode ampliar o alcance das oportunidades profissionais e transformar a relação entre empresas e candidatos.
 - [Consultas N+1 no Rails: como identificar, corrigir e evitar regressões](https://oscarflaviojr.com/pt/artigos/consultas-n-mais-1-rails.html): O que é o problema N+1 no Active Record, quando usar includes, preload ou eager_load e como strict_loading impede que ele volte a aparecer.
 - [Índices no PostgreSQL: B-tree, GIN e índices parciais validados com EXPLAIN ANALYZE](https://oscarflaviojr.com/pt/artigos/indices-postgresql-explain-analyze.html): Como escolher entre índices B-tree, GIN, compostos e parciais no PostgreSQL, ler o plano de execução com EXPLAIN ANALYZE e criar índices sem travar produção.
 - [Monitoramento de sites offline: por que alertar só após falhas consecutivas](https://oscarflaviojr.com/pt/artigos/monitoramento-sites-offline-alertas.html): Como montar um monitor de disponibilidade que detecta quedas reais sem alertas falsos: falhas consecutivas, tempo de detecção, estados e exemplo em C#.

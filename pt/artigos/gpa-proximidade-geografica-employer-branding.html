@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script>
+      // Theme: the saved choice, otherwise the system setting. Runs before paint to avoid a flash.
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('theme'); } catch (e) {}
+        var system = matchMedia('(prefers-color-scheme: light)');
+        document.documentElement.dataset.theme = saved || (system.matches ? 'light' : 'dark');
+        if (!saved) system.addEventListener('change', function (e) {
+          try { if (localStorage.getItem('theme')) return; } catch (x) {}
+          document.documentElement.dataset.theme = e.matches ? 'light' : 'dark';
+        });
+      })();
+    </script>
+    <script>
+      // Analytics (Google Tag Manager, Microsoft Clarity) load only after the visitor accepts.
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('consent', 'default', {analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
+      window.loadAnalytics = function () {
+        if (window.analyticsLoaded) return;
+        window.analyticsLoaded = true;
+        var start = function () {
+          gtag('consent', 'update', {analytics_storage: 'granted'});
+          gtag('js', new Date());
+          var gtm = document.createElement('script');
+          gtm.async = true;
+          gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-57TK6DM5';
+          document.head.appendChild(gtm);
+          (function(c,l,a,r,i,t,y){
+              c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+              t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+              y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+          })(window, document, "clarity", "script", "zluenpf4c3");
+          window.clarity('consentv2', {ad_Storage: 'denied', analytics_Storage: 'granted'});
+        };
+        // Prerendered pages wait until the visitor actually opens them.
+        if (document.prerendering) document.addEventListener('prerenderingchange', start, {once: true});
+        else start();
+      };
+      try { if (localStorage.getItem('consent') === 'granted') window.loadAnalytics(); } catch (e) {}
+    </script>
+    <title>GPA: proximidade geográfica, mobilidade urbana e Employer Branding — Oscar Flávio Jr</title>
+    <meta name="description" content="Como a inteligência geográfica pode ampliar o alcance das oportunidades profissionais e transformar a relação entre empresas e candidatos.">
+    <link rel="canonical" href="https://oscarflaviojr.com/pt/artigos/gpa-proximidade-geografica-employer-branding.html">
+    <link rel="alternate" hreflang="en" href="https://oscarflaviojr.com/writing/gpa-geographic-proximity-employer-branding.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://oscarflaviojr.com/pt/artigos/gpa-proximidade-geografica-employer-branding.html">
+    <link rel="alternate" hreflang="x-default" href="https://oscarflaviojr.com/writing/gpa-geographic-proximity-employer-branding.html">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+    <meta name="author" content="Oscar Flávio Jr">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta property="og:site_name" content="Oscar Flávio Jr">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="GPA: proximidade geográfica, mobilidade urbana e Employer Branding">
+    <meta property="og:description" content="Como a inteligência geográfica pode ampliar o alcance das oportunidades profissionais e transformar a relação entre empresas e candidatos.">
+    <meta property="og:url" content="https://oscarflaviojr.com/pt/artigos/gpa-proximidade-geografica-employer-branding.html">
+    <meta property="og:image" content="https://oscarflaviojr.com/assets/og/gpa-pt.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="GPA: proximidade geográfica, mobilidade urbana e Employer Branding">
+    <meta property="article:published_time" content="2026-12-04T09:00:00-03:00">
+    <meta property="article:modified_time" content="2026-12-04T09:00:00-03:00">
+    <meta property="article:author" content="https://oscarflaviojr.com/pt/sobre.html">
+    <meta property="article:section" content="Engenharia de Software">
+    <meta property="article:tag" content="GPA">
+    <meta property="article:tag" content="Employer Branding">
+    <meta property="article:tag" content="Recrutamento">
+    <meta property="article:tag" content="Geolocalização">
+    <meta property="article:tag" content="Go">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="GPA: proximidade geográfica, mobilidade urbana e Employer Branding">
+    <meta name="twitter:description" content="Como a inteligência geográfica pode ampliar o alcance das oportunidades profissionais e transformar a relação entre empresas e candidatos.">
+    <meta name="twitter:image" content="https://oscarflaviojr.com/assets/og/gpa-pt.png">
+    <meta name="twitter:image:alt" content="GPA: proximidade geográfica, mobilidade urbana e Employer Branding">
+    <link rel="alternate" type="application/rss+xml" title="Oscar Flávio Jr — Artigos" href="https://oscarflaviojr.com/pt/feed.xml">
+    <link rel="author" href="/pt/sobre.html">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+    <link rel="stylesheet" href="/assets/css/main.css?v=e4eb054d">
+    <script src="/assets/js/site.js?v=4d1cc9c1" defer></script>
+    <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.xml","/*.txt"]}}]},"eagerness":"moderate"}]}</script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://oscarflaviojr.com/#website",
+      "url": "https://oscarflaviojr.com/",
+      "name": "Oscar Flávio Jr",
+      "description": "Personal website and technical writing of Oscar Flávio Jr, Software Engineer and AI Engineer.",
+      "inLanguage": [
+        "en",
+        "pt-BR"
+      ],
+      "author": {
+        "@id": "https://oscarflaviojr.com/#person"
+      },
+      "publisher": {
+        "@id": "https://oscarflaviojr.com/#person"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://oscarflaviojr.com/#person",
+      "name": "Oscar Flávio Jr",
+      "alternateName": [
+        "Oscar Flávio Júnior",
+        "Oscar Júnior"
+      ],
+      "givenName": "Oscar",
+      "additionalName": "Flávio",
+      "honorificSuffix": "Jr.",
+      "url": "https://oscarflaviojr.com/about.html",
+      "jobTitle": [
+        "Engenheiro de Software",
+        "Engenheiro de IA"
+      ],
+      "worksFor": {
+        "@type": "Organization",
+        "name": "ILoveMyJob"
+      },
+      "description": "Engenheiro de Software na ILoveMyJob, no Brasil. Constrói produtos de software de ponta a ponta com Ruby on Rails, Go, Python e PostgreSQL, e trabalha com IA além de simples chamadas de API.",
+      "email": "mailto:oscarflaviopds@gmail.com",
+      "homeLocation": {
+        "@type": "Country",
+        "name": "Brasil"
+      },
+      "alumniOf": {
+        "@type": "CollegeOrUniversity",
+        "name": "Centro Universitário Ritter dos Reis",
+        "alternateName": "UniRitter",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Porto Alegre",
+          "addressRegion": "RS",
+          "addressCountry": "BR"
+        }
+      },
+      "hasCredential": {
+        "@type": "EducationalOccupationalCredential",
+        "credentialCategory": "degree",
+        "name": "Bacharelado em Ciência da Computação",
+        "recognizedBy": {
+          "@type": "CollegeOrUniversity",
+          "name": "Centro Universitário Ritter dos Reis"
+        }
+      },
+      "knowsAbout": [
+        "Software Engineering",
+        "AI Engineering",
+        "Product Engineering",
+        "Retrieval-Augmented Generation",
+        "Large Language Models",
+        "Ruby on Rails",
+        "Go",
+        "Python",
+        "PostgreSQL",
+        "API design",
+        "Observability"
+      ],
+      "knowsLanguage": [
+        "pt-BR",
+        "en"
+      ],
+      "sameAs": [
+        "https://www.linkedin.com/in/oscarflaviojr/",
+        "https://github.com/OscarFlavioJr"
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://oscarflaviojr.com/pt/artigos/gpa-proximidade-geografica-employer-branding.html#webpage",
+      "url": "https://oscarflaviojr.com/pt/artigos/gpa-proximidade-geografica-employer-branding.html",
+      "name": "GPA: proximidade geográfica, mobilidade urbana e Employer Branding",
+      "description": "Como a inteligência geográfica pode ampliar o alcance das oportunidades profissionais e transformar a relação entre empresas e candidatos.",
+      "inLanguage": "pt-BR",
+      "isPartOf": {
+        "@id": "https://oscarflaviojr.com/#website"
+      },
+      "author": {
+        "@id": "https://oscarflaviojr.com/#person"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://oscarflaviojr.com/assets/og/gpa-pt.png",
+        "width": 1200,
+        "height": 630
+      },
+      "breadcrumb": {
+        "@id": "https://oscarflaviojr.com/pt/artigos/gpa-proximidade-geografica-employer-branding.html#breadcrumb"
+      },
+      "datePublished": "2026-12-04T09:00:00-03:00",
+      "dateModified": "2026-12-04T09:00:00-03:00",
+      "mainEntity": {
+        "@id": "https://oscarflaviojr.com/pt/artigos/gpa-proximidade-geografica-employer-branding.html#article"
+      }
+    },
+    {
+      "@type": "BlogPosting",
+      "@id": "https://oscarflaviojr.com/pt/artigos/gpa-proximidade-geografica-employer-branding.html#article",
+      "headline": "GPA: proximidade geográfica, mobilidade urbana e Employer Branding",
+      "alternativeHeadline": "Como a inteligência geográfica pode ampliar o alcance das oportunidades profissionais e transformar a relação entre empresas e candidatos.",
+      "description": "Como a inteligência geográfica pode ampliar o alcance das oportunidades profissionais e transformar a relação entre empresas e candidatos.",
+      "abstract": "A distância administrativa entre municípios nem sempre corresponde à distância real entre uma oportunidade e um profissional. O GPA (Geographic Proximity API) calcula a proximidade entre os 5.571 municípios brasileiros e permite ampliar a busca de forma progressiva, a partir da cidade da vaga. Assim, oportunidades chegam a quem mora perto, mesmo em outro município, e a marca empregadora alcança pessoas que talvez nunca tivessem contato com ela.",
+      "url": "https://oscarflaviojr.com/pt/artigos/gpa-proximidade-geografica-employer-branding.html",
+      "mainEntityOfPage": {
+        "@id": "https://oscarflaviojr.com/pt/artigos/gpa-proximidade-geografica-employer-branding.html#webpage"
+      },
+      "isPartOf": {
+        "@id": "https://oscarflaviojr.com/pt/artigos/#blog"
+      },
+      "inLanguage": "pt-BR",
+      "datePublished": "2026-12-04T09:00:00-03:00",
+      "dateModified": "2026-12-04T09:00:00-03:00",
+      "author": {
+        "@id": "https://oscarflaviojr.com/#person"
+      },
+      "publisher": {
+        "@id": "https://oscarflaviojr.com/#person"
+      },
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://oscarflaviojr.com/assets/og/gpa-pt.png",
+        "width": 1200,
+        "height": 630
+      },
+      "articleSection": "Engenharia de Software",
+      "keywords": [
+        "GPA",
+        "Employer Branding",
+        "Recrutamento",
+        "Geolocalização",
+        "Go"
+      ],
+      "wordCount": 1445,
+      "timeRequired": "PT8M",
+      "about": {
+        "@type": "SoftwareApplication",
+        "name": "GPA (Geographic Proximity API)",
+        "url": "https://oscarflaviojr.com/pt/projetos/gpa.html"
+      },
+      "workTranslation": {
+        "@id": "https://oscarflaviojr.com/writing/gpa-geographic-proximity-employer-branding.html#article"
+      },
+      "relatedLink": [
+        "https://oscarflaviojr.com/pt/projetos/gpa.html",
+        "https://oscarflaviojr.com/pt/artigos/consultas-n-mais-1-rails.html",
+        "https://oscarflaviojr.com/pt/artigos/indices-postgresql-explain-analyze.html",
+        "https://oscarflaviojr.com/pt/artigos/rag-local-com-ollama.html"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://oscarflaviojr.com/pt/artigos/gpa-proximidade-geografica-employer-branding.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Início",
+          "item": "https://oscarflaviojr.com/pt/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Artigos",
+          "item": "https://oscarflaviojr.com/pt/artigos/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Engenharia de Software",
+          "item": "https://oscarflaviojr.com/pt/artigos/categoria/engenharia-de-software.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "GPA: proximidade geográfica, mobilidade urbana e Employer Branding",
+          "item": "https://oscarflaviojr.com/pt/artigos/gpa-proximidade-geografica-employer-branding.html"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Pular para o conteúdo</a>
+    <div class="progress" aria-hidden="true"></div>
+    <header class="site-header" data-header>
+      <div class="container site-header__inner">
+        <a class="brand" href="/pt/"><span class="brand__name">Oscar Flávio Jr</span></a>
+        <nav class="site-nav" aria-label="Principal">
+          <ul>
+              <li><a href="/pt/artigos/" aria-current="page">Artigos</a></li>
+              <li><a href="/pt/projetos/">Projetos</a></li>
+              <li><a href="/pt/sobre.html">Sobre</a></li>
+              <li><a href="/pt/agora.html">Agora</a></li>
+              <li><a href="/pt/contato.html">Contato</a></li>
+          </ul>
+        </nav>
+        <div class="site-tools">
+          <button class="theme-toggle" type="button" data-theme-toggle hidden aria-label="Alternar modo claro ou escuro"><svg class="icon theme-toggle__sun" aria-hidden="true"><use href="/assets/icons.svg#sun"></use></svg><svg class="icon theme-toggle__moon" aria-hidden="true"><use href="/assets/icons.svg#moon"></use></svg></button>
+          <a class="lang-switch" href="/writing/gpa-geographic-proximity-employer-branding.html" hreflang="en" lang="en" aria-label="Read this page in English">EN</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="content">
+      <article>
+      <header class="page-hero">
+        <div class="container">
+          <nav class="breadcrumbs" aria-label="Trilha de navegação">
+            <ol>
+              <li><a href="/pt/">Início</a></li>
+              <li><a href="/pt/artigos/">Artigos</a></li>
+              <li><a href="/pt/artigos/categoria/engenharia-de-software.html">Engenharia de Software</a></li>
+              <li><span aria-current="page">GPA: proximidade geográfica, mobilidade urbana e Employer Branding</span></li>
+            </ol>
+          </nav>
+          <span class="app-icon" style="--c1:#30d5c8;--c2:#0b6e6a;view-transition-name:icon-a4" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#pin"></use></svg></span>
+          <p class="eyebrow"><a href="/pt/artigos/categoria/engenharia-de-software.html">Engenharia de Software</a></p>
+          <h1>GPA: proximidade geográfica, mobilidade urbana e Employer Branding</h1>
+          <p class="lead">Como a inteligência geográfica pode ampliar o alcance das oportunidades profissionais e transformar a relação entre empresas e candidatos.</p>
+          <div class="feature-meta">
+            <span class="byline__author"><span class="avatar" aria-hidden="true">OF</span><span>Por <a href="/pt/sobre.html" rel="author"><span>Oscar Flávio Jr</span></a></span></span>
+            <dl>
+              <div><dt>Publicado</dt><dd><time datetime="2026-12-04T09:00:00-03:00">4 de dezembro de 2026</time></dd></div>
+              <div><dt>Atualizado</dt><dd><time datetime="2026-12-04T09:00:00-03:00">4 de dezembro de 2026</time></dd></div>
+              <div><dt>Leitura</dt><dd>8 min de leitura</dd></div>
+            </dl>
+          </div>
+        </div>
+      </header>
+      <div class="container">
+
+        <div class="article-layout">
+          <aside class="article-aside">
+            <div class="article-aside__inner">
+              <nav class="toc" aria-labelledby="toc-title">
+                <h2 id="toc-title">Nesta página</h2>
+                <ol>
+                  <li><a href="#a-mobilidade-entre-municipios-e-o-acesso-ao-trabalho">A mobilidade entre municípios e o acesso ao trabalho</a></li>
+                  <li><a href="#oportunidades-proximas-tambem-sao-oportunidades">Oportunidades próximas também são oportunidades</a></li>
+                  <li><a href="#a-relacao-entre-proximidade-geografica-e-employer-branding">A relação entre proximidade geográfica e Employer Branding</a></li>
+                  <li><a href="#o-impacto-na-percepcao-da-marca-empregadora">O impacto na percepção da marca empregadora</a></li>
+                  <li><a href="#a-tecnologia-como-facilitadora">A tecnologia como facilitadora da conexão entre empresas e talentos</a></li>
+                  <li><a href="#stack">Stack</a></li>
+                  <li><a href="#o-futuro-do-recrutamento-tambem-passa-pela-geografia">O futuro do recrutamento também passa pela geografia</a></li>
+                  <li><a href="#sobre-o-gpa">Sobre o GPA</a></li>
+                </ol>
+              </nav>
+            </div>
+          </aside>
+
+          <div class="article-main">
+            <section class="summary-box" aria-labelledby="in-short">
+              <h2 id="in-short">Em resumo</h2>
+              <p>A distância administrativa entre municípios nem sempre corresponde à distância real entre uma oportunidade e um profissional. O GPA (Geographic Proximity API) calcula a proximidade entre os 5.571 municípios brasileiros e permite ampliar a busca de forma progressiva, a partir da cidade da vaga. Assim, oportunidades chegam a quem mora perto, mesmo em outro município, e a marca empregadora alcança pessoas que talvez nunca tivessem contato com ela.</p>
+            </section>
+
+            <div class="prose">
+<!-- article:start -->
+<p>O GPA (Geographic Proximity API) é uma das minhas criações para a ILoveMyJob. Desenvolvido com o objetivo de ampliar as possibilidades de análise geográfica no recrutamento, o projeto busca resolver um problema que considero especialmente relevante para o mercado de Employer Branding: a relação entre a localização das oportunidades de trabalho e a realidade geográfica dos profissionais.</p>
+<p>Para compreender a importância dessa solução, é necessário olhar além dos processos seletivos e entender como a mobilidade urbana influencia o acesso ao trabalho, a descoberta de oportunidades e a percepção que os candidatos constroem sobre as empresas.</p>
+
+<h2 id="a-mobilidade-entre-municipios-e-o-acesso-ao-trabalho">A mobilidade entre municípios e o acesso ao trabalho</h2>
+<p>A migração pendular é um fenômeno caracterizado pelo deslocamento frequente de pessoas entre municípios, geralmente motivado por trabalho ou estudo.</p>
+<p>Esse movimento faz parte da dinâmica de diversas regiões metropolitanas brasileiras. Pessoas que residem em uma cidade e trabalham em outra estabelecem relações econômicas e profissionais que ultrapassam os limites administrativos dos municípios.</p>
+<p>Na Região Metropolitana de Porto Alegre, por exemplo, é comum encontrar profissionais que residem em Alvorada, Canoas, Viamão ou Gravataí e trabalham na capital.</p>
+<p>Para essas pessoas, a divisão entre municípios não representa necessariamente uma barreira para o deslocamento diário.</p>
+<p>Entretanto, quando observamos os processos de recrutamento, percebemos que a localização ainda pode ser tratada de maneira bastante restritiva.</p>
+<p>Uma oportunidade profissional em determinado município pode ser perfeitamente acessível a um candidato que reside em uma cidade próxima, mas esse profissional pode não ser considerado em uma busca limitada à localização exata da vaga.</p>
+<p class="pullquote">Essa situação evidencia uma questão importante: <strong>a distância administrativa entre municípios nem sempre corresponde à distância real entre uma oportunidade e um profissional.</strong></p>
+<p>Quando a localização é utilizada como um critério rígido, existe o risco de restringir o alcance das oportunidades e deixar de considerar candidatos potencialmente relevantes.</p>
+
+<h2 id="oportunidades-proximas-tambem-sao-oportunidades">Oportunidades próximas também são oportunidades</h2>
+<p>Foi a partir dessa perspectiva que desenvolvi o GPA.</p>
+<p>O Geographic Proximity API é uma API de proximidade geográfica progressiva, concebida para calcular e medir distâncias entre os 5.571 municípios brasileiros.</p>
+<p>Sua proposta é permitir que a análise geográfica seja ampliada progressivamente, considerando municípios próximos à localização inicialmente pesquisada.</p>
+<p>Em um processo de recrutamento, isso significa que uma empresa pode começar buscando candidatos no município onde a oportunidade está localizada e, conforme necessário, ampliar sua busca para outras localidades.</p>
+<figure class="figure">
+  <div class="figure__frame" tabindex="0">
+  <svg viewBox="0 0 680 340" role="img" aria-labelledby="px-t px-d" xmlns="http://www.w3.org/2000/svg">
+  <title id="px-t">Busca progressiva a partir de Porto Alegre</title><desc id="px-d">Esquema da busca progressiva. A busca começa em Porto Alegre, onde está a vaga. Se for necessário, ela se amplia para um primeiro anel de municípios vizinhos, como Canoas, Alvorada e Cachoeirinha, e depois para um segundo anel, como Gravataí e Viamão.</desc>
+  <circle class="dg-line" cx="300" cy="190" r="140" fill="none" stroke-dasharray="3 6"/>
+  <circle class="dg-line" cx="300" cy="190" r="82" fill="none" stroke-dasharray="3 6"/>
+  <circle class="dg-box dg-box--accent" cx="300" cy="190" r="30"/>
+  <text class="dg-text" x="300" y="195" text-anchor="middle">Vaga</text>
+  <text class="dg-label" x="300" y="242" text-anchor="middle">Porto Alegre</text>
+  <circle class="dg-box" cx="282" cy="110" r="7"/><text class="dg-label" x="296" y="106">Canoas</text>
+  <circle class="dg-box" cx="362" cy="140" r="7"/><text class="dg-label" x="376" y="136">Cachoeirinha</text>
+  <circle class="dg-box" cx="380" cy="190" r="7"/><text class="dg-label" x="394" y="195">Alvorada</text>
+  <circle class="dg-box" cx="420" cy="100" r="7"/><text class="dg-label" x="434" y="96">Gravataí</text>
+  <circle class="dg-box" cx="430" cy="250" r="7"/><text class="dg-label" x="444" y="255">Viamão</text>
+  <text class="dg-label" x="218" y="150" text-anchor="end">lote 1</text>
+  <text class="dg-label" x="178" y="96" text-anchor="end">lote 2</text>
+  <text class="dg-label" x="600" y="40" text-anchor="end">a busca se amplia</text>
+  <text class="dg-label" x="600" y="60" text-anchor="end">só quando necessário</text>
+</svg>
+  </div>
+  <figcaption>Esquema, fora de escala: a busca começa no município da vaga e se amplia em lotes, sempre dos municípios mais próximos para os mais distantes.</figcaption>
+</figure>
+<p>Essa abordagem permite considerar profissionais que não residem exatamente na cidade da vaga, mas que podem estar geograficamente próximos e ter condições de acessar aquela oportunidade.</p>
+<p>O objetivo é ampliar as possibilidades de conexão entre candidatos e empresas, utilizando a proximidade geográfica como um critério mais flexível e contextualizado.</p>
+<p>A localização deixa de ser apenas uma barreira de filtragem e passa a ser uma informação que pode contribuir para a descoberta de talentos.</p>
+
+<h2 id="a-relacao-entre-proximidade-geografica-e-employer-branding">A relação entre proximidade geográfica e Employer Branding</h2>
+<p>É nesse ponto que considero o GPA especialmente interessante para o mercado de Employer Branding.</p>
+<p>A construção de uma marca empregadora não depende exclusivamente da comunicação institucional, das campanhas de recrutamento ou da divulgação de oportunidades.</p>
+<p>Ela também está relacionada à experiência que os profissionais têm com uma empresa e à maneira como percebem suas possibilidades de carreira.</p>
+<p>Uma organização pode investir em sua reputação, comunicar seus valores e desenvolver uma proposta de valor para seus colaboradores. Entretanto, se suas oportunidades não chegam aos profissionais que poderiam se interessar por elas, parte desse potencial de conexão permanece inexplorado.</p>
+<p>Imagine um candidato que acompanha uma empresa, identifica-se com sua cultura e gostaria de trabalhar nela.</p>
+<p>Essa pessoa pode não considerar uma oportunidade localizada em outro município simplesmente porque não conhece a distância real ou não encontra aquela vaga durante suas buscas.</p>
+<p>Por outro lado, quando uma plataforma consegue identificar oportunidades geograficamente próximas, mesmo que estejam em municípios diferentes, ela amplia as possibilidades de contato entre o candidato e a organização.</p>
+<p>Esse primeiro contato pode representar o início de uma relação positiva com a marca empregadora.</p>
+<p>A empresa passa a ser percebida não apenas como uma organização desejável para trabalhar, mas também como uma possibilidade profissional concreta.</p>
+<p class="pullquote"><strong>A proximidade geográfica não constrói uma marca empregadora sozinha, mas pode aproximar a marca de pessoas que, de outra forma, talvez nunca tivessem contato com suas oportunidades.</strong></p>
+
+<h2 id="o-impacto-na-percepcao-da-marca-empregadora">O impacto na percepção da marca empregadora</h2>
+<p>A percepção de uma marca empregadora é construída a partir de diferentes interações entre a organização e os profissionais.</p>
+<p>A comunicação institucional, a experiência durante o processo seletivo, a transparência das informações e a relevância das oportunidades contribuem para essa percepção.</p>
+<p>Nesse contexto, a localização também desempenha um papel importante.</p>
+<p>Uma oportunidade que exige um deslocamento incompatível com a realidade de um candidato pode ser percebida como pouco acessível, mesmo quando existe interesse pela empresa.</p>
+<p>Por outro lado, uma oportunidade localizada em um município próximo pode representar uma alternativa profissional viável, ampliando o interesse do candidato pela organização.</p>
+<p>Ao permitir que plataformas de recrutamento considerem a proximidade entre municípios, o GPA pode contribuir para que oportunidades relevantes sejam apresentadas a profissionais que possuem maior compatibilidade geográfica com elas.</p>
+<p>Isso pode favorecer uma experiência de descoberta de oportunidades mais relevante e ampliar o alcance da marca empregadora.</p>
+<p>Existe também uma dimensão estratégica para as empresas.</p>
+<p>Organizações que conseguem alcançar profissionais de diferentes localidades podem ampliar sua presença no mercado de talentos, estabelecendo contato com públicos que talvez não fossem considerados em suas estratégias tradicionais de recrutamento.</p>
+<p>A inteligência geográfica, nesse sentido, pode contribuir para aproximar a estratégia de Employer Branding da realidade territorial dos profissionais.</p>
+
+<h2 id="a-tecnologia-como-facilitadora">A tecnologia como facilitadora da conexão entre empresas e talentos</h2>
+<p>O GPA foi desenvolvido para transformar a proximidade geográfica em um recurso tecnológico aplicável ao recrutamento.</p>
+<p>Sua cobertura nacional permite trabalhar com os municípios brasileiros, enquanto sua abordagem progressiva possibilita ampliar a análise geográfica conforme as necessidades de cada aplicação.</p>
+<p>A API possui uma arquitetura independente e foi concebida para permitir escalabilidade horizontal, oferecendo uma base tecnológica especializada que pode ser integrada a diferentes funcionalidades de uma plataforma de recrutamento.</p>
+<p>No contexto da ILoveMyJob, o GPA representa uma infraestrutura voltada à ampliação das possibilidades de conexão entre candidatos e oportunidades profissionais.</p>
+<p>Mais do que calcular distâncias, a proposta é permitir que a localização seja utilizada de maneira mais inteligente na identificação de talentos.</p>
+<p>Essa abordagem abre possibilidades para o desenvolvimento de experiências de recrutamento que considerem não apenas o perfil profissional dos candidatos, mas também sua relação geográfica com as oportunidades disponíveis.</p>
+
+<h2 id="stack">Stack</h2>
+<p>O que sustenta o GPA por baixo, em poucas linhas. Os detalhes de cada decisão estão no <a href="/pt/projetos/gpa.html">estudo de caso do GPA</a>.</p>
+<ul class="stack">
+  <li><span class="stack__name">Go</span><span>Um único binário com <code>net/http</code> da biblioteca padrão e os dados geográficos embutidos.</span></li>
+  <li><span class="stack__name">Dados do IBGE</span><span>Os 5.571 municípios, em arquivos versionados por estado e verificados com SHA-256 na inicialização.</span></li>
+  <li><span class="stack__name">HMAC-SHA-256</span><span>Cursores assinados e sem estado: qualquer réplica continua qualquer busca.</span></li>
+  <li><span class="stack__name">OpenAPI 3.1</span><span>Contrato da API publicado com Swagger UI.</span></li>
+  <li><span class="stack__name">Prometheus</span><span>Métricas de requisições, latência e uso.</span></li>
+  <li><span class="stack__name">Docker</span><span>Imagens distroless, sem root, para amd64 e arm64.</span></li>
+  <li><span class="stack__name">PostgreSQL</span><span>Opcional: apenas chaves de API, consumidores, uso e auditoria.</span></li>
+  <li><span class="stack__name">Python</span><span>Script offline que monta e valida a base de dados.</span></li>
+</ul>
+
+<h2 id="o-futuro-do-recrutamento-tambem-passa-pela-geografia">O futuro do recrutamento também passa pela geografia</h2>
+<p>Acredito que um dos desafios do recrutamento moderno está em compreender melhor a realidade dos profissionais e utilizar a tecnologia para ampliar suas possibilidades de acesso ao mercado de trabalho.</p>
+<p>A proximidade geográfica é um exemplo de informação que pode parecer simples, mas que possui grande potencial quando aplicada de maneira estratégica.</p>
+<p>Em um país com dimensões continentais e milhares de municípios, compreender a relação entre localização, mobilidade e oportunidades profissionais pode contribuir para tornar as buscas mais abrangentes e relevantes.</p>
+<p>O GPA nasce dessa perspectiva.</p>
+<p>Ao desenvolver uma infraestrutura especializada em proximidade geográfica, busco ampliar as possibilidades de utilização da localização no recrutamento brasileiro, contribuindo para conectar empresas e profissionais que talvez estivessem separados apenas pela maneira como suas localidades eram consideradas durante uma busca.</p>
+<p>Porque, muitas vezes, o talento que uma empresa procura não está longe.</p>
+<p>Ele pode estar em um município vizinho, a poucos quilômetros de distância, esperando pela oportunidade certa.</p>
+<p>E talvez o primeiro passo para encontrá-lo seja justamente compreender melhor essa proximidade.</p>
+
+<section class="about-box" aria-labelledby="sobre-o-gpa">
+<h2 id="sobre-o-gpa">Sobre o GPA</h2>
+<p>O GPA (Geographic Proximity API) é uma API de proximidade geográfica progressiva desenvolvida por Oscar Flávio para a ILoveMyJob.</p>
+<p>Com cobertura dos 5.571 municípios brasileiros, a solução foi concebida para calcular e medir distâncias entre municípios, permitindo ampliar as possibilidades de análise geográfica em plataformas de recrutamento.</p>
+<p>O projeto possui arquitetura independente e foi desenvolvido com foco em escalabilidade e aplicação no mercado de recrutamento brasileiro.</p>
+<p><a class="link-arrow" href="/pt/projetos/gpa.html">Ver o estudo de caso <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></p>
+</section>
+<!-- article:end -->
+            </div>
+
+            <footer class="article-end">
+              <div class="share" aria-label="Compartilhar">
+                <span class="share__label">Compartilhar</span>
+                <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Foscarflaviojr.com%2Fpt%2Fartigos%2Fgpa-proximidade-geografica-employer-branding.html" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#linkedin"></use></svg> LinkedIn</a>
+                <a href="https://x.com/intent/post?url=https%3A%2F%2Foscarflaviojr.com%2Fpt%2Fartigos%2Fgpa-proximidade-geografica-employer-branding.html&amp;text=GPA%3A%20proximidade%20geogr%C3%A1fica%2C%20mobilidade%20urbana%20e%20Employer%20Branding" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#x"></use></svg> X</a>
+                <a href="mailto:?subject=GPA%3A%20proximidade%20geogr%C3%A1fica%2C%20mobilidade%20urbana%20e%20Employer%20Branding&amp;body=https%3A%2F%2Foscarflaviojr.com%2Fpt%2Fartigos%2Fgpa-proximidade-geografica-employer-branding.html"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#mail"></use></svg> E-mail</a>
+                <button type="button" data-copy-link="https://oscarflaviojr.com/pt/artigos/gpa-proximidade-geografica-employer-branding.html" data-copied="Link copiado" hidden><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#link"></use></svg> <span>Copiar link</span></button>
+              </div>
+
+              <section aria-labelledby="tags">
+                <h2 id="tags">Tags</h2>
+                <ul class="tag-list">
+                  <li><a class="tag" href="/pt/artigos/?tag=GPA" rel="tag">GPA</a></li>
+                  <li><a class="tag" href="/pt/artigos/?tag=Employer%20Branding" rel="tag">Employer Branding</a></li>
+                  <li><a class="tag" href="/pt/artigos/?tag=Recrutamento" rel="tag">Recrutamento</a></li>
+                  <li><a class="tag" href="/pt/artigos/?tag=Geolocaliza%C3%A7%C3%A3o" rel="tag">Geolocalização</a></li>
+                  <li><a class="tag" href="/pt/artigos/?tag=Go" rel="tag">Go</a></li>
+                </ul>
+              </section>
+
+              <section class="author-card" aria-labelledby="author">
+                <span class="avatar" aria-hidden="true">OF</span>
+                <div>
+                  <h2 id="author"><a href="/pt/sobre.html" rel="author">Oscar Flávio Jr</a></h2>
+                  <p>Engenheiro de Software na ILoveMyJob, no Brasil. Constrói produtos de software de ponta a ponta com Ruby on Rails, Go, Python e PostgreSQL, e trabalha com IA além de simples chamadas de API.</p>
+                  <p class="link-row">
+                    <a class="link-arrow" href="/pt/sobre.html">Mais sobre o Oscar <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a>
+                    <a class="link-arrow" href="https://www.linkedin.com/in/oscarflaviojr/" rel="me"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#linkedin"></use></svg> LinkedIn</a>
+                    <a class="link-arrow" href="https://github.com/OscarFlavioJr" rel="me"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#github"></use></svg> GitHub</a>
+                  </p>
+                </div>
+              </section>
+
+              <p class="translation-note">Also available in English: <a href="/writing/gpa-geographic-proximity-employer-branding.html" hreflang="en" lang="en">GPA: geographic proximity, commuting and Employer Branding</a></p>
+            </footer>
+          </div>
+        </div>
+
+        <section class="section" aria-labelledby="related">
+          <div class="section__head"><h2 id="related">Leia também</h2><a class="link-arrow" href="/pt/artigos/">Todos os artigos <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></div>
+          <ul class="post-list">
+              <li class="post-row" data-post data-category="software-engineering" data-tags="Ruby on Rails|Active Record|Performance|SQL">
+                <span class="app-icon app-icon--sm" style="--c1:#5ac8fa;--c2:#0a5fd6;view-transition-name:icon-a0" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#database"></use></svg></span>
+                <div>
+                  <p class="post-row__kicker">Engenharia de Software · <time datetime="2026-11-30">30 de nov de 2026</time> · 3 min de leitura</p>
+                  <h3><a href="/pt/artigos/consultas-n-mais-1-rails.html">Consultas N+1 no Rails: como identificar, corrigir e evitar regressões</a></h3>
+                  <p>O que é o problema N+1 no Active Record, quando usar includes, preload ou eager_load e como strict_loading impede que ele volte a aparecer.</p>
+                  <div class="post-row__meta">
+                    <ul class="tag-list" aria-label="Tags"><li><span class="tag">Ruby on Rails</span></li><li><span class="tag">Active Record</span></li><li><span class="tag">Performance</span></li><li><span class="tag">SQL</span></li></ul>
+                  </div>
+                </div>
+              </li>
+              <li class="post-row" data-post data-category="software-engineering" data-tags="PostgreSQL|SQL|Performance|Ruby on Rails">
+                <span class="app-icon app-icon--sm" style="--c1:#64d2ff;--c2:#00609a;view-transition-name:icon-a1" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#branch"></use></svg></span>
+                <div>
+                  <p class="post-row__kicker">Engenharia de Software · <time datetime="2026-11-30">30 de nov de 2026</time> · 3 min de leitura</p>
+                  <h3><a href="/pt/artigos/indices-postgresql-explain-analyze.html">Índices no PostgreSQL: B-tree, GIN e índices parciais validados com EXPLAIN ANALYZE</a></h3>
+                  <p>Como escolher entre índices B-tree, GIN, compostos e parciais no PostgreSQL, ler o plano de execução com EXPLAIN ANALYZE e criar índices sem travar produção.</p>
+                  <div class="post-row__meta">
+                    <ul class="tag-list" aria-label="Tags"><li><span class="tag">PostgreSQL</span></li><li><span class="tag">SQL</span></li><li><span class="tag">Performance</span></li><li><span class="tag">Ruby on Rails</span></li></ul>
+                  </div>
+                </div>
+              </li>
+              <li class="post-row" data-post data-category="ai-engineering" data-tags="RAG|Ollama|Embeddings|Python|LLM">
+                <span class="app-icon app-icon--sm" style="--c1:#ff7ae0;--c2:#9c1fb8;view-transition-name:icon-a2" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#cube"></use></svg></span>
+                <div>
+                  <p class="post-row__kicker">Engenharia de IA · <time datetime="2026-11-30">30 de nov de 2026</time> · 4 min de leitura</p>
+                  <h3><a href="/pt/artigos/rag-local-com-ollama.html">RAG local com Ollama: como funciona a geração aumentada por recuperação</a></h3>
+                  <p>O que é RAG, como funciona cada etapa (chunking, embeddings, recuperação e geração) e como montar uma versão local e privada com Ollama e Python.</p>
+                  <div class="post-row__meta">
+                    <ul class="tag-list" aria-label="Tags"><li><span class="tag">RAG</span></li><li><span class="tag">Ollama</span></li><li><span class="tag">Embeddings</span></li><li><span class="tag">Python</span></li><li><span class="tag">LLM</span></li></ul>
+                  </div>
+                </div>
+              </li>
+          </ul>
+        </section>
+      </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="site-footer__grid">
+          <div class="site-footer__about">
+            <a class="brand" href="/pt/"><span class="brand__name">Oscar Flávio Jr</span></a>
+            <p>Engenheiro de Software e Engenheiro de IA no Brasil, escrevendo sobre como construir produtos de software e sistemas inteligentes.</p>
+          </div>
+          <nav aria-label="Site">
+            <h2>Site</h2>
+            <ul>
+              <li><a href="/pt/artigos/">Artigos</a></li>
+              <li><a href="/pt/projetos/">Projetos</a></li>
+              <li><a href="/pt/sobre.html">Sobre</a></li>
+              <li><a href="/pt/agora.html">Agora</a></li>
+              <li><a href="/pt/contato.html">Contato</a></li>
+            </ul>
+          </nav>
+          <div>
+            <h2>Em outros lugares</h2>
+            <ul>
+              <li><a href="https://www.linkedin.com/in/oscarflaviojr/" rel="me">LinkedIn</a></li>
+              <li><a href="https://github.com/OscarFlavioJr" rel="me">GitHub</a></li>
+              <li><a href="mailto:oscarflaviopds@gmail.com">E-mail</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="site-footer__base">
+          <p>© 2026 Oscar Flávio Jr · oscarflaviojr.com</p>
+          <p>HTML estático, CSS e um pouco de JavaScript. <button class="footer-link" type="button" data-consent-open hidden>Preferências de cookies</button></p>
+        </div>
+      </div>
+    </footer>
+    <section class="consent" data-consent hidden aria-labelledby="consent-title">
+      <h2 class="consent__title" id="consent-title">Cookies</h2>
+      <p>Posso usar o Google Tag Manager e o Microsoft Clarity para entender como o site é usado? Eles usam cookies e registram como as páginas são usadas, como cliques e rolagem. Nada é carregado sem o seu aceite.</p>
+      <div class="consent__actions">
+        <button class="pill pill--ghost" type="button" data-consent-choice="denied">Recusar</button>
+        <button class="pill" type="button" data-consent-choice="granted">Aceitar</button>
+      </div>
+    </section>
+  </body>
+</html>

@@ -6,7 +6,122 @@
     <atom:link href="https://oscarflaviojr.com/pt/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Artigos técnicos de Oscar Flávio Jr sobre engenharia de software, engenharia de IA e engenharia de produto.</description>
     <language>pt-BR</language>
-    <lastBuildDate>Mon, 30 Nov 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 04 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>GPA: proximidade geográfica, mobilidade urbana e Employer Branding</title>
+      <link>https://oscarflaviojr.com/pt/artigos/gpa-proximidade-geografica-employer-branding.html</link>
+      <guid isPermaLink="true">https://oscarflaviojr.com/pt/artigos/gpa-proximidade-geografica-employer-branding.html</guid>
+      <pubDate>Fri, 04 Dec 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Oscar Flávio Jr</dc:creator>
+      <category>Engenharia de Software</category>
+      <description>Como a inteligência geográfica pode ampliar o alcance das oportunidades profissionais e transformar a relação entre empresas e candidatos.</description>
+      <content:encoded><![CDATA[<p>O GPA (Geographic Proximity API) é uma das minhas criações para a ILoveMyJob. Desenvolvido com o objetivo de ampliar as possibilidades de análise geográfica no recrutamento, o projeto busca resolver um problema que considero especialmente relevante para o mercado de Employer Branding: a relação entre a localização das oportunidades de trabalho e a realidade geográfica dos profissionais.</p>
+<p>Para compreender a importância dessa solução, é necessário olhar além dos processos seletivos e entender como a mobilidade urbana influencia o acesso ao trabalho, a descoberta de oportunidades e a percepção que os candidatos constroem sobre as empresas.</p>
+
+<h2 id="a-mobilidade-entre-municipios-e-o-acesso-ao-trabalho">A mobilidade entre municípios e o acesso ao trabalho</h2>
+<p>A migração pendular é um fenômeno caracterizado pelo deslocamento frequente de pessoas entre municípios, geralmente motivado por trabalho ou estudo.</p>
+<p>Esse movimento faz parte da dinâmica de diversas regiões metropolitanas brasileiras. Pessoas que residem em uma cidade e trabalham em outra estabelecem relações econômicas e profissionais que ultrapassam os limites administrativos dos municípios.</p>
+<p>Na Região Metropolitana de Porto Alegre, por exemplo, é comum encontrar profissionais que residem em Alvorada, Canoas, Viamão ou Gravataí e trabalham na capital.</p>
+<p>Para essas pessoas, a divisão entre municípios não representa necessariamente uma barreira para o deslocamento diário.</p>
+<p>Entretanto, quando observamos os processos de recrutamento, percebemos que a localização ainda pode ser tratada de maneira bastante restritiva.</p>
+<p>Uma oportunidade profissional em determinado município pode ser perfeitamente acessível a um candidato que reside em uma cidade próxima, mas esse profissional pode não ser considerado em uma busca limitada à localização exata da vaga.</p>
+<p class="pullquote">Essa situação evidencia uma questão importante: <strong>a distância administrativa entre municípios nem sempre corresponde à distância real entre uma oportunidade e um profissional.</strong></p>
+<p>Quando a localização é utilizada como um critério rígido, existe o risco de restringir o alcance das oportunidades e deixar de considerar candidatos potencialmente relevantes.</p>
+
+<h2 id="oportunidades-proximas-tambem-sao-oportunidades">Oportunidades próximas também são oportunidades</h2>
+<p>Foi a partir dessa perspectiva que desenvolvi o GPA.</p>
+<p>O Geographic Proximity API é uma API de proximidade geográfica progressiva, concebida para calcular e medir distâncias entre os 5.571 municípios brasileiros.</p>
+<p>Sua proposta é permitir que a análise geográfica seja ampliada progressivamente, considerando municípios próximos à localização inicialmente pesquisada.</p>
+<p>Em um processo de recrutamento, isso significa que uma empresa pode começar buscando candidatos no município onde a oportunidade está localizada e, conforme necessário, ampliar sua busca para outras localidades.</p>
+<figure class="figure">
+  <div class="figure__frame" tabindex="0">
+  <svg viewBox="0 0 680 340" role="img" aria-labelledby="px-t px-d" xmlns="http://www.w3.org/2000/svg">
+  <title id="px-t">Busca progressiva a partir de Porto Alegre</title><desc id="px-d">Esquema da busca progressiva. A busca começa em Porto Alegre, onde está a vaga. Se for necessário, ela se amplia para um primeiro anel de municípios vizinhos, como Canoas, Alvorada e Cachoeirinha, e depois para um segundo anel, como Gravataí e Viamão.</desc>
+  <circle class="dg-line" cx="300" cy="190" r="140" fill="none" stroke-dasharray="3 6"/>
+  <circle class="dg-line" cx="300" cy="190" r="82" fill="none" stroke-dasharray="3 6"/>
+  <circle class="dg-box dg-box--accent" cx="300" cy="190" r="30"/>
+  <text class="dg-text" x="300" y="195" text-anchor="middle">Vaga</text>
+  <text class="dg-label" x="300" y="242" text-anchor="middle">Porto Alegre</text>
+  <circle class="dg-box" cx="282" cy="110" r="7"/><text class="dg-label" x="296" y="106">Canoas</text>
+  <circle class="dg-box" cx="362" cy="140" r="7"/><text class="dg-label" x="376" y="136">Cachoeirinha</text>
+  <circle class="dg-box" cx="380" cy="190" r="7"/><text class="dg-label" x="394" y="195">Alvorada</text>
+  <circle class="dg-box" cx="420" cy="100" r="7"/><text class="dg-label" x="434" y="96">Gravataí</text>
+  <circle class="dg-box" cx="430" cy="250" r="7"/><text class="dg-label" x="444" y="255">Viamão</text>
+  <text class="dg-label" x="218" y="150" text-anchor="end">lote 1</text>
+  <text class="dg-label" x="178" y="96" text-anchor="end">lote 2</text>
+  <text class="dg-label" x="600" y="40" text-anchor="end">a busca se amplia</text>
+  <text class="dg-label" x="600" y="60" text-anchor="end">só quando necessário</text>
+</svg>
+  </div>
+  <figcaption>Esquema, fora de escala: a busca começa no município da vaga e se amplia em lotes, sempre dos municípios mais próximos para os mais distantes.</figcaption>
+</figure>
+<p>Essa abordagem permite considerar profissionais que não residem exatamente na cidade da vaga, mas que podem estar geograficamente próximos e ter condições de acessar aquela oportunidade.</p>
+<p>O objetivo é ampliar as possibilidades de conexão entre candidatos e empresas, utilizando a proximidade geográfica como um critério mais flexível e contextualizado.</p>
+<p>A localização deixa de ser apenas uma barreira de filtragem e passa a ser uma informação que pode contribuir para a descoberta de talentos.</p>
+
+<h2 id="a-relacao-entre-proximidade-geografica-e-employer-branding">A relação entre proximidade geográfica e Employer Branding</h2>
+<p>É nesse ponto que considero o GPA especialmente interessante para o mercado de Employer Branding.</p>
+<p>A construção de uma marca empregadora não depende exclusivamente da comunicação institucional, das campanhas de recrutamento ou da divulgação de oportunidades.</p>
+<p>Ela também está relacionada à experiência que os profissionais têm com uma empresa e à maneira como percebem suas possibilidades de carreira.</p>
+<p>Uma organização pode investir em sua reputação, comunicar seus valores e desenvolver uma proposta de valor para seus colaboradores. Entretanto, se suas oportunidades não chegam aos profissionais que poderiam se interessar por elas, parte desse potencial de conexão permanece inexplorado.</p>
+<p>Imagine um candidato que acompanha uma empresa, identifica-se com sua cultura e gostaria de trabalhar nela.</p>
+<p>Essa pessoa pode não considerar uma oportunidade localizada em outro município simplesmente porque não conhece a distância real ou não encontra aquela vaga durante suas buscas.</p>
+<p>Por outro lado, quando uma plataforma consegue identificar oportunidades geograficamente próximas, mesmo que estejam em municípios diferentes, ela amplia as possibilidades de contato entre o candidato e a organização.</p>
+<p>Esse primeiro contato pode representar o início de uma relação positiva com a marca empregadora.</p>
+<p>A empresa passa a ser percebida não apenas como uma organização desejável para trabalhar, mas também como uma possibilidade profissional concreta.</p>
+<p class="pullquote"><strong>A proximidade geográfica não constrói uma marca empregadora sozinha, mas pode aproximar a marca de pessoas que, de outra forma, talvez nunca tivessem contato com suas oportunidades.</strong></p>
+
+<h2 id="o-impacto-na-percepcao-da-marca-empregadora">O impacto na percepção da marca empregadora</h2>
+<p>A percepção de uma marca empregadora é construída a partir de diferentes interações entre a organização e os profissionais.</p>
+<p>A comunicação institucional, a experiência durante o processo seletivo, a transparência das informações e a relevância das oportunidades contribuem para essa percepção.</p>
+<p>Nesse contexto, a localização também desempenha um papel importante.</p>
+<p>Uma oportunidade que exige um deslocamento incompatível com a realidade de um candidato pode ser percebida como pouco acessível, mesmo quando existe interesse pela empresa.</p>
+<p>Por outro lado, uma oportunidade localizada em um município próximo pode representar uma alternativa profissional viável, ampliando o interesse do candidato pela organização.</p>
+<p>Ao permitir que plataformas de recrutamento considerem a proximidade entre municípios, o GPA pode contribuir para que oportunidades relevantes sejam apresentadas a profissionais que possuem maior compatibilidade geográfica com elas.</p>
+<p>Isso pode favorecer uma experiência de descoberta de oportunidades mais relevante e ampliar o alcance da marca empregadora.</p>
+<p>Existe também uma dimensão estratégica para as empresas.</p>
+<p>Organizações que conseguem alcançar profissionais de diferentes localidades podem ampliar sua presença no mercado de talentos, estabelecendo contato com públicos que talvez não fossem considerados em suas estratégias tradicionais de recrutamento.</p>
+<p>A inteligência geográfica, nesse sentido, pode contribuir para aproximar a estratégia de Employer Branding da realidade territorial dos profissionais.</p>
+
+<h2 id="a-tecnologia-como-facilitadora">A tecnologia como facilitadora da conexão entre empresas e talentos</h2>
+<p>O GPA foi desenvolvido para transformar a proximidade geográfica em um recurso tecnológico aplicável ao recrutamento.</p>
+<p>Sua cobertura nacional permite trabalhar com os municípios brasileiros, enquanto sua abordagem progressiva possibilita ampliar a análise geográfica conforme as necessidades de cada aplicação.</p>
+<p>A API possui uma arquitetura independente e foi concebida para permitir escalabilidade horizontal, oferecendo uma base tecnológica especializada que pode ser integrada a diferentes funcionalidades de uma plataforma de recrutamento.</p>
+<p>No contexto da ILoveMyJob, o GPA representa uma infraestrutura voltada à ampliação das possibilidades de conexão entre candidatos e oportunidades profissionais.</p>
+<p>Mais do que calcular distâncias, a proposta é permitir que a localização seja utilizada de maneira mais inteligente na identificação de talentos.</p>
+<p>Essa abordagem abre possibilidades para o desenvolvimento de experiências de recrutamento que considerem não apenas o perfil profissional dos candidatos, mas também sua relação geográfica com as oportunidades disponíveis.</p>
+
+<h2 id="stack">Stack</h2>
+<p>O que sustenta o GPA por baixo, em poucas linhas. Os detalhes de cada decisão estão no <a href="https://oscarflaviojr.com/pt/projetos/gpa.html">estudo de caso do GPA</a>.</p>
+<ul class="stack">
+  <li><span class="stack__name">Go</span><span>Um único binário com <code>net/http</code> da biblioteca padrão e os dados geográficos embutidos.</span></li>
+  <li><span class="stack__name">Dados do IBGE</span><span>Os 5.571 municípios, em arquivos versionados por estado e verificados com SHA-256 na inicialização.</span></li>
+  <li><span class="stack__name">HMAC-SHA-256</span><span>Cursores assinados e sem estado: qualquer réplica continua qualquer busca.</span></li>
+  <li><span class="stack__name">OpenAPI 3.1</span><span>Contrato da API publicado com Swagger UI.</span></li>
+  <li><span class="stack__name">Prometheus</span><span>Métricas de requisições, latência e uso.</span></li>
+  <li><span class="stack__name">Docker</span><span>Imagens distroless, sem root, para amd64 e arm64.</span></li>
+  <li><span class="stack__name">PostgreSQL</span><span>Opcional: apenas chaves de API, consumidores, uso e auditoria.</span></li>
+  <li><span class="stack__name">Python</span><span>Script offline que monta e valida a base de dados.</span></li>
+</ul>
+
+<h2 id="o-futuro-do-recrutamento-tambem-passa-pela-geografia">O futuro do recrutamento também passa pela geografia</h2>
+<p>Acredito que um dos desafios do recrutamento moderno está em compreender melhor a realidade dos profissionais e utilizar a tecnologia para ampliar suas possibilidades de acesso ao mercado de trabalho.</p>
+<p>A proximidade geográfica é um exemplo de informação que pode parecer simples, mas que possui grande potencial quando aplicada de maneira estratégica.</p>
+<p>Em um país com dimensões continentais e milhares de municípios, compreender a relação entre localização, mobilidade e oportunidades profissionais pode contribuir para tornar as buscas mais abrangentes e relevantes.</p>
+<p>O GPA nasce dessa perspectiva.</p>
+<p>Ao desenvolver uma infraestrutura especializada em proximidade geográfica, busco ampliar as possibilidades de utilização da localização no recrutamento brasileiro, contribuindo para conectar empresas e profissionais que talvez estivessem separados apenas pela maneira como suas localidades eram consideradas durante uma busca.</p>
+<p>Porque, muitas vezes, o talento que uma empresa procura não está longe.</p>
+<p>Ele pode estar em um município vizinho, a poucos quilômetros de distância, esperando pela oportunidade certa.</p>
+<p>E talvez o primeiro passo para encontrá-lo seja justamente compreender melhor essa proximidade.</p>
+
+<section class="about-box" aria-labelledby="sobre-o-gpa">
+<h2 id="sobre-o-gpa">Sobre o GPA</h2>
+<p>O GPA (Geographic Proximity API) é uma API de proximidade geográfica progressiva desenvolvida por Oscar Flávio para a ILoveMyJob.</p>
+<p>Com cobertura dos 5.571 municípios brasileiros, a solução foi concebida para calcular e medir distâncias entre municípios, permitindo ampliar as possibilidades de análise geográfica em plataformas de recrutamento.</p>
+<p>O projeto possui arquitetura independente e foi desenvolvido com foco em escalabilidade e aplicação no mercado de recrutamento brasileiro.</p>
+<p><a class="link-arrow" href="https://oscarflaviojr.com/pt/projetos/gpa.html">Ver o estudo de caso <svg class="icon" aria-hidden="true"><use href="https://oscarflaviojr.com/assets/icons.svg#arrow-right"></use></svg></a></p>
+</section>]]></content:encoded>
+    </item>
     <item>
       <title>Consultas N+1 no Rails: como identificar, corrigir e evitar regressões</title>
       <link>https://oscarflaviojr.com/pt/artigos/consultas-n-mais-1-rails.html</link>

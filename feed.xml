@@ -6,7 +6,122 @@
     <atom:link href="https://oscarflaviojr.com/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Technical writing on software engineering, AI engineering and product engineering by Oscar Flávio Jr.</description>
     <language>en</language>
-    <lastBuildDate>Mon, 30 Nov 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 04 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>GPA: geographic proximity, commuting and Employer Branding</title>
+      <link>https://oscarflaviojr.com/writing/gpa-geographic-proximity-employer-branding.html</link>
+      <guid isPermaLink="true">https://oscarflaviojr.com/writing/gpa-geographic-proximity-employer-branding.html</guid>
+      <pubDate>Fri, 04 Dec 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Oscar Flávio Jr</dc:creator>
+      <category>Software Engineering</category>
+      <description>How geographic intelligence can widen the reach of job openings and change the relationship between companies and candidates.</description>
+      <content:encoded><![CDATA[<p>GPA (Geographic Proximity API) is one of the things I built for ILoveMyJob. It was designed to give recruiting richer geographic analysis, and it tackles a problem I consider especially relevant for Employer Branding: the gap between where jobs are and where people actually live.</p>
+<p>To see why that matters, we have to look beyond hiring processes and at how urban mobility shapes access to work, the way people discover openings and the impression candidates form of companies.</p>
+
+<h2 id="commuting-between-cities-and-access-to-work">Commuting between cities and access to work</h2>
+<p>Commuting between municipalities, what Brazilian geographers call <em>migração pendular</em>, is the regular movement of people from one city to another, usually for work or study.</p>
+<p>It is part of daily life in many Brazilian metropolitan areas. People who live in one city and work in another build economic and professional ties that cross municipal boundaries.</p>
+<p>In the Porto Alegre metropolitan area, for example, it is common to find people who live in Alvorada, Canoas, Viamão or Gravataí and work in the state capital.</p>
+<p>For them, the line between two municipalities is not necessarily a barrier to the daily commute.</p>
+<p>Recruiting, however, still tends to treat location quite rigidly.</p>
+<p>A job in one city may be perfectly reachable for a candidate who lives in a neighboring one, yet that person may never be considered by a search limited to the job's exact location.</p>
+<p class="pullquote">This points to something important: <strong>the administrative distance between cities doesn't always match the real distance between a job and a person.</strong></p>
+<p>When location is used as a hard filter, openings reach fewer people, and relevant candidates are left out.</p>
+
+<h2 id="nearby-openings-are-openings-too">Nearby openings are openings too</h2>
+<p>That is the perspective GPA grew out of.</p>
+<p>The Geographic Proximity API is a progressive geographic proximity API, built to calculate and measure distances between Brazil's 5,571 municipalities.</p>
+<p>The idea is to let a geographic search widen progressively, taking in municipalities close to the place originally searched.</p>
+<p>In recruiting, this means a company can start by looking for candidates in the city where the job is and, when needed, extend the search to other places.</p>
+<figure class="figure">
+  <div class="figure__frame" tabindex="0">
+  <svg viewBox="0 0 680 340" role="img" aria-labelledby="px-t px-d" xmlns="http://www.w3.org/2000/svg">
+  <title id="px-t">Progressive search from Porto Alegre</title><desc id="px-d">Diagram of a progressive search. The search starts in Porto Alegre, where the job is. When needed, it widens to a first ring of neighboring municipalities, such as Canoas, Alvorada and Cachoeirinha, and then to a second ring, such as Gravataí and Viamão.</desc>
+  <circle class="dg-line" cx="300" cy="190" r="140" fill="none" stroke-dasharray="3 6"/>
+  <circle class="dg-line" cx="300" cy="190" r="82" fill="none" stroke-dasharray="3 6"/>
+  <circle class="dg-box dg-box--accent" cx="300" cy="190" r="30"/>
+  <text class="dg-text" x="300" y="195" text-anchor="middle">Job</text>
+  <text class="dg-label" x="300" y="242" text-anchor="middle">Porto Alegre</text>
+  <circle class="dg-box" cx="282" cy="110" r="7"/><text class="dg-label" x="296" y="106">Canoas</text>
+  <circle class="dg-box" cx="362" cy="140" r="7"/><text class="dg-label" x="376" y="136">Cachoeirinha</text>
+  <circle class="dg-box" cx="380" cy="190" r="7"/><text class="dg-label" x="394" y="195">Alvorada</text>
+  <circle class="dg-box" cx="420" cy="100" r="7"/><text class="dg-label" x="434" y="96">Gravataí</text>
+  <circle class="dg-box" cx="430" cy="250" r="7"/><text class="dg-label" x="444" y="255">Viamão</text>
+  <text class="dg-label" x="218" y="150" text-anchor="end">batch 1</text>
+  <text class="dg-label" x="178" y="96" text-anchor="end">batch 2</text>
+  <text class="dg-label" x="600" y="40" text-anchor="end">the search widens</text>
+  <text class="dg-label" x="600" y="60" text-anchor="end">only when needed</text>
+</svg>
+  </div>
+  <figcaption>Diagram, not to scale: the search starts in the job's city and widens in batches, always from the closest municipalities to the farthest.</figcaption>
+</figure>
+<p>This makes room for people who don't live in the job's city but are close enough to reach it.</p>
+<p>The goal is to create more connections between candidates and companies by treating geographic proximity as a more flexible, context-aware criterion.</p>
+<p>Location stops being only a filter that shuts people out and becomes information that helps surface talent.</p>
+
+<h2 id="geographic-proximity-and-employer-branding">Geographic proximity and Employer Branding</h2>
+<p>This is where I find GPA especially interesting for Employer Branding.</p>
+<p>An employer brand isn't built only on corporate communication, recruiting campaigns or job ads.</p>
+<p>It also depends on the experience people have with a company and on how they see their career prospects there.</p>
+<p>A company can invest in its reputation, communicate its values and develop an employee value proposition. But if its openings never reach the people who might be interested in them, part of that potential connection is lost.</p>
+<p>Picture a candidate who follows a company, identifies with its culture and would like to work there.</p>
+<p>That person may never consider an opening in another city simply because they don't know how close it really is, or because the job never shows up in their searches.</p>
+<p>When a platform can find openings that are geographically close, even across city lines, it creates more chances for the candidate and the company to meet.</p>
+<p>That first contact can be the start of a positive relationship with the employer brand.</p>
+<p>The company is then seen not only as a desirable place to work, but as a real career option.</p>
+<p class="pullquote"><strong>Geographic proximity doesn't build an employer brand on its own, but it can bring the brand closer to people who might otherwise never have come across its openings.</strong></p>
+
+<h2 id="how-it-shapes-the-employer-brand">How it shapes the employer brand</h2>
+<p>People's perception of an employer brand is built from many interactions with the company.</p>
+<p>Corporate communication, the experience during the hiring process, transparency and the relevance of the openings all play a part.</p>
+<p>Location matters here too.</p>
+<p>A job that requires a commute out of step with a candidate's reality can feel out of reach, even when the person is interested in the company.</p>
+<p>A job in a nearby city, on the other hand, can be a viable option and make the candidate more interested in the company.</p>
+<p>By letting recruiting platforms take proximity between municipalities into account, GPA can help put relevant openings in front of the people who are geographically best placed to take them.</p>
+<p>That can make discovering openings a more relevant experience and extend the reach of the employer brand.</p>
+<p>There is also a strategic side for companies.</p>
+<p>Companies that reach people in different places can strengthen their presence in the talent market, connecting with audiences their usual recruiting strategies might not consider.</p>
+<p>In that sense, geographic intelligence can help bring Employer Branding strategy closer to where people actually live.</p>
+
+<h2 id="technology-that-connects-companies-and-talent">Technology that connects companies and talent</h2>
+<p>GPA was built to turn geographic proximity into a technical capability that recruiting can use.</p>
+<p>Its national coverage works with every Brazilian municipality, and its progressive approach lets each application widen the geographic analysis as far as it needs.</p>
+<p>The API is an independent service designed to scale horizontally, a specialized foundation that can be plugged into different features of a recruiting platform.</p>
+<p>At ILoveMyJob, GPA is infrastructure for creating more connections between candidates and job openings.</p>
+<p>More than calculating distances, the point is to use location more intelligently when finding talent.</p>
+<p>That opens the door to recruiting experiences that consider not only a candidate's professional profile, but also where they are in relation to the openings available.</p>
+
+<h2 id="stack">Stack</h2>
+<p>What runs underneath GPA, in a few lines. The reasoning behind each choice is in the <a href="https://oscarflaviojr.com/projects/gpa.html">GPA case study</a>.</p>
+<ul class="stack">
+  <li><span class="stack__name">Go</span><span>A single binary on the standard library's <code>net/http</code>, with the geographic data embedded.</span></li>
+  <li><span class="stack__name">IBGE data</span><span>All 5,571 municipalities, in versioned per-state files checked against SHA-256 hashes at startup.</span></li>
+  <li><span class="stack__name">HMAC-SHA-256</span><span>Signed, stateless cursors: any replica can continue any search.</span></li>
+  <li><span class="stack__name">OpenAPI 3.1</span><span>The API contract, served with Swagger UI.</span></li>
+  <li><span class="stack__name">Prometheus</span><span>Metrics for requests, latency and usage.</span></li>
+  <li><span class="stack__name">Docker</span><span>Distroless, non-root images for amd64 and arm64.</span></li>
+  <li><span class="stack__name">PostgreSQL</span><span>Optional: only API keys, consumers, usage and audit records.</span></li>
+  <li><span class="stack__name">Python</span><span>An offline script that builds and validates the dataset.</span></li>
+</ul>
+
+<h2 id="the-future-of-recruiting-is-also-geographic">The future of recruiting is also geographic</h2>
+<p>I believe one of the challenges of modern recruiting is understanding people's reality better and using technology to widen their access to the job market.</p>
+<p>Geographic proximity is a piece of information that can seem simple, but it has a lot of potential when used strategically.</p>
+<p>In a country of continental size with thousands of municipalities, understanding how location, mobility and job opportunities relate can make searches broader and more relevant.</p>
+<p>GPA comes from that perspective.</p>
+<p>By building infrastructure dedicated to geographic proximity, I want to widen how location is used in Brazilian recruiting, and help connect companies and people who may have been kept apart only by how their locations were treated in a search.</p>
+<p>Because, very often, the talent a company is looking for isn't far away.</p>
+<p>It may be in the next city over, a few kilometers away, waiting for the right opportunity.</p>
+<p>And perhaps the first step to finding it is understanding that proximity better.</p>
+
+<section class="about-box" aria-labelledby="about-gpa">
+<h2 id="about-gpa">About GPA</h2>
+<p>GPA (Geographic Proximity API) is a progressive geographic proximity API built by Oscar Flávio for ILoveMyJob.</p>
+<p>Covering Brazil's 5,571 municipalities, it was designed to calculate and measure distances between them, giving recruiting platforms more ways to use geographic analysis.</p>
+<p>The project is an independent service, built for scalability and for the Brazilian recruiting market.</p>
+<p><a class="link-arrow" href="https://oscarflaviojr.com/projects/gpa.html">Read the case study <svg class="icon" aria-hidden="true"><use href="https://oscarflaviojr.com/assets/icons.svg#arrow-right"></use></svg></a></p>
+</section>]]></content:encoded>
+    </item>
     <item>
       <title>Local RAG with Ollama: how retrieval-augmented generation works</title>
       <link>https://oscarflaviojr.com/writing/local-rag-with-ollama.html</link>
