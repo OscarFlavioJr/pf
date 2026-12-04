@@ -94,7 +94,8 @@ changes. Every few months is fine.
   Case-study heroes (`.feature-head`) keep the dark palette in both themes.
 - **Analytics.** Google Tag Manager and Microsoft Clarity load only after the visitor accepts the cookie banner
   (`window.loadAnalytics` in `<head>`, banner logic in `assets/js/site.js`). Google Consent Mode starts denied.
-- **Icons.** `assets/favicon.svg` (vector), `favicon.ico` (16/32/48) and `assets/apple-touch-icon.png` (180).
+- **Icons.** `assets/favicon.svg` (vector), `favicon.ico` (16/32/48) and `assets/apple-touch-icon.png` (180). Their
+  links carry `?v=…`; change it on every page when the icon changes, because browsers cache favicons for a long time.
 
 ## Motion
 
