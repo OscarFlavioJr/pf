@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script>
+      // Theme: the saved choice, otherwise the system setting. Runs before paint to avoid a flash.
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('theme'); } catch (e) {}
+        var system = matchMedia('(prefers-color-scheme: light)');
+        document.documentElement.dataset.theme = saved || (system.matches ? 'light' : 'dark');
+        if (!saved) system.addEventListener('change', function (e) {
+          try { if (localStorage.getItem('theme')) return; } catch (x) {}
+          document.documentElement.dataset.theme = e.matches ? 'light' : 'dark';
+        });
+      })();
+    </script>
+    <script>
+      // Analytics (Google Tag Manager, Microsoft Clarity) load only after the visitor accepts.
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('consent', 'default', {analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
+      window.loadAnalytics = function () {
+        if (window.analyticsLoaded) return;
+        window.analyticsLoaded = true;
+        var start = function () {
+          gtag('consent', 'update', {analytics_storage: 'granted'});
+          gtag('js', new Date());
+          var gtm = document.createElement('script');
+          gtm.async = true;
+          gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-57TK6DM5';
+          document.head.appendChild(gtm);
+          (function(c,l,a,r,i,t,y){
+              c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+              t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+              y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+          })(window, document, "clarity", "script", "zluenpf4c3");
+          window.clarity('consentv2', {ad_Storage: 'denied', analytics_Storage: 'granted'});
+        };
+        // Prerendered pages wait until the visitor actually opens them.
+        if (document.prerendering) document.addEventListener('prerenderingchange', start, {once: true});
+        else start();
+      };
+      try { if (localStorage.getItem('consent') === 'granted') window.loadAnalytics(); } catch (e) {}
+    </script>
+    <title>Escolher a stack na era da IA: entrega além do ego — Oscar Flávio Jr</title>
+    <meta name="description" content="Como avaliar o efeito da IA na escolha de uma stack sem slogans: contexto, convenções, qualidade da entrega e um método prático de comparação.">
+    <link rel="canonical" href="https://oscarflaviojr.com/pt/artigos/escolher-stack-na-era-da-ia.html">
+    <link rel="alternate" hreflang="en" href="https://oscarflaviojr.com/writing/choosing-a-stack-in-the-ai-era.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://oscarflaviojr.com/pt/artigos/escolher-stack-na-era-da-ia.html">
+    <link rel="alternate" hreflang="x-default" href="https://oscarflaviojr.com/writing/choosing-a-stack-in-the-ai-era.html">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+    <meta name="author" content="Oscar Flávio Jr">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta property="og:site_name" content="Oscar Flávio Jr">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Escolher a stack na era da IA: entrega além do ego">
+    <meta property="og:description" content="Como avaliar o efeito da IA na escolha de uma stack sem slogans: contexto, convenções, qualidade da entrega e um método prático de comparação.">
+    <meta property="og:url" content="https://oscarflaviojr.com/pt/artigos/escolher-stack-na-era-da-ia.html">
+    <meta property="og:image" content="https://oscarflaviojr.com/assets/og/default-pt.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Escolher a stack na era da IA: entrega além do ego">
+    <meta property="article:published_time" content="2026-12-06T09:00:00-03:00">
+    <meta property="article:modified_time" content="2026-12-06T09:00:00-03:00">
+    <meta property="article:author" content="https://oscarflaviojr.com/about.html">
+    <meta property="article:section" content="Engenharia de Software">
+    <meta property="article:tag" content="Engenharia de IA">
+    <meta property="article:tag" content="Arquitetura de Software">
+    <meta property="article:tag" content="Ruby on Rails">
+    <meta property="article:tag" content="FastAPI">
+    <meta property="article:tag" content="Ferramentas de Desenvolvimento">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Escolher a stack na era da IA: entrega além do ego">
+    <meta name="twitter:description" content="Como avaliar o efeito da IA na escolha de uma stack sem slogans: contexto, convenções, qualidade da entrega e um método prático de comparação.">
+    <meta name="twitter:image" content="https://oscarflaviojr.com/assets/og/default-pt.png">
+    <meta name="twitter:image:alt" content="Escolher a stack na era da IA: entrega além do ego">
+    <link rel="alternate" type="application/rss+xml" title="Oscar Flávio Jr — Artigos" href="https://oscarflaviojr.com/pt/feed.xml">
+    <link rel="author" href="/pt/sobre.html">
+    <link rel="icon" href="/favicon.ico?v=34b31536" sizes="48x48">
+    <link rel="icon" href="/assets/favicon.svg?v=34b31536" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=34b31536">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+    <link rel="stylesheet" href="/assets/css/main.css?v=e850880a">
+    <script src="/assets/js/site.js?v=4d1cc9c1" defer></script>
+    <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.xml","/*.txt"]}}]},"eagerness":"moderate"}]}</script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://oscarflaviojr.com/#website",
+      "url": "https://oscarflaviojr.com/",
+      "name": "Oscar Flávio Jr",
+      "description": "Personal website and technical writing of Oscar Flávio Jr, Software Engineer and AI Engineer.",
+      "inLanguage": [
+        "en",
+        "pt-BR"
+      ],
+      "author": {
+        "@id": "https://oscarflaviojr.com/#person"
+      },
+      "publisher": {
+        "@id": "https://oscarflaviojr.com/#person"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://oscarflaviojr.com/#person",
+      "name": "Oscar Flávio Jr",
+      "alternateName": [
+        "Oscar Flávio Júnior",
+        "Oscar Júnior"
+      ],
+      "givenName": "Oscar",
+      "additionalName": "Flávio",
+      "honorificSuffix": "Jr.",
+      "url": "https://oscarflaviojr.com/about.html",
+      "jobTitle": [
+        "Engenheiro de Software",
+        "Engenheiro de IA"
+      ],
+      "worksFor": {
+        "@type": "Organization",
+        "name": "ILoveMyJob"
+      },
+      "description": "Engenheiro de Software na ILoveMyJob, no Brasil. Constrói produtos de software de ponta a ponta com Ruby on Rails, Go, Python e PostgreSQL, e trabalha com IA além de simples chamadas de API.",
+      "email": "mailto:oscarflaviopds@gmail.com",
+      "homeLocation": {
+        "@type": "Country",
+        "name": "Brasil"
+      },
+      "alumniOf": {
+        "@type": "CollegeOrUniversity",
+        "name": "Centro Universitário Ritter dos Reis",
+        "alternateName": "UniRitter",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Porto Alegre",
+          "addressRegion": "RS",
+          "addressCountry": "BR"
+        }
+      },
+      "hasCredential": {
+        "@type": "EducationalOccupationalCredential",
+        "credentialCategory": "degree",
+        "name": "Bacharelado em Ciência da Computação",
+        "recognizedBy": {
+          "@type": "CollegeOrUniversity",
+          "name": "Centro Universitário Ritter dos Reis"
+        }
+      },
+      "knowsAbout": [
+        "Software Engineering",
+        "AI Engineering",
+        "Product Engineering",
+        "Retrieval-Augmented Generation",
+        "Large Language Models",
+        "Ruby on Rails",
+        "Go",
+        "Python",
+        "PostgreSQL",
+        "API design",
+        "Observability"
+      ],
+      "knowsLanguage": [
+        "pt-BR",
+        "en"
+      ],
+      "sameAs": [
+        "https://www.linkedin.com/in/oscarflaviojr/",
+        "https://github.com/OscarFlavioJr"
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://oscarflaviojr.com/pt/artigos/escolher-stack-na-era-da-ia.html#webpage",
+      "url": "https://oscarflaviojr.com/pt/artigos/escolher-stack-na-era-da-ia.html",
+      "name": "Escolher a stack na era da IA: entrega além do ego",
+      "description": "Como avaliar o efeito da IA na escolha de uma stack sem slogans: contexto, convenções, qualidade da entrega e um método prático de comparação.",
+      "inLanguage": "pt-BR",
+      "isPartOf": {
+        "@id": "https://oscarflaviojr.com/#website"
+      },
+      "author": {
+        "@id": "https://oscarflaviojr.com/#person"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://oscarflaviojr.com/assets/og/default-pt.png",
+        "width": 1200,
+        "height": 630
+      },
+      "breadcrumb": {
+        "@id": "https://oscarflaviojr.com/pt/artigos/escolher-stack-na-era-da-ia.html#breadcrumb"
+      },
+      "datePublished": "2026-12-06T09:00:00-03:00",
+      "dateModified": "2026-12-06T09:00:00-03:00",
+      "mainEntity": {
+        "@id": "https://oscarflaviojr.com/pt/artigos/escolher-stack-na-era-da-ia.html#article"
+      }
+    },
+    {
+      "@type": "BlogPosting",
+      "@id": "https://oscarflaviojr.com/pt/artigos/escolher-stack-na-era-da-ia.html#article",
+      "headline": "Escolher a stack na era da IA: entrega além do ego",
+      "alternativeHeadline": "Como avaliar o efeito da IA na escolha de uma stack sem slogans: contexto, convenções, qualidade da entrega e um método prático de comparação.",
+      "description": "Como avaliar o efeito da IA na escolha de uma stack sem slogans: contexto, convenções, qualidade da entrega e um método prático de comparação.",
+      "abstract": "A stack influencia o contexto de que uma ferramenta de programação com IA precisa, mas é apenas parte do resultado. Familiaridade do time, convenções do repositório, testes, deploy e manutenção também pesam. Em vez de declarar um framework melhor para IA, compare as mesmas tarefas reais e meça entrega aceita, retrabalho, qualidade e custo.",
+      "url": "https://oscarflaviojr.com/pt/artigos/escolher-stack-na-era-da-ia.html",
+      "mainEntityOfPage": {
+        "@id": "https://oscarflaviojr.com/pt/artigos/escolher-stack-na-era-da-ia.html#webpage"
+      },
+      "isPartOf": {
+        "@id": "https://oscarflaviojr.com/pt/artigos/#blog"
+      },
+      "inLanguage": "pt-BR",
+      "datePublished": "2026-12-06T09:00:00-03:00",
+      "dateModified": "2026-12-06T09:00:00-03:00",
+      "author": {
+        "@id": "https://oscarflaviojr.com/#person"
+      },
+      "publisher": {
+        "@id": "https://oscarflaviojr.com/#person"
+      },
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://oscarflaviojr.com/assets/og/default-pt.png",
+        "width": 1200,
+        "height": 630
+      },
+      "articleSection": "Engenharia de Software",
+      "keywords": [
+        "Engenharia de IA",
+        "Arquitetura de Software",
+        "Ruby on Rails",
+        "FastAPI",
+        "Ferramentas de Desenvolvimento"
+      ],
+      "wordCount": 822,
+      "timeRequired": "PT4M",
+      "citation": [
+        {
+          "@type": "CreativeWork",
+          "name": "The Rails Doctrine",
+          "url": "https://rubyonrails.org/doctrine",
+          "publisher": {
+            "@type": "Organization",
+            "name": "Ruby on Rails"
+          }
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "FastAPI: Primeiros passos",
+          "url": "https://fastapi.tiangolo.com/tutorial/first-steps/",
+          "publisher": {
+            "@type": "Organization",
+            "name": "FastAPI"
+          }
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Stack vs IA: como se integrar de vez ou separar da IA",
+          "url": "https://www.linkedin.com/pulse/stack-vs-ai-como-se-integrar-de-vez-ou-separar-da-ia-oscar-j%C3%BAnior-uwc0f/",
+          "publisher": {
+            "@type": "Organization",
+            "name": "LinkedIn"
+          }
+        }
+      ],
+      "translationOfWork": {
+        "@id": "https://oscarflaviojr.com/writing/choosing-a-stack-in-the-ai-era.html#article"
+      },
+      "relatedLink": [
+        "https://oscarflaviojr.com/pt/artigos/llms-locais-ollama-rtx-3060.html",
+        "https://oscarflaviojr.com/pt/artigos/rag-local-com-ollama.html"
+      ],
+      "workTranslation": {
+        "@id": "https://oscarflaviojr.com/writing/choosing-a-stack-in-the-ai-era.html#article"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://oscarflaviojr.com/pt/artigos/escolher-stack-na-era-da-ia.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Início",
+          "item": "https://oscarflaviojr.com/pt/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Artigos",
+          "item": "https://oscarflaviojr.com/pt/artigos/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Engenharia de Software",
+          "item": "https://oscarflaviojr.com/pt/artigos/categoria/engenharia-de-software.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Escolher a stack na era da IA: entrega além do ego",
+          "item": "https://oscarflaviojr.com/pt/artigos/escolher-stack-na-era-da-ia.html"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Pular para o conteúdo</a>
+    <div class="progress" aria-hidden="true"></div>
+    <header class="site-header" data-header>
+      <div class="container site-header__inner">
+        <a class="brand" href="/pt/"><span class="brand__name">Oscar Flávio Jr</span></a>
+        <nav class="site-nav" aria-label="Principal">
+          <ul>
+              <li><a href="/pt/artigos/" aria-current="page">Artigos</a></li>
+              <li><a href="/pt/projetos/">Projetos</a></li>
+              <li><a href="/pt/sobre.html">Sobre</a></li>
+              <li><a href="/pt/agora.html">Agora</a></li>
+              <li><a href="/pt/contato.html">Contato</a></li>
+          </ul>
+        </nav>
+        <div class="site-tools">
+          <button class="theme-toggle" type="button" data-theme-toggle hidden aria-label="Alternar modo claro ou escuro"><svg class="icon theme-toggle__sun" aria-hidden="true"><use href="/assets/icons.svg#sun"></use></svg><svg class="icon theme-toggle__moon" aria-hidden="true"><use href="/assets/icons.svg#moon"></use></svg></button>
+          <a class="lang-switch" href="/writing/choosing-a-stack-in-the-ai-era.html" hreflang="en" lang="en" aria-label="Read this page in English">EN</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="content">
+      <article>
+      <header class="page-hero">
+        <div class="container">
+          <nav class="breadcrumbs" aria-label="Trilha de navegação">
+            <ol>
+              <li><a href="/pt/">Início</a></li>
+              <li><a href="/pt/artigos/">Artigos</a></li>
+              <li><a href="/pt/artigos/categoria/engenharia-de-software.html">Engenharia de Software</a></li>
+              <li><span aria-current="page">Escolher a stack na era da IA: entrega além do ego</span></li>
+            </ol>
+          </nav>
+          <span class="app-icon" style="--c1:#5ac8fa;--c2:#0a5fd6;view-transition-name:icon-a0" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#database"></use></svg></span>
+          <p class="eyebrow"><a href="/pt/artigos/categoria/engenharia-de-software.html">Engenharia de Software</a></p>
+          <h1>Escolher a stack na era da IA: entrega além do ego</h1>
+          <p class="lead">A IA muda a forma de trabalhar com uma stack, mas não torna todas equivalentes. A pergunta útil é se o time consegue entregar uma solução correta e sustentável com ela.</p>
+          <div class="feature-meta">
+            <span class="byline__author"><span class="avatar" aria-hidden="true">OF</span><span>Por <a href="/pt/sobre.html" rel="author"><span>Oscar Flávio Jr</span></a></span></span>
+            <dl>
+              <div><dt>Publicado</dt><dd><time datetime="2026-12-06T09:00:00-03:00">6 de dezembro de 2026</time></dd></div>
+              <div><dt>Atualizado</dt><dd><time datetime="2026-12-06T09:00:00-03:00">6 de dezembro de 2026</time></dd></div>
+              <div><dt>Leitura</dt><dd>4 min de leitura</dd></div>
+            </dl>
+          </div>
+        </div>
+      </header>
+      <div class="container">
+
+        <div class="article-layout">
+          <aside class="article-aside">
+            <div class="article-aside__inner">
+              <nav class="toc" aria-labelledby="toc-title">
+                <h2 id="toc-title">Nesta página</h2>
+                <ol>
+                  <li><a href="#a-tese-precisa-de-teste">Uma tese forte precisa de teste</a></li>
+                  <li><a href="#stack-e-contexto">Stack é contexto, não apenas sintaxe</a></li>
+                  <li><a href="#convencoes-ajudam-e-custam">Convenções reduzem escolhas, mas podem exigir contexto</a></li>
+                  <li><a href="#meça-entrega-aceita">Meça entrega aceita, não volume de código</a></li>
+                  <li><a href="#comparacao-pratica">Uma comparação prática para o seu time</a></li>
+                  <li><a href="#o-ponto">A questão não é abandonar sua stack</a></li>
+                </ol>
+              </nav>
+            </div>
+          </aside>
+
+          <div class="article-main">
+            <section class="summary-box" aria-labelledby="in-short">
+              <h2 id="in-short">Em resumo</h2>
+              <p>A stack influencia o contexto de que uma ferramenta de programação com IA precisa, mas é apenas parte do resultado. Familiaridade do time, convenções do repositório, testes, deploy e manutenção também pesam. Em vez de declarar um framework melhor para IA, compare as mesmas tarefas reais e meça entrega aceita, retrabalho, qualidade e custo.</p>
+            </section>
+
+            <div class="prose">
+<!-- article:start -->
+<h2 id="a-tese-precisa-de-teste">Uma tese forte precisa de teste</h2>
+<p>Quando escrevi no LinkedIn sobre IA e escolha de stack, argumentei que a primeira decisão de arquitetura influencia o quanto uma ferramenta de programação com IA consegue ajudar. A intuição é útil; o número “90%” não é uma medição. Sem uma comparação controlada, deve ser lido como ênfase, não como estatística.</p>
+<p>O mesmo vale para a afirmação de que um modelo precisa de muito mais contexto para trabalhar em Rails do que em FastAPI. Um serviço FastAPI pequeno pode deixar mais decisões explícitas. Uma aplicação Rails depende mais de convenções. Isso sugere uma pergunta para investigar, não um veredito universal sobre qualquer um dos frameworks.</p>
+
+<h2 id="stack-e-contexto">Stack é contexto, não apenas sintaxe</h2>
+<p>Uma ferramenta de programação com IA trabalha dentro de uma tarefa, de um repositório e de um conjunto de instruções. Ela pode precisar entender o pedido, localizar o código relevante, seguir os padrões locais, alterar implementação e testes e explicar o que fez. A linguagem é apenas uma parte desse contexto.</p>
+<p>Em um projeto Rails estabelecido, convenções sobre models, controllers, migrations, rotas e views podem tornar o código previsível para um time que conhece Rails. Também podem dificultar a navegação de quem não conhece o repositório se as convenções não estiverem documentadas ou se a tarefa atravessar várias camadas. Em um serviço pequeno de FastAPI, a configuração pode parecer mais explícita e direta; conforme o serviço cresce, isso não torna sua arquitetura automaticamente mais simples.</p>
+<p>São trade-offs, não notas. Uma ferramenta que gera um controller rapidamente ainda pode não ter entendido autorização, integridade dos dados, tratamento de falhas ou o caminho até a produção. O resultado útil é uma mudança que atende ao requisito e se encaixa no sistema.</p>
+
+<h2 id="convencoes-ajudam-e-custam">Convenções reduzem escolhas, mas podem exigir contexto</h2>
+<p>“Convenção sobre configuração” transfere decisões de cada funcionalidade para regras compartilhadas do framework. Isso pode reduzir explicações repetidas quando o time e suas ferramentas conhecem as regras. Também pode tornar um comportamento implícito mais difícil de descobrir se a tarefa for nova, o repositório fugir do padrão ou o assistente não receber exemplos suficientes.</p>
+<p>Código explícito tem dois lados parecidos. Um script pequeno pode ser fácil de gerar por ter menos camadas, mas um projeto sem estrutura compartilhada pode acumular decisões isoladas. A pergunta não é se código explícito ou convencional é inerentemente melhor para IA. É se o projeto oferece contexto confiável para fazer a próxima mudança com segurança.</p>
+
+<h2 id="meça-entrega-aceita">Meça entrega aceita, não volume de código</h2>
+<p>Contar linhas ou tokens premia o resultado errado. Para uma comparação útil, comece por tarefas reais do backlog e combine antes o que significa “pronto”: os testes passam, o comportamento atende aos critérios de aceite, as verificações de segurança continuam válidas e a mudança é compreensível para quem vai mantê-la.</p>
+<p>Registre então o tempo até uma mudança aceita, o modelo e sua versão, o prompt e o contexto do repositório, o uso de tokens, as correções humanas, os resultados dos testes e os defeitos encontrados na revisão. Inclua o custo de preparar o ambiente e integrar a mudança. Informe o tamanho da amostra e as limitações. Uma tarefa é uma demonstração; um conjunto de tarefas representativas é evidência.</p>
+<p>Mantenha a comparação justa: use o mesmo modelo, tarefa, permissões da ferramenta e critério de qualidade sempre que possível. Separe um exercício do zero do trabalho em um código maduro. Um resultado em um repositório não prova que a mesma stack vence para todos os times.</p>
+
+<h2 id="comparacao-pratica">Uma comparação prática para o seu time</h2>
+<ol>
+  <li>Escolha tarefas recorrentes que importem para o produto, como adicionar um campo pela API, alterar uma consulta ou corrigir uma regressão.</li>
+  <li>Defina os critérios de aceite e as verificações automatizadas antes de pedir a implementação ao modelo.</li>
+  <li>Forneça a orientação do repositório que um time responsável daria normalmente. Registre qual contexto foi necessário.</li>
+  <li>Revise o resultado como código de produção, incluindo autorização, casos extremos, observabilidade e manutenção.</li>
+  <li>Compare o tempo até a entrega aceita e o retrabalho total em tentativas suficientes para considerar a variação.</li>
+</ol>
+<p>Isso não precisa virar um estudo de laboratório. Uma pequena avaliação interna e transparente pode mostrar se uma mudança de stack realmente reduz atrito no trabalho que o time faz.</p>
+
+<h2 id="o-ponto">A questão não é abandonar sua stack</h2>
+<p>Investi anos em Ruby on Rails, e essa experiência é um ativo: reconheço suas convenções, identifico uma mudança ruim e tomo decisões de arquitetura com contexto. A IA pode tornar essa experiência mais produtiva, mas não elimina a necessidade dela.</p>
+<p>Também não vale deixar a lealdade a um framework impedir o time de avaliar uma opção melhor para um problema novo. Escolha a stack pelo problema, pelas pessoas que vão operá-la e pelo custo de mantê-la saudável. Depois avalie a IA como parte desse fluxo — não como motivo para vencer uma discussão na internet.</p>
+<p>A versão original deste argumento saiu no <a href="https://www.linkedin.com/pulse/stack-vs-ai-como-se-integrar-de-vez-ou-separar-da-ia-oscar-j%C3%BAnior-uwc0f/">LinkedIn</a>. Esta versão transforma a tese em algo que pode ser testado e separa a observação da conclusão.</p>
+<!-- article:end -->
+            </div>
+
+            <footer class="article-end">
+              <div class="share" aria-label="Compartilhar">
+                <span class="share__label">Compartilhar</span>
+                <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Foscarflaviojr.com%2Fpt%2Fartigos%2Fescolher-stack-na-era-da-ia.html" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#linkedin"></use></svg> LinkedIn</a>
+                <a href="https://x.com/intent/post?url=https%3A%2F%2Foscarflaviojr.com%2Fpt%2Fartigos%2Fescolher-stack-na-era-da-ia.html&amp;text=Escolher%20a%20stack%20na%20era%20da%20IA%3A%20entrega%20al%C3%A9m%20do%20ego" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#x"></use></svg> X</a>
+                <a href="mailto:?subject=Escolher%20a%20stack%20na%20era%20da%20IA%3A%20entrega%20al%C3%A9m%20do%20ego&amp;body=https%3A%2F%2Foscarflaviojr.com%2Fpt%2Fartigos%2Fescolher-stack-na-era-da-ia.html"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#mail"></use></svg> E-mail</a>
+                <button type="button" data-copy-link="https://oscarflaviojr.com/pt/artigos/escolher-stack-na-era-da-ia.html" data-copied="Link copiado" hidden><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#link"></use></svg> <span>Copiar link</span></button>
+              </div>
+
+              <section class="references" aria-labelledby="references">
+                  <h2 id="references">Referências</h2>
+                  <ol>
+                    <li><a href="https://rubyonrails.org/doctrine">The Rails Doctrine</a> — Ruby on Rails</li>
+                    <li><a href="https://fastapi.tiangolo.com/tutorial/first-steps/">FastAPI: Primeiros passos</a> — FastAPI</li>
+                    <li><a href="https://www.linkedin.com/pulse/stack-vs-ai-como-se-integrar-de-vez-ou-separar-da-ia-oscar-j%C3%BAnior-uwc0f/">Stack vs IA: como se integrar de vez ou separar da IA</a> — LinkedIn</li>
+                  </ol>
+                </section>
+
+              <section aria-labelledby="tags">
+                <h2 id="tags">Tags</h2>
+                <ul class="tag-list">
+                  <li><a class="tag" href="/pt/artigos/?tag=Engenharia%20de%20IA" rel="tag">Engenharia de IA</a></li>
+                  <li><a class="tag" href="/pt/artigos/?tag=Arquitetura%20de%20Software" rel="tag">Arquitetura de Software</a></li>
+                  <li><a class="tag" href="/pt/artigos/?tag=Ruby%20on%20Rails" rel="tag">Ruby on Rails</a></li>
+                  <li><a class="tag" href="/pt/artigos/?tag=FastAPI" rel="tag">FastAPI</a></li>
+                  <li><a class="tag" href="/pt/artigos/?tag=Ferramentas%20de%20Desenvolvimento" rel="tag">Ferramentas de Desenvolvimento</a></li>
+                </ul>
+              </section>
+
+              <section class="author-card" aria-labelledby="author">
+                <span class="avatar" aria-hidden="true">OF</span>
+                <div>
+                  <h2 id="author"><a href="/pt/sobre.html" rel="author">Oscar Flávio Jr</a></h2>
+                  <p>Engenheiro de Software na ILoveMyJob, no Brasil. Constrói produtos de software de ponta a ponta com Ruby on Rails, Go, Python e PostgreSQL, e trabalha com IA além de simples chamadas de API.</p>
+                  <p class="link-row">
+                    <a class="link-arrow" href="/pt/sobre.html">Mais sobre o Oscar <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a>
+                    <a class="link-arrow" href="https://www.linkedin.com/in/oscarflaviojr/" rel="me"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#linkedin"></use></svg> LinkedIn</a>
+                    <a class="link-arrow" href="https://github.com/OscarFlavioJr" rel="me"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#github"></use></svg> GitHub</a>
+                  </p>
+                </div>
+              </section>
+
+              <p class="translation-note">Also available in English: <a href="/writing/choosing-a-stack-in-the-ai-era.html" hreflang="en" lang="en">Choosing a Stack in the AI Era: Delivery Beyond Ego</a></p>
+            </footer>
+          </div>
+        </div>
+
+        <section class="section" aria-labelledby="related"><div class="section__head"><h2 id="related">Leia também</h2><a class="link-arrow" href="/pt/artigos/">Todos os artigos</a></div><ul class="post-list"><li class="post-row"><div><h3><a href="/pt/artigos/llms-locais-ollama-rtx-3060.html">LLMs locais com Ollama em uma RTX 3060 de 12 GB</a></h3><p>Como avaliar inferência local por carga de trabalho, memória, qualidade e custo total.</p></div></li><li class="post-row"><div><h3><a href="/pt/artigos/rag-local-com-ollama.html">RAG local com Ollama: como funciona a geração aumentada por recuperação</a></h3><p>Uma introdução prática a recuperação, embeddings e geração.</p></div></li></ul></section>
+      </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="site-footer__grid">
+          <div class="site-footer__about">
+            <a class="brand" href="/pt/"><span class="brand__name">Oscar Flávio Jr</span></a>
+            <p>Engenheiro de Software e Engenheiro de IA no Brasil, escrevendo sobre como construir produtos de software e sistemas inteligentes.</p>
+          </div>
+          <nav aria-label="Site">
+            <h2>Site</h2>
+            <ul>
+              <li><a href="/pt/artigos/">Artigos</a></li>
+              <li><a href="/pt/projetos/">Projetos</a></li>
+              <li><a href="/pt/sobre.html">Sobre</a></li>
+              <li><a href="/pt/agora.html">Agora</a></li>
+              <li><a href="/pt/contato.html">Contato</a></li>
+            </ul>
+          </nav>
+          <div>
+            <h2>Em outros lugares</h2>
+            <ul>
+              <li><a href="https://www.linkedin.com/in/oscarflaviojr/" rel="me">LinkedIn</a></li>
+              <li><a href="https://github.com/OscarFlavioJr" rel="me">GitHub</a></li>
+              <li><a href="mailto:oscarflaviopds@gmail.com">E-mail</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="site-footer__base">
+          <p>© 2026 Oscar Flávio Jr · oscarflaviojr.com</p>
+          <p>HTML estático, CSS e um pouco de JavaScript. <button class="footer-link" type="button" data-consent-open hidden>Preferências de cookies</button></p>
+        </div>
+      </div>
+    </footer>
+    <section class="consent" data-consent hidden aria-labelledby="consent-title">
+      <h2 class="consent__title" id="consent-title">Cookies</h2>
+      <p>Posso usar o Google Tag Manager e o Microsoft Clarity para entender como o site é usado? Eles usam cookies e registram como as páginas são usadas, como cliques e rolagem. Nada é carregado sem o seu aceite.</p>
+      <div class="consent__actions">
+        <button class="pill pill--ghost" type="button" data-consent-choice="denied">Recusar</button>
+        <button class="pill" type="button" data-consent-choice="granted">Aceitar</button>
+      </div>
+    </section>
+  </body>
+</html>

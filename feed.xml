@@ -6,7 +6,96 @@
     <atom:link href="https://oscarflaviojr.com/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Technical writing on software engineering, AI engineering and product engineering by Oscar Flávio Jr.</description>
     <language>en</language>
-    <lastBuildDate>Fri, 04 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 06 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Choosing a Stack in the AI Era: Delivery Beyond Ego</title>
+      <link>https://oscarflaviojr.com/writing/choosing-a-stack-in-the-ai-era.html</link>
+      <guid isPermaLink="true">https://oscarflaviojr.com/writing/choosing-a-stack-in-the-ai-era.html</guid>
+      <pubDate>Sun, 06 Dec 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Oscar Flávio Jr</dc:creator>
+      <category>Software Engineering</category>
+      <description>How to assess AI&amp;#x27;s effect on stack choice without slogans: context, conventions, delivery quality and a practical way to compare workflows.</description>
+      <content:encoded><![CDATA[<h2 id="the-claim-needs-a-test">A strong claim needs a test</h2>
+<p>When I wrote about AI and stack choice on LinkedIn, I argued that the first architectural decision shapes how much an AI coding tool can help. The intuition is useful; the “90%” figure is not a measurement. Without a controlled comparison, it should be read as emphasis, not a statistic.</p>
+<p>The same applies to the claim that a model needs dramatically more context to work in Rails than in FastAPI. A small FastAPI service may expose more of its setup directly. A Rails application relies more heavily on conventions. That observation suggests a question to investigate, not a universal verdict about either framework.</p>
+
+<h2 id="stack-is-context">A stack is context, not just syntax</h2>
+<p>A coding assistant works inside a task, a repository and a set of instructions. It may need to understand the request, locate the relevant code, follow local patterns, change implementation and tests, and explain what it did. The language is only one piece of that context.</p>
+<p>In an established Rails project, conventions around models, controllers, migrations, routes and views can make the codebase predictable for a team that knows Rails. They can also make an unfamiliar repository harder to navigate if those conventions are undocumented or the task crosses several layers. In a small FastAPI service, the setup may be more explicit and direct; as the service grows, that does not automatically make its architecture simpler.</p>
+<p>These are trade-offs, not scores. A tool that generates a controller quickly has not necessarily understood authorization, data integrity, failure handling or the deployment path. The useful output is a change that satisfies the requirement and fits the system.</p>
+
+<h2 id="conventions-can-help-and-cost">Conventions can reduce choices and increase hidden context</h2>
+<p>“Convention over configuration” moves decisions out of each feature and into shared framework rules. That can reduce repeated explanation once a team and its tools know the rules. It can also make implicit behavior harder to discover when a task is new, the repository is unusual, or the assistant has not been given enough examples.</p>
+<p>Explicit code has a similar two-sided effect. A small script may be easy to generate because there are fewer layers, but a project with no shared structure can accumulate one-off decisions. The question is not whether explicit or conventional code is inherently more AI-friendly. It is whether the project provides enough reliable context to make the next change safely.</p>
+
+<h2 id="measure-accepted-delivery">Measure accepted delivery, not code volume</h2>
+<p>Counting lines or tokens rewards the wrong outcome. For a useful comparison, start with real tasks from the team’s backlog and agree in advance what “done” means: tests pass, behavior matches the acceptance criteria, security checks remain satisfied, and the change is understandable to the people who will maintain it.</p>
+<p>Then record elapsed time to an accepted change, model and version, prompt and repository context, token use, number of human corrections, test results, and defects found in review. Include the cost of setting up the environment and integrating the change. Report the sample size and limitations. One task is a demonstration; a set of representative tasks is evidence.</p>
+<p>Keep the comparison fair: use the same model, task, tool permissions and quality bar where possible. Separate a greenfield exercise from work in a mature codebase. A result on one repository does not prove that the same stack wins for every team.</p>
+
+<h2 id="a-practical-comparison">A practical comparison for your team</h2>
+<ol>
+  <li>Choose a few recurring tasks that matter to the product, such as adding a field through the API, changing a query, or fixing a regression.</li>
+  <li>Write acceptance criteria and automated checks before asking a model to implement them.</li>
+  <li>Give each workflow the repository guidance a responsible team would normally provide. Record what context was necessary.</li>
+  <li>Review the result as production code, including authorization, edge cases, observability and maintainability.</li>
+  <li>Compare accepted delivery time and total rework across enough attempts to account for variation.</li>
+</ol>
+<p>This does not have to become a laboratory study. A small, transparent internal evaluation can reveal whether a proposed change in stack actually reduces friction for the work you do.</p>
+
+<h2 id="the-point">The point is not to abandon your stack</h2>
+<p>I have invested years in Ruby on Rails, and that experience is an asset: I can recognize its conventions, diagnose a bad change and make architectural decisions with context. AI can make that expertise more productive, but it does not remove the need for it.</p>
+<p>Nor should loyalty to a framework prevent a team from evaluating a better fit for a new problem. Choose a stack for the problem, the people who will operate it and the cost of keeping it healthy. Then evaluate AI as one part of that workflow—not as a reason to win an argument online.</p>
+<p>The original version of this argument appeared on <a href="https://www.linkedin.com/pulse/stack-vs-ai-como-se-integrar-de-vez-ou-separar-da-ia-oscar-j%C3%BAnior-uwc0f/">LinkedIn</a>. This version makes the claim testable and separates the observation from the conclusion.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>Running Local LLMs with Ollama on a 12 GB RTX 3060</title>
+      <link>https://oscarflaviojr.com/writing/local-llms-ollama-rtx-3060.html</link>
+      <guid isPermaLink="true">https://oscarflaviojr.com/writing/local-llms-ollama-rtx-3060.html</guid>
+      <pubDate>Sun, 06 Dec 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Oscar Flávio Jr</dc:creator>
+      <category>AI Engineering</category>
+      <description>What a local LLM setup can and cannot promise: model memory, prompt and generation speed, privacy boundaries and the full cost of ownership.</description>
+      <content:encoded><![CDATA[<h2 id="why-run-models-locally">Why run a model locally?</h2>
+<p>In a project that needed model inference under our own operational constraints, I chose to run Ollama on a machine we control rather than send every request to a hosted model API. That decision gave me a practical reason to learn about model size, quantization, memory and serving—not just prompts.</p>
+<p>My current host is an 11th-generation Intel Core i5 with 16 GB of system RAM and an NVIDIA RTX 3060 with 12 GB of VRAM. Those are facts about one setup, not proof that it is the right hardware for every model or production workload.</p>
+<p>Local inference can reduce data sent to an external model provider, avoid per-token API charges and remove a network round trip between the application and the model process when both run on the same host. In exchange, you own the hardware, capacity planning, upgrades, uptime and model lifecycle.</p>
+
+<h2 id="what-12-gb-means">What 12 GB of VRAM means</h2>
+<p>Model weights take space before inference begins. As a rough lower-bound calculation, 8 billion parameters stored at 16 bits per parameter require about 16 billion bytes for weights alone. That is roughly 14.9 GiB, before runtime allocations and the key-value (KV) cache used to keep attention over the prompt and generated sequence.</p>
+<p>Quantized model files store weights with fewer bits, reducing their size and often making a model fit on a smaller GPU. A “4-bit” label does not mean every model occupies exactly four bits per parameter in its downloaded file: quantization formats add scales and metadata, and model architecture and packaging matter. The KV cache also grows with context length and concurrency. Leave headroom instead of planning to consume all visible VRAM with weights.</p>
+<p>For that reason, “an 8B model fits in 12 GB” is incomplete without the exact model tag, quantization, context length and runtime settings. Check actual memory use and confirm how much of the model is running on the GPU. A model partly offloaded to system RAM may still work, but the performance profile changes.</p>
+
+<h2 id="performance-has-two-phases">Inference has two different phases</h2>
+<p>Inference first processes the input prompt (prefill), then generates output one token at a time (decode). Prefill can be compute-heavy; decode often depends heavily on how quickly model weights and the growing KV cache can be read from memory. A single claim that “the bottleneck is VRAM” hides this difference.</p>
+<p>The user experience depends on more than tokens per second: time to first token, prompt length, output length, concurrent requests and response quality all matter. A short interactive prompt and a long document summarization job can behave very differently on the same GPU.</p>
+
+<h2 id="privacy-is-a-deployment-property">Privacy is a deployment property</h2>
+<p>Running inference locally means the prompt can be processed by the local model without being sent to a hosted inference provider. That is a meaningful privacy advantage, but it is not the same as an air-gapped system or a guarantee of zero data leakage.</p>
+<p>Ollama binds to <code>127.0.0.1</code> by default. If you publish its API from Docker, bind the host port to loopback unless network access is intentional and protected. For example, use <code>-p 127.0.0.1:11434:11434</code> instead of publishing the port on every host interface. Also review application logs, backups, browser extensions and any other services that handle the same documents. Model downloads require network access; an actually disconnected environment needs a deliberate offline setup.</p>
+<p>Local operation gives you more control over where prompts go. You still need to configure that control correctly.</p>
+
+<h2 id="compare-total-cost">Compare total cost, not just token price</h2>
+<p>A hosted API usually makes usage costs visible as requests and tokens. Local inference moves part of the cost into hardware purchase or depreciation, electricity, cooling, maintenance, engineering time and the capacity reserved for peaks. If the GPU is already owned and mostly idle, the marginal cost of an extra request may be low; that does not make the full system free.</p>
+<p>Estimate total cost over a realistic period, then compare it with the hosted option at the same quality and service level. Include the number of requests, prompt and output size, concurrency, availability requirements and the cost of a fallback. For a low-volume or highly variable workload, a hosted service may be simpler. For steady workloads or strict data residency requirements, local inference may be worth operating.</p>
+
+<h2 id="benchmark-the-workload">Benchmark the workload you actually have</h2>
+<p>I do not publish a throughput number for my machine here because a defensible figure needs a recorded model, quantization, context, prompt, output length and test method. A result without those details is hard to reproduce and easy to misapply.</p>
+<p>For a useful comparison, record:</p>
+<ul>
+  <li>GPU model, VRAM, driver and Ollama version.</li>
+  <li>Exact model tag and quantization, plus the context length and whether the whole model fits on GPU.</li>
+  <li>Time to first token, prompt-processing rate and generated tokens per second, reported separately.</li>
+  <li>Peak VRAM and system RAM, tested concurrency, and how many repeated runs were made.</li>
+  <li>Task quality on a small representative evaluation set, not just speed.</li>
+</ul>
+<p>Pin the model version and publish the commands or script. Re-run the test after changing the model, quantization or runtime; improvements in one metric may trade off against another.</p>
+
+<h2 id="when-local-is-a-good-fit">When local inference is a good fit</h2>
+<p>Local models are worth evaluating when data control, predictable high usage, offline operation or integration with an existing on-premise system matters enough to justify running the service. Hosted models can be a better fit when peak capability, rapid scaling or reduced operational work matters more.</p>
+<p>There is no universal winner. Treat the model provider—local or hosted—as an architectural dependency. Define its contract, timeout, failure behavior, privacy boundary and evaluation before relying on it in a product.</p>
+<p>This article expands on an earlier <a href="https://www.linkedin.com/pulse/como-ollamas-revolucionam-o-mercado-partir-de-um-hardware-j%C3%BAnior-a1ogf/">LinkedIn article about Ollama and local hardware</a>, adding explicit limitations and a reproducible measurement plan.</p>]]></content:encoded>
+    </item>
     <item>
       <title>GPA: geographic proximity, commuting and Employer Branding</title>
       <link>https://oscarflaviojr.com/writing/gpa-geographic-proximity-employer-branding.html</link>

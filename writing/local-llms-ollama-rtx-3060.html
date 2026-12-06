@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script>
+      // Theme: the saved choice, otherwise the system setting. Runs before paint to avoid a flash.
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('theme'); } catch (e) {}
+        var system = matchMedia('(prefers-color-scheme: light)');
+        document.documentElement.dataset.theme = saved || (system.matches ? 'light' : 'dark');
+        if (!saved) system.addEventListener('change', function (e) {
+          try { if (localStorage.getItem('theme')) return; } catch (x) {}
+          document.documentElement.dataset.theme = e.matches ? 'light' : 'dark';
+        });
+      })();
+    </script>
+    <script>
+      // Analytics (Google Tag Manager, Microsoft Clarity) load only after the visitor accepts.
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('consent', 'default', {analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
+      window.loadAnalytics = function () {
+        if (window.analyticsLoaded) return;
+        window.analyticsLoaded = true;
+        var start = function () {
+          gtag('consent', 'update', {analytics_storage: 'granted'});
+          gtag('js', new Date());
+          var gtm = document.createElement('script');
+          gtm.async = true;
+          gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-57TK6DM5';
+          document.head.appendChild(gtm);
+          (function(c,l,a,r,i,t,y){
+              c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+              t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+              y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+          })(window, document, "clarity", "script", "zluenpf4c3");
+          window.clarity('consentv2', {ad_Storage: 'denied', analytics_Storage: 'granted'});
+        };
+        // Prerendered pages wait until the visitor actually opens them.
+        if (document.prerendering) document.addEventListener('prerenderingchange', start, {once: true});
+        else start();
+      };
+      try { if (localStorage.getItem('consent') === 'granted') window.loadAnalytics(); } catch (e) {}
+    </script>
+    <title>Running Local LLMs with Ollama on a 12 GB RTX 3060 — Oscar Flávio Jr</title>
+    <meta name="description" content="What a local LLM setup can and cannot promise: model memory, prompt and generation speed, privacy boundaries and the full cost of ownership.">
+    <link rel="canonical" href="https://oscarflaviojr.com/writing/local-llms-ollama-rtx-3060.html">
+    <link rel="alternate" hreflang="en" href="https://oscarflaviojr.com/writing/local-llms-ollama-rtx-3060.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://oscarflaviojr.com/pt/artigos/llms-locais-ollama-rtx-3060.html">
+    <link rel="alternate" hreflang="x-default" href="https://oscarflaviojr.com/writing/local-llms-ollama-rtx-3060.html">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+    <meta name="author" content="Oscar Flávio Jr">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta property="og:site_name" content="Oscar Flávio Jr">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="pt_BR">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Running Local LLMs with Ollama on a 12 GB RTX 3060">
+    <meta property="og:description" content="What a local LLM setup can and cannot promise: model memory, prompt and generation speed, privacy boundaries and the full cost of ownership.">
+    <meta property="og:url" content="https://oscarflaviojr.com/writing/local-llms-ollama-rtx-3060.html">
+    <meta property="og:image" content="https://oscarflaviojr.com/assets/og/default-en.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Running Local LLMs with Ollama on a 12 GB RTX 3060">
+    <meta property="article:published_time" content="2026-12-06T09:00:00-03:00">
+    <meta property="article:modified_time" content="2026-12-06T09:00:00-03:00">
+    <meta property="article:author" content="https://oscarflaviojr.com/about.html">
+    <meta property="article:section" content="AI Engineering">
+    <meta property="article:tag" content="Ollama">
+    <meta property="article:tag" content="Local LLM">
+    <meta property="article:tag" content="Inference">
+    <meta property="article:tag" content="GPU">
+    <meta property="article:tag" content="AI Engineering">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Running Local LLMs with Ollama on a 12 GB RTX 3060">
+    <meta name="twitter:description" content="What a local LLM setup can and cannot promise: model memory, prompt and generation speed, privacy boundaries and the full cost of ownership.">
+    <meta name="twitter:image" content="https://oscarflaviojr.com/assets/og/default-en.png">
+    <meta name="twitter:image:alt" content="Running Local LLMs with Ollama on a 12 GB RTX 3060">
+    <link rel="alternate" type="application/rss+xml" title="Oscar Flávio Jr — Writing" href="https://oscarflaviojr.com/feed.xml">
+    <link rel="author" href="/about.html">
+    <link rel="icon" href="/favicon.ico?v=34b31536" sizes="48x48">
+    <link rel="icon" href="/assets/favicon.svg?v=34b31536" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=34b31536">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+    <link rel="stylesheet" href="/assets/css/main.css?v=e850880a">
+    <script src="/assets/js/site.js?v=4d1cc9c1" defer></script>
+    <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.xml","/*.txt"]}}]},"eagerness":"moderate"}]}</script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://oscarflaviojr.com/#website",
+      "url": "https://oscarflaviojr.com/",
+      "name": "Oscar Flávio Jr",
+      "description": "Personal website and technical writing of Oscar Flávio Jr, Software Engineer and AI Engineer.",
+      "inLanguage": [
+        "en",
+        "pt-BR"
+      ],
+      "author": {
+        "@id": "https://oscarflaviojr.com/#person"
+      },
+      "publisher": {
+        "@id": "https://oscarflaviojr.com/#person"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://oscarflaviojr.com/#person",
+      "name": "Oscar Flávio Jr",
+      "alternateName": [
+        "Oscar Flávio Júnior",
+        "Oscar Júnior"
+      ],
+      "givenName": "Oscar",
+      "additionalName": "Flávio",
+      "honorificSuffix": "Jr.",
+      "url": "https://oscarflaviojr.com/about.html",
+      "jobTitle": [
+        "Software Engineer",
+        "AI Engineer"
+      ],
+      "worksFor": {
+        "@type": "Organization",
+        "name": "ILoveMyJob"
+      },
+      "description": "Software Engineer at ILoveMyJob, based in Brazil. Builds software products end to end with Ruby on Rails, Go, Python and PostgreSQL, and works on AI products beyond simple API calls.",
+      "email": "mailto:oscarflaviopds@gmail.com",
+      "homeLocation": {
+        "@type": "Country",
+        "name": "Brazil"
+      },
+      "alumniOf": {
+        "@type": "CollegeOrUniversity",
+        "name": "Centro Universitário Ritter dos Reis",
+        "alternateName": "UniRitter",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Porto Alegre",
+          "addressRegion": "RS",
+          "addressCountry": "BR"
+        }
+      },
+      "hasCredential": {
+        "@type": "EducationalOccupationalCredential",
+        "credentialCategory": "degree",
+        "name": "Bachelor's degree in Computer Science",
+        "recognizedBy": {
+          "@type": "CollegeOrUniversity",
+          "name": "Centro Universitário Ritter dos Reis"
+        }
+      },
+      "knowsAbout": [
+        "Software Engineering",
+        "AI Engineering",
+        "Product Engineering",
+        "Retrieval-Augmented Generation",
+        "Large Language Models",
+        "Ruby on Rails",
+        "Go",
+        "Python",
+        "PostgreSQL",
+        "API design",
+        "Observability"
+      ],
+      "knowsLanguage": [
+        "pt-BR",
+        "en"
+      ],
+      "sameAs": [
+        "https://www.linkedin.com/in/oscarflaviojr/",
+        "https://github.com/OscarFlavioJr"
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://oscarflaviojr.com/writing/local-llms-ollama-rtx-3060.html#webpage",
+      "url": "https://oscarflaviojr.com/writing/local-llms-ollama-rtx-3060.html",
+      "name": "Running Local LLMs with Ollama on a 12 GB RTX 3060",
+      "description": "What a local LLM setup can and cannot promise: model memory, prompt and generation speed, privacy boundaries and the full cost of ownership.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://oscarflaviojr.com/#website"
+      },
+      "author": {
+        "@id": "https://oscarflaviojr.com/#person"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://oscarflaviojr.com/assets/og/default-en.png",
+        "width": 1200,
+        "height": 630
+      },
+      "breadcrumb": {
+        "@id": "https://oscarflaviojr.com/writing/local-llms-ollama-rtx-3060.html#breadcrumb"
+      },
+      "datePublished": "2026-12-06T09:00:00-03:00",
+      "dateModified": "2026-12-06T09:00:00-03:00",
+      "mainEntity": {
+        "@id": "https://oscarflaviojr.com/writing/local-llms-ollama-rtx-3060.html#article"
+      }
+    },
+    {
+      "@type": "BlogPosting",
+      "@id": "https://oscarflaviojr.com/writing/local-llms-ollama-rtx-3060.html#article",
+      "headline": "Running Local LLMs with Ollama on a 12 GB RTX 3060",
+      "alternativeHeadline": "What a local LLM setup can and cannot promise: model memory, prompt and generation speed, privacy boundaries and the full cost of ownership.",
+      "description": "What a local LLM setup can and cannot promise: model memory, prompt and generation speed, privacy boundaries and the full cost of ownership.",
+      "abstract": "Local inference can keep prompts on infrastructure you control and avoid per-token API charges, but it is not automatically private or cheaper. The model, quantization, context length, GPU memory, workload and operations all matter. Compare measured quality, latency and total cost with the cloud option before choosing.",
+      "url": "https://oscarflaviojr.com/writing/local-llms-ollama-rtx-3060.html",
+      "mainEntityOfPage": {
+        "@id": "https://oscarflaviojr.com/writing/local-llms-ollama-rtx-3060.html#webpage"
+      },
+      "isPartOf": {
+        "@id": "https://oscarflaviojr.com/writing/#blog"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-06T09:00:00-03:00",
+      "dateModified": "2026-12-06T09:00:00-03:00",
+      "author": {
+        "@id": "https://oscarflaviojr.com/#person"
+      },
+      "publisher": {
+        "@id": "https://oscarflaviojr.com/#person"
+      },
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://oscarflaviojr.com/assets/og/default-en.png",
+        "width": 1200,
+        "height": 630
+      },
+      "articleSection": "AI Engineering",
+      "keywords": [
+        "Ollama",
+        "Local LLM",
+        "Inference",
+        "GPU",
+        "AI Engineering"
+      ],
+      "wordCount": 961,
+      "timeRequired": "PT5M",
+      "citation": [
+        {
+          "@type": "CreativeWork",
+          "name": "Ollama FAQ: local operation and server binding",
+          "url": "https://github.com/ollama/ollama/blob/main/docs/faq.mdx",
+          "publisher": {
+            "@type": "Organization",
+            "name": "Ollama"
+          }
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "OpenAI compatibility",
+          "url": "https://github.com/ollama/ollama/blob/main/docs/api/openai-compatibility.mdx",
+          "publisher": {
+            "@type": "Organization",
+            "name": "Ollama"
+          }
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "GeForce RTX 3060 specifications",
+          "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3060-3060ti/",
+          "publisher": {
+            "@type": "Organization",
+            "name": "NVIDIA"
+          }
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Large-Scale LLM Inference with Heterogeneous Workloads: Prefill-Decode Contention",
+          "url": "https://arxiv.org/abs/2602.02987",
+          "publisher": {
+            "@type": "Organization",
+            "name": "arXiv"
+          }
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "How Ollamas are changing the market through local hardware",
+          "url": "https://www.linkedin.com/pulse/como-ollamas-revolucionam-o-mercado-partir-de-um-hardware-j%C3%BAnior-a1ogf/",
+          "publisher": {
+            "@type": "Organization",
+            "name": "LinkedIn"
+          }
+        }
+      ],
+      "workTranslation": {
+        "@id": "https://oscarflaviojr.com/pt/artigos/llms-locais-ollama-rtx-3060.html#article"
+      },
+      "relatedLink": [
+        "https://oscarflaviojr.com/writing/local-rag-with-ollama.html",
+        "https://oscarflaviojr.com/writing/choosing-a-stack-in-the-ai-era.html"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://oscarflaviojr.com/writing/local-llms-ollama-rtx-3060.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://oscarflaviojr.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Writing",
+          "item": "https://oscarflaviojr.com/writing/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "AI Engineering",
+          "item": "https://oscarflaviojr.com/writing/category/ai-engineering.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Running Local LLMs with Ollama on a 12 GB RTX 3060",
+          "item": "https://oscarflaviojr.com/writing/local-llms-ollama-rtx-3060.html"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <div class="progress" aria-hidden="true"></div>
+    <header class="site-header" data-header>
+      <div class="container site-header__inner">
+        <a class="brand" href="/"><span class="brand__name">Oscar Flávio Jr</span></a>
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+              <li><a href="/writing/" aria-current="page">Writing</a></li>
+              <li><a href="/projects/">Projects</a></li>
+              <li><a href="/about.html">About</a></li>
+              <li><a href="/now.html">Now</a></li>
+              <li><a href="/contact.html">Contact</a></li>
+          </ul>
+        </nav>
+        <div class="site-tools">
+          <button class="theme-toggle" type="button" data-theme-toggle hidden aria-label="Switch light or dark mode"><svg class="icon theme-toggle__sun" aria-hidden="true"><use href="/assets/icons.svg#sun"></use></svg><svg class="icon theme-toggle__moon" aria-hidden="true"><use href="/assets/icons.svg#moon"></use></svg></button>
+          <a class="lang-switch" href="/pt/artigos/llms-locais-ollama-rtx-3060.html" hreflang="pt-BR" lang="pt-BR" aria-label="Ler esta página em português">PT</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="content">
+      <article>
+      <header class="page-hero">
+        <div class="container">
+          <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <ol>
+              <li><a href="/">Home</a></li>
+              <li><a href="/writing/">Writing</a></li>
+              <li><a href="/writing/category/ai-engineering.html">AI Engineering</a></li>
+              <li><span aria-current="page">Running Local LLMs with Ollama on a 12 GB RTX 3060</span></li>
+            </ol>
+          </nav>
+          <span class="app-icon" style="--c1:#ff7ae0;--c2:#9c1fb8;view-transition-name:icon-a2" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#cube"></use></svg></span>
+          <p class="eyebrow"><a href="/writing/category/ai-engineering.html">AI Engineering</a></p>
+          <h1>Running Local LLMs with Ollama on a 12 GB RTX 3060</h1>
+          <p class="lead">I use an 11th-generation Core i5, 16 GB of RAM and an RTX 3060 with 12 GB of VRAM as a local Ollama host. That setup is a useful starting point for discussing trade-offs, not a universal performance result.</p>
+          <div class="feature-meta">
+            <span class="byline__author"><span class="avatar" aria-hidden="true">OF</span><span>By <a href="/about.html" rel="author"><span>Oscar Flávio Jr</span></a></span></span>
+            <dl>
+              <div><dt>Published</dt><dd><time datetime="2026-12-06T09:00:00-03:00">6 December 2026</time></dd></div>
+              <div><dt>Updated</dt><dd><time datetime="2026-12-06T09:00:00-03:00">6 December 2026</time></dd></div>
+              <div><dt>Reading time</dt><dd>5 min read</dd></div>
+            </dl>
+          </div>
+        </div>
+      </header>
+      <div class="container">
+
+        <div class="article-layout">
+          <aside class="article-aside">
+            <div class="article-aside__inner">
+              <nav class="toc" aria-labelledby="toc-title">
+                <h2 id="toc-title">On this page</h2>
+                <ol>
+                  <li><a href="#why-run-models-locally">Why run a model locally?</a></li>
+                  <li><a href="#what-12-gb-means">What 12 GB of VRAM means</a></li>
+                  <li><a href="#performance-has-two-phases">Inference has two different phases</a></li>
+                  <li><a href="#privacy-is-a-deployment-property">Privacy is a deployment property</a></li>
+                  <li><a href="#compare-total-cost">Compare total cost, not just token price</a></li>
+                  <li><a href="#benchmark-the-workload">Benchmark the workload you actually have</a></li>
+                  <li><a href="#when-local-is-a-good-fit">When local inference is a good fit</a></li>
+                </ol>
+              </nav>
+            </div>
+          </aside>
+
+          <div class="article-main">
+            <section class="summary-box" aria-labelledby="in-short">
+              <h2 id="in-short">In short</h2>
+              <p>Local inference can keep prompts on infrastructure you control and avoid per-token API charges, but it is not automatically private or cheaper. The model, quantization, context length, GPU memory, workload and operations all matter. Compare measured quality, latency and total cost with the cloud option before choosing.</p>
+            </section>
+
+            <div class="prose">
+<!-- article:start -->
+<h2 id="why-run-models-locally">Why run a model locally?</h2>
+<p>In a project that needed model inference under our own operational constraints, I chose to run Ollama on a machine we control rather than send every request to a hosted model API. That decision gave me a practical reason to learn about model size, quantization, memory and serving—not just prompts.</p>
+<p>My current host is an 11th-generation Intel Core i5 with 16 GB of system RAM and an NVIDIA RTX 3060 with 12 GB of VRAM. Those are facts about one setup, not proof that it is the right hardware for every model or production workload.</p>
+<p>Local inference can reduce data sent to an external model provider, avoid per-token API charges and remove a network round trip between the application and the model process when both run on the same host. In exchange, you own the hardware, capacity planning, upgrades, uptime and model lifecycle.</p>
+
+<h2 id="what-12-gb-means">What 12 GB of VRAM means</h2>
+<p>Model weights take space before inference begins. As a rough lower-bound calculation, 8 billion parameters stored at 16 bits per parameter require about 16 billion bytes for weights alone. That is roughly 14.9 GiB, before runtime allocations and the key-value (KV) cache used to keep attention over the prompt and generated sequence.</p>
+<p>Quantized model files store weights with fewer bits, reducing their size and often making a model fit on a smaller GPU. A “4-bit” label does not mean every model occupies exactly four bits per parameter in its downloaded file: quantization formats add scales and metadata, and model architecture and packaging matter. The KV cache also grows with context length and concurrency. Leave headroom instead of planning to consume all visible VRAM with weights.</p>
+<p>For that reason, “an 8B model fits in 12 GB” is incomplete without the exact model tag, quantization, context length and runtime settings. Check actual memory use and confirm how much of the model is running on the GPU. A model partly offloaded to system RAM may still work, but the performance profile changes.</p>
+
+<h2 id="performance-has-two-phases">Inference has two different phases</h2>
+<p>Inference first processes the input prompt (prefill), then generates output one token at a time (decode). Prefill can be compute-heavy; decode often depends heavily on how quickly model weights and the growing KV cache can be read from memory. A single claim that “the bottleneck is VRAM” hides this difference.</p>
+<p>The user experience depends on more than tokens per second: time to first token, prompt length, output length, concurrent requests and response quality all matter. A short interactive prompt and a long document summarization job can behave very differently on the same GPU.</p>
+
+<h2 id="privacy-is-a-deployment-property">Privacy is a deployment property</h2>
+<p>Running inference locally means the prompt can be processed by the local model without being sent to a hosted inference provider. That is a meaningful privacy advantage, but it is not the same as an air-gapped system or a guarantee of zero data leakage.</p>
+<p>Ollama binds to <code>127.0.0.1</code> by default. If you publish its API from Docker, bind the host port to loopback unless network access is intentional and protected. For example, use <code>-p 127.0.0.1:11434:11434</code> instead of publishing the port on every host interface. Also review application logs, backups, browser extensions and any other services that handle the same documents. Model downloads require network access; an actually disconnected environment needs a deliberate offline setup.</p>
+<p>Local operation gives you more control over where prompts go. You still need to configure that control correctly.</p>
+
+<h2 id="compare-total-cost">Compare total cost, not just token price</h2>
+<p>A hosted API usually makes usage costs visible as requests and tokens. Local inference moves part of the cost into hardware purchase or depreciation, electricity, cooling, maintenance, engineering time and the capacity reserved for peaks. If the GPU is already owned and mostly idle, the marginal cost of an extra request may be low; that does not make the full system free.</p>
+<p>Estimate total cost over a realistic period, then compare it with the hosted option at the same quality and service level. Include the number of requests, prompt and output size, concurrency, availability requirements and the cost of a fallback. For a low-volume or highly variable workload, a hosted service may be simpler. For steady workloads or strict data residency requirements, local inference may be worth operating.</p>
+
+<h2 id="benchmark-the-workload">Benchmark the workload you actually have</h2>
+<p>I do not publish a throughput number for my machine here because a defensible figure needs a recorded model, quantization, context, prompt, output length and test method. A result without those details is hard to reproduce and easy to misapply.</p>
+<p>For a useful comparison, record:</p>
+<ul>
+  <li>GPU model, VRAM, driver and Ollama version.</li>
+  <li>Exact model tag and quantization, plus the context length and whether the whole model fits on GPU.</li>
+  <li>Time to first token, prompt-processing rate and generated tokens per second, reported separately.</li>
+  <li>Peak VRAM and system RAM, tested concurrency, and how many repeated runs were made.</li>
+  <li>Task quality on a small representative evaluation set, not just speed.</li>
+</ul>
+<p>Pin the model version and publish the commands or script. Re-run the test after changing the model, quantization or runtime; improvements in one metric may trade off against another.</p>
+
+<h2 id="when-local-is-a-good-fit">When local inference is a good fit</h2>
+<p>Local models are worth evaluating when data control, predictable high usage, offline operation or integration with an existing on-premise system matters enough to justify running the service. Hosted models can be a better fit when peak capability, rapid scaling or reduced operational work matters more.</p>
+<p>There is no universal winner. Treat the model provider—local or hosted—as an architectural dependency. Define its contract, timeout, failure behavior, privacy boundary and evaluation before relying on it in a product.</p>
+<p>This article expands on an earlier <a href="https://www.linkedin.com/pulse/como-ollamas-revolucionam-o-mercado-partir-de-um-hardware-j%C3%BAnior-a1ogf/">LinkedIn article about Ollama and local hardware</a>, adding explicit limitations and a reproducible measurement plan.</p>
+<!-- article:end -->
+            </div>
+
+            <footer class="article-end">
+              <div class="share" aria-label="Share">
+                <span class="share__label">Share</span>
+                <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Foscarflaviojr.com%2Fwriting%2Flocal-llms-ollama-rtx-3060.html" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#linkedin"></use></svg> LinkedIn</a>
+                <a href="https://x.com/intent/post?url=https%3A%2F%2Foscarflaviojr.com%2Fwriting%2Flocal-llms-ollama-rtx-3060.html&amp;text=Running%20Local%20LLMs%20with%20Ollama%20on%20a%2012%20GB%20RTX%203060" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#x"></use></svg> X</a>
+                <a href="mailto:?subject=Running%20Local%20LLMs%20with%20Ollama%20on%20a%2012%20GB%20RTX%203060&amp;body=https%3A%2F%2Foscarflaviojr.com%2Fwriting%2Flocal-llms-ollama-rtx-3060.html"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#mail"></use></svg> Email</a>
+                <button type="button" data-copy-link="https://oscarflaviojr.com/writing/local-llms-ollama-rtx-3060.html" data-copied="Link copied" hidden><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#link"></use></svg> <span>Copy link</span></button>
+              </div>
+
+              <section class="references" aria-labelledby="references">
+                  <h2 id="references">References</h2>
+                  <ol>
+                    <li><a href="https://github.com/ollama/ollama/blob/main/docs/faq.mdx">Ollama FAQ: local operation and server binding</a> — Ollama</li>
+                    <li><a href="https://github.com/ollama/ollama/blob/main/docs/api/openai-compatibility.mdx">OpenAI compatibility</a> — Ollama</li>
+                    <li><a href="https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3060-3060ti/">GeForce RTX 3060 specifications</a> — NVIDIA</li>
+                    <li><a href="https://arxiv.org/abs/2602.02987">Large-Scale LLM Inference with Heterogeneous Workloads: Prefill-Decode Contention</a> — arXiv</li>
+                    <li><a href="https://www.linkedin.com/pulse/como-ollamas-revolucionam-o-mercado-partir-de-um-hardware-j%C3%BAnior-a1ogf/">How Ollamas are changing the market through local hardware</a> — LinkedIn</li>
+                  </ol>
+                </section>
+
+              <section aria-labelledby="tags">
+                <h2 id="tags">Tags</h2>
+                <ul class="tag-list">
+                  <li><a class="tag" href="/writing/?tag=Ollama" rel="tag">Ollama</a></li>
+                  <li><a class="tag" href="/writing/?tag=Local%20LLM" rel="tag">Local LLM</a></li>
+                  <li><a class="tag" href="/writing/?tag=Inference" rel="tag">Inference</a></li>
+                  <li><a class="tag" href="/writing/?tag=GPU" rel="tag">GPU</a></li>
+                  <li><a class="tag" href="/writing/?tag=AI%20Engineering" rel="tag">AI Engineering</a></li>
+                </ul>
+              </section>
+
+              <section class="author-card" aria-labelledby="author">
+                <span class="avatar" aria-hidden="true">OF</span>
+                <div>
+                  <h2 id="author"><a href="/about.html" rel="author">Oscar Flávio Jr</a></h2>
+                  <p>Software Engineer at ILoveMyJob, based in Brazil. Builds software products end to end with Ruby on Rails, Go, Python and PostgreSQL, and works on AI products beyond simple API calls.</p>
+                  <p class="link-row">
+                    <a class="link-arrow" href="/about.html">More about Oscar <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a>
+                    <a class="link-arrow" href="https://www.linkedin.com/in/oscarflaviojr/" rel="me"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#linkedin"></use></svg> LinkedIn</a>
+                    <a class="link-arrow" href="https://github.com/OscarFlavioJr" rel="me"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#github"></use></svg> GitHub</a>
+                  </p>
+                </div>
+              </section>
+
+              <p class="translation-note">Também disponível em português: <a href="/pt/artigos/llms-locais-ollama-rtx-3060.html" hreflang="pt-BR" lang="pt-BR">LLMs locais com Ollama em uma RTX 3060 de 12 GB</a></p>
+            </footer>
+          </div>
+        </div>
+
+        <section class="section" aria-labelledby="related"><div class="section__head"><h2 id="related">Related writing</h2><a class="link-arrow" href="/writing/">All writing</a></div><ul class="post-list"><li class="post-row"><div><h3><a href="/writing/local-rag-with-ollama.html">Local RAG with Ollama: how retrieval-augmented generation works</a></h3><p>A step-by-step introduction to chunking, embeddings and retrieval.</p></div></li><li class="post-row"><div><h3><a href="/writing/choosing-a-stack-in-the-ai-era.html">Choosing a Stack in the AI Era: Delivery Beyond Ego</a></h3><p>A practical way to compare AI coding workflows and stack choices.</p></div></li></ul></section>
+      </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="site-footer__grid">
+          <div class="site-footer__about">
+            <a class="brand" href="/"><span class="brand__name">Oscar Flávio Jr</span></a>
+            <p>Software Engineer and AI Engineer based in Brazil, writing about building software products and intelligent systems.</p>
+          </div>
+          <nav aria-label="Site">
+            <h2>Site</h2>
+            <ul>
+              <li><a href="/writing/">Writing</a></li>
+              <li><a href="/projects/">Projects</a></li>
+              <li><a href="/about.html">About</a></li>
+              <li><a href="/now.html">Now</a></li>
+              <li><a href="/contact.html">Contact</a></li>
+            </ul>
+          </nav>
+          <div>
+            <h2>Elsewhere</h2>
+            <ul>
+              <li><a href="https://www.linkedin.com/in/oscarflaviojr/" rel="me">LinkedIn</a></li>
+              <li><a href="https://github.com/OscarFlavioJr" rel="me">GitHub</a></li>
+              <li><a href="mailto:oscarflaviopds@gmail.com">Email</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="site-footer__base">
+          <p>© 2026 Oscar Flávio Jr · oscarflaviojr.com</p>
+          <p>Static HTML, CSS and a little JavaScript. <button class="footer-link" type="button" data-consent-open hidden>Cookie preferences</button></p>
+        </div>
+      </div>
+    </footer>
+    <section class="consent" data-consent hidden aria-labelledby="consent-title">
+      <h2 class="consent__title" id="consent-title">Cookies</h2>
+      <p>May I use Google Tag Manager and Microsoft Clarity to see how this site is used? They set cookies and record how pages are used, such as clicks and scrolling. Nothing loads unless you accept.</p>
+      <div class="consent__actions">
+        <button class="pill pill--ghost" type="button" data-consent-choice="denied">Decline</button>
+        <button class="pill" type="button" data-consent-choice="granted">Accept</button>
+      </div>
+    </section>
+  </body>
+</html>

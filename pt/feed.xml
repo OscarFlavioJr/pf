@@ -6,7 +6,96 @@
     <atom:link href="https://oscarflaviojr.com/pt/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Artigos técnicos de Oscar Flávio Jr sobre engenharia de software, engenharia de IA e engenharia de produto.</description>
     <language>pt-BR</language>
-    <lastBuildDate>Fri, 04 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 06 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Escolher a stack na era da IA: entrega além do ego</title>
+      <link>https://oscarflaviojr.com/pt/artigos/escolher-stack-na-era-da-ia.html</link>
+      <guid isPermaLink="true">https://oscarflaviojr.com/pt/artigos/escolher-stack-na-era-da-ia.html</guid>
+      <pubDate>Sun, 06 Dec 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Oscar Flávio Jr</dc:creator>
+      <category>Engenharia de Software</category>
+      <description>Como avaliar o efeito da IA na escolha de uma stack sem slogans: contexto, convenções, qualidade da entrega e um método prático de comparação.</description>
+      <content:encoded><![CDATA[<h2 id="a-tese-precisa-de-teste">Uma tese forte precisa de teste</h2>
+<p>Quando escrevi no LinkedIn sobre IA e escolha de stack, argumentei que a primeira decisão de arquitetura influencia o quanto uma ferramenta de programação com IA consegue ajudar. A intuição é útil; o número “90%” não é uma medição. Sem uma comparação controlada, deve ser lido como ênfase, não como estatística.</p>
+<p>O mesmo vale para a afirmação de que um modelo precisa de muito mais contexto para trabalhar em Rails do que em FastAPI. Um serviço FastAPI pequeno pode deixar mais decisões explícitas. Uma aplicação Rails depende mais de convenções. Isso sugere uma pergunta para investigar, não um veredito universal sobre qualquer um dos frameworks.</p>
+
+<h2 id="stack-e-contexto">Stack é contexto, não apenas sintaxe</h2>
+<p>Uma ferramenta de programação com IA trabalha dentro de uma tarefa, de um repositório e de um conjunto de instruções. Ela pode precisar entender o pedido, localizar o código relevante, seguir os padrões locais, alterar implementação e testes e explicar o que fez. A linguagem é apenas uma parte desse contexto.</p>
+<p>Em um projeto Rails estabelecido, convenções sobre models, controllers, migrations, rotas e views podem tornar o código previsível para um time que conhece Rails. Também podem dificultar a navegação de quem não conhece o repositório se as convenções não estiverem documentadas ou se a tarefa atravessar várias camadas. Em um serviço pequeno de FastAPI, a configuração pode parecer mais explícita e direta; conforme o serviço cresce, isso não torna sua arquitetura automaticamente mais simples.</p>
+<p>São trade-offs, não notas. Uma ferramenta que gera um controller rapidamente ainda pode não ter entendido autorização, integridade dos dados, tratamento de falhas ou o caminho até a produção. O resultado útil é uma mudança que atende ao requisito e se encaixa no sistema.</p>
+
+<h2 id="convencoes-ajudam-e-custam">Convenções reduzem escolhas, mas podem exigir contexto</h2>
+<p>“Convenção sobre configuração” transfere decisões de cada funcionalidade para regras compartilhadas do framework. Isso pode reduzir explicações repetidas quando o time e suas ferramentas conhecem as regras. Também pode tornar um comportamento implícito mais difícil de descobrir se a tarefa for nova, o repositório fugir do padrão ou o assistente não receber exemplos suficientes.</p>
+<p>Código explícito tem dois lados parecidos. Um script pequeno pode ser fácil de gerar por ter menos camadas, mas um projeto sem estrutura compartilhada pode acumular decisões isoladas. A pergunta não é se código explícito ou convencional é inerentemente melhor para IA. É se o projeto oferece contexto confiável para fazer a próxima mudança com segurança.</p>
+
+<h2 id="meça-entrega-aceita">Meça entrega aceita, não volume de código</h2>
+<p>Contar linhas ou tokens premia o resultado errado. Para uma comparação útil, comece por tarefas reais do backlog e combine antes o que significa “pronto”: os testes passam, o comportamento atende aos critérios de aceite, as verificações de segurança continuam válidas e a mudança é compreensível para quem vai mantê-la.</p>
+<p>Registre então o tempo até uma mudança aceita, o modelo e sua versão, o prompt e o contexto do repositório, o uso de tokens, as correções humanas, os resultados dos testes e os defeitos encontrados na revisão. Inclua o custo de preparar o ambiente e integrar a mudança. Informe o tamanho da amostra e as limitações. Uma tarefa é uma demonstração; um conjunto de tarefas representativas é evidência.</p>
+<p>Mantenha a comparação justa: use o mesmo modelo, tarefa, permissões da ferramenta e critério de qualidade sempre que possível. Separe um exercício do zero do trabalho em um código maduro. Um resultado em um repositório não prova que a mesma stack vence para todos os times.</p>
+
+<h2 id="comparacao-pratica">Uma comparação prática para o seu time</h2>
+<ol>
+  <li>Escolha tarefas recorrentes que importem para o produto, como adicionar um campo pela API, alterar uma consulta ou corrigir uma regressão.</li>
+  <li>Defina os critérios de aceite e as verificações automatizadas antes de pedir a implementação ao modelo.</li>
+  <li>Forneça a orientação do repositório que um time responsável daria normalmente. Registre qual contexto foi necessário.</li>
+  <li>Revise o resultado como código de produção, incluindo autorização, casos extremos, observabilidade e manutenção.</li>
+  <li>Compare o tempo até a entrega aceita e o retrabalho total em tentativas suficientes para considerar a variação.</li>
+</ol>
+<p>Isso não precisa virar um estudo de laboratório. Uma pequena avaliação interna e transparente pode mostrar se uma mudança de stack realmente reduz atrito no trabalho que o time faz.</p>
+
+<h2 id="o-ponto">A questão não é abandonar sua stack</h2>
+<p>Investi anos em Ruby on Rails, e essa experiência é um ativo: reconheço suas convenções, identifico uma mudança ruim e tomo decisões de arquitetura com contexto. A IA pode tornar essa experiência mais produtiva, mas não elimina a necessidade dela.</p>
+<p>Também não vale deixar a lealdade a um framework impedir o time de avaliar uma opção melhor para um problema novo. Escolha a stack pelo problema, pelas pessoas que vão operá-la e pelo custo de mantê-la saudável. Depois avalie a IA como parte desse fluxo — não como motivo para vencer uma discussão na internet.</p>
+<p>A versão original deste argumento saiu no <a href="https://www.linkedin.com/pulse/stack-vs-ai-como-se-integrar-de-vez-ou-separar-da-ia-oscar-j%C3%BAnior-uwc0f/">LinkedIn</a>. Esta versão transforma a tese em algo que pode ser testado e separa a observação da conclusão.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>LLMs locais com Ollama em uma RTX 3060 de 12 GB</title>
+      <link>https://oscarflaviojr.com/pt/artigos/llms-locais-ollama-rtx-3060.html</link>
+      <guid isPermaLink="true">https://oscarflaviojr.com/pt/artigos/llms-locais-ollama-rtx-3060.html</guid>
+      <pubDate>Sun, 06 Dec 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Oscar Flávio Jr</dc:creator>
+      <category>Engenharia de IA</category>
+      <description>O que uma configuração de LLM local pode ou não prometer: memória do modelo, velocidade, limites de privacidade e custo total de operação.</description>
+      <content:encoded><![CDATA[<h2 id="por-que-rodar-modelos-localmente">Por que rodar modelos localmente?</h2>
+<p>Em um projeto que precisava executar inferência de modelos dentro das nossas restrições operacionais, escolhi rodar o Ollama em uma máquina sob nosso controle em vez de enviar cada solicitação a uma API hospedada. Essa decisão me deu um motivo prático para aprender sobre tamanho de modelo, quantização, memória e serving — não apenas sobre prompts.</p>
+<p>Meu host atual tem um Intel Core i5 de 11ª geração, 16 GB de RAM e uma NVIDIA RTX 3060 com 12 GB de VRAM. Esses são dados de uma configuração, não uma prova de que ela seja o hardware certo para qualquer modelo ou carga de produção.</p>
+<p>A inferência local pode reduzir os dados enviados a um provedor externo, evitar cobranças por token e remover uma ida e volta pela rede entre a aplicação e o processo do modelo quando ambos rodam no mesmo host. Em troca, você assume o hardware, planejamento de capacidade, atualizações, disponibilidade e ciclo de vida dos modelos.</p>
+
+<h2 id="o-que-significam-12-gb">O que significam 12 GB de VRAM</h2>
+<p>Os pesos do modelo ocupam memória antes da inferência começar. Como estimativa mínima, 8 bilhões de parâmetros armazenados a 16 bits por parâmetro exigem cerca de 16 bilhões de bytes só para os pesos. Isso equivale a aproximadamente 14,9 GiB, antes das alocações do runtime e do cache de chave e valor (KV), usado para manter a atenção sobre o prompt e a sequência gerada.</p>
+<p>Modelos quantizados armazenam os pesos com menos bits, reduzindo seu tamanho e muitas vezes permitindo que caibam em uma GPU menor. O rótulo “4 bits” não significa que todo modelo ocupe exatamente quatro bits por parâmetro no arquivo baixado: formatos de quantização adicionam escalas e metadados, e a arquitetura e o empacotamento importam. O cache KV também cresce com o tamanho do contexto e a concorrência. Deixe espaço livre em vez de planejar usar toda a VRAM visível com os pesos.</p>
+<p>Por isso, dizer “um modelo 8B cabe em 12 GB” é incompleto sem o identificador exato do modelo, a quantização, o contexto e as configurações do runtime. Confira o uso real de memória e confirme quanto do modelo está rodando na GPU. Um modelo parcialmente transferido para a RAM do sistema ainda pode funcionar, mas o perfil de desempenho muda.</p>
+
+<h2 id="inferencia-tem-duas-etapas">A inferência tem duas etapas diferentes</h2>
+<p>Primeiro a inferência processa o prompt de entrada (prefill); depois gera a resposta token a token (decode). O prefill pode exigir bastante computação; o decode costuma depender bastante da velocidade com que pesos e o cache KV crescente são lidos da memória. Dizer apenas que “o gargalo é a VRAM” esconde essa diferença.</p>
+<p>A experiência depende de mais do que tokens por segundo: tempo até o primeiro token, tamanho do prompt, tamanho da resposta, solicitações concorrentes e qualidade importam. Uma interação curta e a sumarização de um documento longo podem se comportar de formas bem diferentes na mesma GPU.</p>
+
+<h2 id="privacidade-depende-do-deploy">Privacidade depende do deploy</h2>
+<p>Rodar inferência localmente significa que o prompt pode ser processado pelo modelo local sem ser enviado a um provedor de inferência hospedado. Isso é uma vantagem de privacidade relevante, mas não equivale a um sistema isolado da rede nem garante vazamento zero.</p>
+<p>Por padrão, o Ollama escuta em <code>127.0.0.1</code>. Se publicar a API pelo Docker, vincule a porta do host à interface local, a menos que o acesso pela rede seja intencional e protegido. Por exemplo, use <code>-p 127.0.0.1:11434:11434</code> em vez de publicar a porta em todas as interfaces do host. Revise também logs da aplicação, backups, extensões do navegador e outros serviços que lidam com os mesmos documentos. Baixar modelos exige acesso à rede; um ambiente realmente desconectado precisa de uma configuração offline planejada.</p>
+<p>A operação local dá mais controle sobre para onde vão os prompts. Ainda é preciso configurar esse controle corretamente.</p>
+
+<h2 id="compare-custo-total">Compare o custo total, não só o preço por token</h2>
+<p>Uma API hospedada costuma deixar os custos de uso visíveis como solicitações e tokens. A inferência local transfere parte do custo para compra ou depreciação do hardware, energia, refrigeração, manutenção, horas de engenharia e capacidade reservada para picos. Se a GPU já existe e fica ociosa, o custo marginal de uma solicitação adicional pode ser baixo; isso não torna o sistema inteiro gratuito.</p>
+<p>Estime o custo total em um período realista e compare com a opção hospedada no mesmo nível de qualidade e serviço. Inclua o volume de solicitações, tamanho de prompt e resposta, concorrência, requisitos de disponibilidade e o custo de um fallback. Para pouco volume ou carga muito variável, um serviço hospedado pode ser mais simples. Para carga constante ou requisitos rígidos de residência de dados, a operação local pode compensar.</p>
+
+<h2 id="meça-a-carga-real">Meça a carga de trabalho real</h2>
+<p>Não publico aqui um número de vazão para a minha máquina porque um resultado defensável exige registrar modelo, quantização, contexto, prompt, tamanho da resposta e método de teste. Sem esses detalhes, é difícil reproduzir o resultado e fácil aplicá-lo fora do contexto.</p>
+<p>Para uma comparação útil, registre:</p>
+<ul>
+  <li>Modelo da GPU, VRAM, driver e versão do Ollama.</li>
+  <li>Identificador exato e quantização do modelo, tamanho do contexto e se o modelo inteiro cabe na GPU.</li>
+  <li>Tempo até o primeiro token, taxa de processamento do prompt e tokens gerados por segundo, reportados separadamente.</li>
+  <li>Pico de VRAM e RAM do sistema, concorrência testada e número de execuções repetidas.</li>
+  <li>Qualidade da tarefa em um pequeno conjunto representativo de avaliações, não apenas velocidade.</li>
+</ul>
+<p>Fixe a versão do modelo e publique os comandos ou o script. Repita o teste depois de mudar modelo, quantização ou runtime; melhorar uma métrica pode piorar outra.</p>
+
+<h2 id="quando-inferencia-local-compensa">Quando a inferência local faz sentido</h2>
+<p>Vale avaliar modelos locais quando controle de dados, uso alto e previsível, operação offline ou integração com um sistema já instalado no local justificam manter o serviço. Modelos hospedados podem ser mais adequados quando capacidade máxima, escala rápida ou menos trabalho operacional são prioridades.</p>
+<p>Não existe vencedor universal. Trate o provedor do modelo — local ou hospedado — como uma dependência de arquitetura. Defina seu contrato, timeout, comportamento em falhas, limite de privacidade e avaliação antes de depender dele em um produto.</p>
+<p>Este artigo amplia um <a href="https://www.linkedin.com/pulse/como-ollamas-revolucionam-o-mercado-partir-de-um-hardware-j%C3%BAnior-a1ogf/">texto anterior no LinkedIn sobre Ollama e hardware local</a>, acrescentando limitações explícitas e um plano reproduzível de medição.</p>]]></content:encoded>
+    </item>
     <item>
       <title>GPA: proximidade geográfica, mobilidade urbana e Employer Branding</title>
       <link>https://oscarflaviojr.com/pt/artigos/gpa-proximidade-geografica-employer-branding.html</link>

@@ -99,6 +99,13 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://oscarflaviojr.com/writing/rails-n-plus-one-queries.html"/>
   </url>
   <url>
+    <loc>https://oscarflaviojr.com/pt/artigos/escolher-stack-na-era-da-ia.html</loc>
+    <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oscarflaviojr.com/writing/choosing-a-stack-in-the-ai-era.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://oscarflaviojr.com/pt/artigos/escolher-stack-na-era-da-ia.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://oscarflaviojr.com/writing/choosing-a-stack-in-the-ai-era.html"/>
+  </url>
+  <url>
     <loc>https://oscarflaviojr.com/pt/artigos/gpa-proximidade-geografica-employer-branding.html</loc>
     <lastmod>2026-12-04</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://oscarflaviojr.com/writing/gpa-geographic-proximity-employer-branding.html"/>
@@ -111,6 +118,13 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://oscarflaviojr.com/writing/postgresql-indexes-explain-analyze.html"/>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://oscarflaviojr.com/pt/artigos/indices-postgresql-explain-analyze.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://oscarflaviojr.com/writing/postgresql-indexes-explain-analyze.html"/>
+  </url>
+  <url>
+    <loc>https://oscarflaviojr.com/pt/artigos/llms-locais-ollama-rtx-3060.html</loc>
+    <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oscarflaviojr.com/writing/local-llms-ollama-rtx-3060.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://oscarflaviojr.com/pt/artigos/llms-locais-ollama-rtx-3060.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://oscarflaviojr.com/writing/local-llms-ollama-rtx-3060.html"/>
   </url>
   <url>
     <loc>https://oscarflaviojr.com/pt/artigos/monitoramento-sites-offline-alertas.html</loc>
@@ -190,11 +204,25 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://oscarflaviojr.com/writing/category/software-engineering.html"/>
   </url>
   <url>
+    <loc>https://oscarflaviojr.com/writing/choosing-a-stack-in-the-ai-era.html</loc>
+    <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oscarflaviojr.com/writing/choosing-a-stack-in-the-ai-era.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://oscarflaviojr.com/pt/artigos/escolher-stack-na-era-da-ia.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://oscarflaviojr.com/writing/choosing-a-stack-in-the-ai-era.html"/>
+  </url>
+  <url>
     <loc>https://oscarflaviojr.com/writing/gpa-geographic-proximity-employer-branding.html</loc>
     <lastmod>2026-12-04</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://oscarflaviojr.com/writing/gpa-geographic-proximity-employer-branding.html"/>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://oscarflaviojr.com/pt/artigos/gpa-proximidade-geografica-employer-branding.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://oscarflaviojr.com/writing/gpa-geographic-proximity-employer-branding.html"/>
+  </url>
+  <url>
+    <loc>https://oscarflaviojr.com/writing/local-llms-ollama-rtx-3060.html</loc>
+    <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oscarflaviojr.com/writing/local-llms-ollama-rtx-3060.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://oscarflaviojr.com/pt/artigos/llms-locais-ollama-rtx-3060.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://oscarflaviojr.com/writing/local-llms-ollama-rtx-3060.html"/>
   </url>
   <url>
     <loc>https://oscarflaviojr.com/writing/local-rag-with-ollama.html</loc>
