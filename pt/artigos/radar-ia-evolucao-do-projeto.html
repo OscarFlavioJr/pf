@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script>
+      // Theme: the saved choice, otherwise the system setting. Runs before paint to avoid a flash.
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('theme'); } catch (e) {}
+        var system = matchMedia('(prefers-color-scheme: light)');
+        document.documentElement.dataset.theme = saved || (system.matches ? 'light' : 'dark');
+        if (!saved) system.addEventListener('change', function (e) {
+          try { if (localStorage.getItem('theme')) return; } catch (x) {}
+          document.documentElement.dataset.theme = e.matches ? 'light' : 'dark';
+        });
+      })();
+    </script>
+    <script>
+      // Analytics (Google Tag Manager, Microsoft Clarity) load only after the visitor accepts.
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('consent', 'default', {analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
+      window.loadAnalytics = function () {
+        if (window.analyticsLoaded) return;
+        window.analyticsLoaded = true;
+        var start = function () {
+          gtag('consent', 'update', {analytics_storage: 'granted'});
+          gtag('js', new Date());
+          var gtm = document.createElement('script');
+          gtm.async = true;
+          gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-57TK6DM5';
+          document.head.appendChild(gtm);
+          (function(c,l,a,r,i,t,y){
+              c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+              t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+              y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+          })(window, document, "clarity", "script", "zluenpf4c3");
+          window.clarity('consentv2', {ad_Storage: 'denied', analytics_Storage: 'granted'});
+        };
+        // Prerendered pages wait until the visitor actually opens them.
+        if (document.prerendering) document.addEventListener('prerenderingchange', start, {once: true});
+        else start();
+      };
+      try { if (localStorage.getItem('consent') === 'granted') window.loadAnalytics(); } catch (e) {}
+    </script>
+    <title>Radar IA: de protótipo a plataforma de diagnóstico — Oscar Flávio Jr</title>
+    <meta name="description" content="Como o Radar IA evoluiu de protótipo a plataforma multiempresa, com relatórios comparáveis, controles de acesso e novas fontes de evidência.">
+    <link rel="canonical" href="https://oscarflaviojr.com/pt/artigos/radar-ia-evolucao-do-projeto.html">
+    <link rel="alternate" hreflang="en" href="https://oscarflaviojr.com/writing/radar-ai-from-prototype-to-platform.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://oscarflaviojr.com/pt/artigos/radar-ia-evolucao-do-projeto.html">
+    <link rel="alternate" hreflang="x-default" href="https://oscarflaviojr.com/writing/radar-ai-from-prototype-to-platform.html">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+    <meta name="author" content="Oscar Flávio Jr">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta property="og:site_name" content="Oscar Flávio Jr">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Radar IA: de protótipo a plataforma de diagnóstico">
+    <meta property="og:description" content="Como o Radar IA evoluiu de protótipo a plataforma multiempresa, com relatórios comparáveis, controles de acesso e novas fontes de evidência.">
+    <meta property="og:url" content="https://oscarflaviojr.com/pt/artigos/radar-ia-evolucao-do-projeto.html">
+    <meta property="og:image" content="https://oscarflaviojr.com/assets/og/default-pt.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Radar IA: de protótipo a plataforma de diagnóstico">
+    <meta property="article:published_time" content="2026-12-07T09:00:00-03:00">
+    <meta property="article:modified_time" content="2026-12-07T09:00:00-03:00">
+    <meta property="article:author" content="https://oscarflaviojr.com/pt/sobre.html">
+    <meta property="article:section" content="Engenharia de IA">
+<meta property="article:tag" content="Engenharia de IA">
+    <meta property="article:tag" content="Arquitetura de Software">
+    <meta property="article:tag" content="Employer Branding">
+    <meta property="article:tag" content="Multi-tenant">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Radar IA: de protótipo a plataforma de diagnóstico">
+    <meta name="twitter:description" content="Como o Radar IA evoluiu de protótipo a plataforma multiempresa, com relatórios comparáveis, controles de acesso e novas fontes de evidência.">
+    <meta name="twitter:image" content="https://oscarflaviojr.com/assets/og/default-pt.png">
+    <meta name="twitter:image:alt" content="Radar IA: de protótipo a plataforma de diagnóstico">
+    <link rel="alternate" type="application/rss+xml" title="Oscar Flávio Jr — Artigos" href="https://oscarflaviojr.com/pt/feed.xml">
+    <link rel="author" href="/pt/sobre.html">
+    <link rel="icon" href="/favicon.ico?v=34b31536" sizes="48x48">
+    <link rel="icon" href="/assets/favicon.svg?v=34b31536" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=34b31536">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+    <link rel="stylesheet" href="/assets/css/main.css?v=e850880a">
+    <script src="/assets/js/site.js?v=4d1cc9c1" defer></script>
+    <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.xml","/*.txt"]}}]},"eagerness":"moderate"}]}</script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://oscarflaviojr.com/pt/artigos/radar-ia-evolucao-do-projeto.html#webpage",
+      "url": "https://oscarflaviojr.com/pt/artigos/radar-ia-evolucao-do-projeto.html",
+      "name": "Radar IA: de protótipo a plataforma de diagnóstico",
+      "description": "Como o Radar IA evoluiu de protótipo a plataforma multiempresa, com relatórios comparáveis, controles de acesso e novas fontes de evidência.",
+      "inLanguage": "pt-BR",
+      "datePublished": "2026-12-07T09:00:00-03:00",
+      "dateModified": "2026-12-07T09:00:00-03:00",
+      "author": {
+        "@id": "https://oscarflaviojr.com/#person"
+      },
+      "breadcrumb": {
+        "@id": "https://oscarflaviojr.com/pt/artigos/radar-ia-evolucao-do-projeto.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BlogPosting",
+      "@id": "https://oscarflaviojr.com/pt/artigos/radar-ia-evolucao-do-projeto.html#article",
+      "headline": "Radar IA: de protótipo a plataforma de diagnóstico",
+      "description": "Como o Radar IA evoluiu de protótipo a plataforma multiempresa, com relatórios comparáveis, controles de acesso e novas fontes de evidência.",
+      "abstract": "Em menos de dois meses, o Radar IA passou de uma coleta simples com modelos locais a uma plataforma que combina vários provedores, contexto de empresa, relatórios, regras de acesso e consultas recorrentes. O histórico Git mostra decisões de produto e engenharia, mas não comprova adoção, receita ou impacto em clientes.",
+      "url": "https://oscarflaviojr.com/pt/artigos/radar-ia-evolucao-do-projeto.html",
+      "mainEntityOfPage": {
+        "@id": "https://oscarflaviojr.com/pt/artigos/radar-ia-evolucao-do-projeto.html#webpage"
+      },
+      "inLanguage": "pt-BR",
+      "datePublished": "2026-12-07T09:00:00-03:00",
+      "dateModified": "2026-12-07T09:00:00-03:00",
+      "author": {
+        "@id": "https://oscarflaviojr.com/#person"
+      },
+      "publisher": {
+        "@id": "https://oscarflaviojr.com/#person"
+      },
+      "image": "https://oscarflaviojr.com/assets/og/default-pt.png",
+      "articleSection": "Engenharia de IA",
+      "keywords": [
+        "AI Engineering",
+        "Software Architecture",
+        "Employer Branding",
+        "Multi-tenant"
+      ],
+      "wordCount": 1205,
+      "timeRequired": "PT4M"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://oscarflaviojr.com/pt/artigos/radar-ia-evolucao-do-projeto.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Início",
+          "item": "https://oscarflaviojr.com/pt/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Artigos",
+          "item": "https://oscarflaviojr.com/pt/artigos/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Engenharia de IA",
+          "item": "https://oscarflaviojr.com/pt/artigos/categoria/engenharia-de-ia.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Radar IA: de protótipo a plataforma de diagnóstico",
+          "item": "https://oscarflaviojr.com/pt/artigos/radar-ia-evolucao-do-projeto.html"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Pular para o conteúdo</a>
+    <div class="progress" aria-hidden="true"></div>
+    <header class="site-header" data-header>
+      <div class="container site-header__inner">
+        <a class="brand" href="/pt/"><span class="brand__name">Oscar Flávio Jr</span></a>
+        <nav class="site-nav" aria-label="Principal">
+          <ul>
+              <li><a href="/pt/artigos/" aria-current="page">Artigos</a></li>
+              <li><a href="/pt/projetos/">Projetos</a></li>
+              <li><a href="/pt/sobre.html">Sobre</a></li>
+              <li><a href="/pt/agora.html">Agora</a></li>
+              <li><a href="/pt/contato.html">Contato</a></li>
+          </ul>
+        </nav>
+        <div class="site-tools">
+          <button class="theme-toggle" type="button" data-theme-toggle hidden aria-label="Alternar modo claro ou escuro"><svg class="icon theme-toggle__sun" aria-hidden="true"><use href="/assets/icons.svg#sun"></use></svg><svg class="icon theme-toggle__moon" aria-hidden="true"><use href="/assets/icons.svg#moon"></use></svg></button>
+          <a class="lang-switch" href="/writing/radar-ai-from-prototype-to-platform.html" hreflang="en" lang="en" aria-label="Read this page in English">EN</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="content">
+      <article>
+      <header class="page-hero">
+        <div class="container">
+          <nav class="breadcrumbs" aria-label="Trilha de navegação">
+            <ol>
+              <li><a href="/pt/">Início</a></li>
+              <li><a href="/pt/artigos/">Artigos</a></li>
+              <li><a href="/pt/artigos/categoria/engenharia-de-ia.html">Engenharia de IA</a></li>
+              <li><span aria-current="page">Radar IA: de protótipo a plataforma de diagnóstico</span></li>
+            </ol>
+          </nav>
+          <span class="app-icon" style="--c1:#ff7ae0;--c2:#9c1fb8;view-transition-name:icon-radar" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#cube"></use></svg></span>
+          <p class="eyebrow"><a href="/pt/artigos/categoria/engenharia-de-ia.html">Engenharia de IA</a></p>
+          <h1>Radar IA: de protótipo a plataforma de diagnóstico</h1>
+          <p class="lead">Como o Radar IA evoluiu de protótipo a plataforma multiempresa, com relatórios comparáveis, controles de acesso e novas fontes de evidência.</p>
+          <div class="feature-meta">
+            <span class="byline__author"><span class="avatar" aria-hidden="true">OF</span><span>Por <a href="/pt/sobre.html" rel="author"><span>Oscar Flávio Jr</span></a></span></span>
+            <dl>
+              <div><dt>Publicado</dt><dd><time datetime="2026-12-07T09:00:00-03:00">7 de dezembro de 2026</time></dd></div>
+              <div><dt>Atualizado</dt><dd><time datetime="2026-12-07T09:00:00-03:00">7 de dezembro de 2026</time></dd></div>
+              <div><dt>Leitura</dt><dd>4 min de leitura</dd></div>
+            </dl>
+          </div>
+        </div>
+      </header>
+      <div class="container">
+
+        <div class="article-layout">
+          <aside class="article-aside">
+            <div class="article-aside__inner">
+              <nav class="toc" aria-labelledby="toc-title">
+                <h2 id="toc-title">Nesta página</h2>
+                <ol>
+<li><a href="#uma-pergunta-que-exigiu-um-produto">Uma pergunta que exigiu um produto</a></li>
+<li><a href="#do-experimento-a-uma-arquitetura-com-fronteiras">Do experimento a uma arquitetura com fronteiras</a></li>
+<li><a href="#respostas-viraram-evidencias-comparaveis">Respostas viraram evidências comparáveis</a></li>
+<li><a href="#uma-fotografia-pode-ser-comparada-com-outra">Uma fotografia pode ser comparada com outra</a></li>
+<li><a href="#o-piloto-tambem-precisou-de-governanca">O piloto também precisou de governança</a></li>
+<li><a href="#o-que-o-historico-permite-concluir">O que o histórico permite concluir</a></li>
+                </ol>
+              </nav>
+            </div>
+          </aside>
+
+          <div class="article-main">
+            <section class="summary-box" aria-labelledby="in-short"><h2 id="in-short">Em resumo</h2><p>Em menos de dois meses, o Radar IA passou de uma coleta simples com modelos locais a uma plataforma que combina vários provedores, contexto de empresa, relatórios, regras de acesso e consultas recorrentes. O histórico Git mostra decisões de produto e engenharia, mas não comprova adoção, receita ou impacto em clientes.</p></section>
+
+            <div class="prose">
+<!-- article:start -->
+<h2 id="uma-pergunta-que-exigiu-um-produto">Uma pergunta que exigiu um produto</h2>
+<p>O Radar IA começou com uma pergunta direta: o que alguém encontra quando pede a uma inteligência artificial que recomende uma empresa para trabalhar? Uma resposta isolada podia ser interessante, mas era difícil compará-la, entender seu contexto ou voltar a ela depois. A evolução registrada no repositório mostra como essa pergunta puxou mudanças em arquitetura, governança e apresentação dos resultados.</p>
+<p>Entre 9 de outubro e 6 de dezembro de 2026, o código passou de um protótipo centrado em modelos locais para uma aplicação com autenticação, empresas, planos, vários provedores, relatórios e integrações de dados. O percurso é um estudo de caso de engenharia de produto: não uma medida de tração comercial. Commits mostram o que foi implementado no repositório; sozinhos, não confirmam implantação, frequência de uso ou resultados para clientes.</p>
+
+<h2 id="do-experimento-a-uma-arquitetura-com-fronteiras">Do experimento a uma arquitetura com fronteiras</h2>
+<p>O primeiro desenho separava interface, serviço Python e armazenamento, usando Ollama, MongoDB e Docker. Isso permitia experimentar prompts e observar respostas. Logo depois, o Rails entrou como API de identidade e autorização. Cadastro, sessão protegida, empresas e limites de uso passaram a viver no backend, enquanto o serviço Python ficou concentrado na orquestração da pesquisa.</p>
+<figure class="figure"><div class="figure__frame" tabindex="0"><svg viewBox="0 0 760 270" role="img" aria-labelledby="radar-flow-title radar-flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="radar-flow-title">Fluxo de uma coleta do Radar IA</title><desc id="radar-flow-desc">A pessoa e sua empresa iniciam uma consulta no frontend. Rails valida identidade, tenant e plano. O serviço Python coordena provedores de IA e reúne respostas e evidências para montar o relatório.</desc><rect x="24" y="90" width="145" height="84" rx="12" class="dg-box"/><text x="96" y="126" text-anchor="middle" class="dg-text">Pessoa e empresa</text><text x="96" y="150" text-anchor="middle" class="dg-label">contexto</text><path d="M169 132h38" class="dg-line"/><path d="m199 124 9 8-9 8" class="dg-line"/><rect x="210" y="90" width="150" height="84" rx="12" class="dg-box dg-box--accent"/><text x="285" y="126" text-anchor="middle" class="dg-text">Rails</text><text x="285" y="150" text-anchor="middle" class="dg-label">identidade e acesso</text><path d="M360 132h38" class="dg-line"/><path d="m390 124 9 8-9 8" class="dg-line"/><rect x="400" y="90" width="160" height="84" rx="12" class="dg-box"/><text x="480" y="126" text-anchor="middle" class="dg-text">Serviço Python</text><text x="480" y="150" text-anchor="middle" class="dg-label">perguntas e coleta</text><path d="M560 132h38" class="dg-line"/><path d="m590 124 9 8-9 8" class="dg-line"/><rect x="600" y="90" width="140" height="84" rx="12" class="dg-box"/><text x="670" y="126" text-anchor="middle" class="dg-text">Relatório</text><text x="670" y="150" text-anchor="middle" class="dg-label">respostas e fontes</text></svg></div><figcaption>As responsabilidades foram sendo separadas conforme o protótipo ganhou requisitos de uso organizacional.</figcaption></figure>
+<p>Essa divisão mudou quem podia decidir o quê. O navegador deixou de chamar diretamente a coleta; o Rails passou a verificar usuário, empresa, plano e cota antes de encaminhar uma solicitação autenticada. Essa fronteira é importante em um produto multiempresa: autenticação, propriedade dos dados e limites não podem depender de uma regra escondida na interface.</p>
+
+<h2 id="respostas-viraram-evidencias-comparaveis">Respostas viraram evidências comparáveis</h2>
+<p>Em outubro, o projeto ampliou a coleta para diferentes provedores de IA. As perguntas também deixaram de ser genéricas: passaram a considerar cargo, região, persona, concorrentes e EVP, a proposta de valor ao empregado informada pela empresa. O relatório começou a organizar presença espontânea, avaliações, pontos positivos e negativos, referências, comparação e aderência ao EVP.</p>
+<p>Esse formato não transforma a saída de um modelo em verdade verificada. Uma citação torna uma afirmação mais fácil de investigar, mas não significa que cada frase tenha sido confirmada de maneira independente. O valor do relatório está em reunir sinais para discussão e comparação, mantendo visíveis o provedor e as fontes disponíveis naquela coleta.</p>
+<p>O PDF e a interface também precisaram compartilhar uma interpretação consistente dos resultados. Paginação, links, tabelas, referências e conteúdo longo exigiram trabalho próprio. Exportar um arquivo não era suficiente: o diagnóstico precisava continuar legível e útil fora da tela.</p>
+
+<h2 id="uma-fotografia-pode-ser-comparada-com-outra">Uma fotografia pode ser comparada com outra</h2>
+<p>Uma coleta representa o que determinados provedores responderam a um conjunto de perguntas, com certo contexto, em um momento específico. A possibilidade de refazer a pesquisa e relacioná-la à original introduziu uma dimensão temporal: equipes podem observar o que mudou entre duas fotografias, sem supor que uma consulta isolada represente uma reputação permanente.</p>
+<p>O passo seguinte foi preparar recorrência. Planos e cotas passaram a controlar recursos; agendamentos, trabalhos periódicos e lembretes criaram uma base para novas consultas. Em dezembro, o repositório também passou a incluir snapshots do Glassdoor e um cruzamento opcional com os relatórios. Essa fonte externa amplia a triangulação, mas precisa ser distinguida das respostas generativas e identificada por origem e data.</p>
+
+<h2 id="o-piloto-tambem-precisou-de-governanca">O piloto também precisou de governança</h2>
+<p>Convites, proprietários e convidados, associação de colegas à mesma empresa e liberação de acesso por domínio ajudaram a transformar uma ferramenta individual em um produto pensado para organizações. Cotas e capacidades vinculadas a planos trouxeram regras comerciais para o backend. A abertura gradual por domínios e listas de espera ofereceu um caminho para administrar um piloto.</p>
+<p>A interface acompanhou essa mudança: identidade visual, onboarding, seleção de idioma e uma apresentação mais clara do diagnóstico foram sendo refinados. Essas alterações mostram intenção de tornar a experiência compreensível; o histórico Git não permite afirmar que melhoraram conversão ou satisfação.</p>
+
+<h2 id="o-que-o-historico-permite-concluir">O que o histórico permite concluir</h2>
+<p>O principal amadurecimento foi a acumulação de capacidades: fronteiras entre serviços, pesquisa com múltiplos provedores, evidências contextualizadas, relatórios compartilháveis, regras por empresa e preparação para recorrência. Cada avanço criou novas preocupações: falhas e tempos de resposta dos provedores, proveniência das referências, isolamento entre empresas e consistência entre tela e PDF.</p>
+<p>O percurso também deixa uma lição prática: levar IA para um produto exige mais do que chamar um modelo. É preciso decidir quem pode fazer a consulta, qual contexto deve acompanhá-la, como respostas incompletas são tratadas e como alguém pode examinar o resultado. No Radar IA, essas responsabilidades foram surgindo à medida que a pergunta inicial se aproximou de um uso real por equipes.</p>
+<p>O código disponível até 6 de dezembro de 2026 descreve uma plataforma ainda em evolução. Ele registra uma base para diagnóstico e monitoramento de employer branding em sistemas de IA; não basta, por si só, para afirmar disponibilidade atual, adoção ou impacto de negócio.</p>
+<!-- article:end -->
+            </div>
+
+            <footer class="article-end">
+              <div class="share" aria-label="Compartilhar">
+                <span class="share__label">Compartilhar</span>
+                <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Foscarflaviojr.com%2Fpt%2Fartigos%2Fradar-ia-evolucao-do-projeto.html" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#linkedin"></use></svg> LinkedIn</a>
+                <a href="https://x.com/intent/post?url=https%3A%2F%2Foscarflaviojr.com%2Fpt%2Fartigos%2Fradar-ia-evolucao-do-projeto.html&amp;text=Radar%20IA%3A%20de%20prot%C3%B3tipo%20a%20plataforma%20de%20diagn%C3%B3stico" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#x"></use></svg> X</a>
+                <a href="mailto:?subject=Radar%20IA%3A%20de%20prot%C3%B3tipo%20a%20plataforma%20de%20diagn%C3%B3stico&amp;body=https%3A%2F%2Foscarflaviojr.com%2Fpt%2Fartigos%2Fradar-ia-evolucao-do-projeto.html"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#mail"></use></svg> E-mail</a>
+                <button type="button" data-copy-link="https://oscarflaviojr.com/pt/artigos/radar-ia-evolucao-do-projeto.html" data-copied="Link copiado" hidden><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#link"></use></svg> <span>Copiar link</span></button>
+              </div>
+
+              <section class="references" aria-labelledby="references"><h2 id="references">Base do estudo</h2><p>Análise do histórico Git disponível entre 9 de outubro e 6 de dezembro de 2026, na branch <code>feat/basico-permanente</code> sincronizada com <code>origin/main</code>. As datas indicam commits, não necessariamente lançamento ou uso.</p></section>
+
+              <section aria-labelledby="tags"><h2 id="tags">Tags</h2><ul class="tag-list"><li><a class="tag" href="/pt/artigos/?tag=Engenharia%20de%20IA" rel="tag">Engenharia de IA</a></li><li><a class="tag" href="/pt/artigos/?tag=Arquitetura%20de%20Software" rel="tag">Arquitetura de Software</a></li><li><a class="tag" href="/pt/artigos/?tag=Employer%20Branding" rel="tag">Employer Branding</a></li><li><a class="tag" href="/pt/artigos/?tag=Multi-tenant" rel="tag">Multi-tenant</a></li></ul></section>
+
+              <section class="author-card" aria-labelledby="author">
+                <span class="avatar" aria-hidden="true">OF</span>
+                <div>
+                  <h2 id="author"><a href="/pt/sobre.html" rel="author">Oscar Flávio Jr</a></h2>
+                  <p>Engenheiro de Software na ILoveMyJob, no Brasil. Constrói produtos de software de ponta a ponta com Ruby on Rails, Go, Python e PostgreSQL, e trabalha com IA além de simples chamadas de API.</p>
+                  <p class="link-row">
+                    <a class="link-arrow" href="/pt/sobre.html">Mais sobre o Oscar <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a>
+                    <a class="link-arrow" href="https://www.linkedin.com/in/oscarflaviojr/" rel="me"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#linkedin"></use></svg> LinkedIn</a>
+                    <a class="link-arrow" href="https://github.com/OscarFlavioJr" rel="me"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#github"></use></svg> GitHub</a>
+                  </p>
+                </div>
+              </section>
+
+              <p class="translation-note">Também disponível em inglês: <a href="/writing/radar-ai-from-prototype-to-platform.html" hreflang="en" lang="en">Radar AI: From Prototype to an Employer Brand Diagnostic Platform</a></p>
+            </footer>
+          </div>
+        </div>
+
+        <section class="section" aria-labelledby="related">
+          <div class="section__head"><h2 id="related">Leia também</h2><a class="link-arrow" href="/pt/artigos/">Todos os artigos <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></div>
+          <ul class="post-list">
+              <li class="post-row" data-post data-category="software-engineering" data-tags="Radar IA|Engenharia de IA|Employer Branding">
+                <span class="app-icon app-icon--sm" style="--c1:#64d2ff;--c2:#00609a;view-transition-name:icon-a1" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#branch"></use></svg></span>
+                <div>
+                  <p class="post-row__kicker">Engenharia de Software · <time datetime="2026-12-04">4 de dez de 2026</time> · 8 min de leitura</p>
+                  <h3><a href="/pt/projetos/radar.html">Radar IA: visão geral do projeto</a></h3>
+                  <p>Estudo de caso sobre a evolução do Radar IA, da coleta inicial à plataforma com relatórios e acesso por empresa.</p>
+                  <div class="post-row__meta">
+                    <ul class="tag-list" aria-label="Tags"><li><span class="tag">Radar IA</span></li><li><span class="tag">Engenharia de IA</span></li><li><span class="tag">Employer Branding</span></li><li><span class="tag">Engenharia de IA</span></li></ul>
+                  </div>
+                </div>
+              </li>
+              <li class="post-row" data-post data-category="software-engineering" data-tags="Monitoramento|Alertas|C#|.NET|SRE">
+                <span class="app-icon app-icon--sm" style="--c1:#5ee27a;--c2:#138a3e;view-transition-name:icon-a3" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#pulse"></use></svg></span>
+                <div>
+                  <p class="post-row__kicker">Engenharia de IA · <time datetime="2026-11-30">30 de nov de 2026</time> · 4 min de leitura</p>
+                  <h3><a href="/pt/artigos/rag-local-com-ollama.html">RAG local com Ollama</a></h3>
+                  <p>Como funciona uma arquitetura local de recuperação e geração, e quais decisões afetam contexto, busca e resposta.</p>
+                  <div class="post-row__meta">
+                    <ul class="tag-list" aria-label="Tags"><li><span class="tag">Monitoramento</span></li><li><span class="tag">Alertas</span></li><li><span class="tag">C#</span></li><li><span class="tag">.NET</span></li><li><span class="tag">SRE</span></li></ul>
+                  </div>
+                </div>
+              </li>
+              <li class="post-row" data-post data-category="ai-engineering" data-tags="RAG|Ollama|Embeddings|Python|LLM">
+                <span class="app-icon app-icon--sm" style="--c1:#ff7ae0;--c2:#9c1fb8;view-transition-name:icon-a2" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#cube"></use></svg></span>
+                <div>
+                  <p class="post-row__kicker">Engenharia de IA · <time datetime="2026-11-30">30 de nov de 2026</time> · 4 min de leitura</p>
+                  <h3><a href="/pt/artigos/rag-local-com-ollama.html">RAG local com Ollama: como funciona a geração aumentada por recuperação</a></h3>
+                  <p>O que é RAG, como funciona cada etapa (chunking, embeddings, recuperação e geração) e como montar uma versão local e privada com Ollama e Python.</p>
+                  <div class="post-row__meta">
+                    <ul class="tag-list" aria-label="Tags"><li><span class="tag">RAG</span></li><li><span class="tag">Ollama</span></li><li><span class="tag">Embeddings</span></li><li><span class="tag">Python</span></li><li><span class="tag">LLM</span></li></ul>
+                  </div>
+                </div>
+              </li>
+          </ul>
+        </section>
+      </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="site-footer__grid">
+          <div class="site-footer__about">
+            <a class="brand" href="/pt/"><span class="brand__name">Oscar Flávio Jr</span></a>
+            <p>Engenheiro de Software e Engenheiro de IA no Brasil, escrevendo sobre como construir produtos de software e sistemas inteligentes.</p>
+          </div>
+          <nav aria-label="Site">
+            <h2>Site</h2>
+            <ul>
+              <li><a href="/pt/artigos/">Artigos</a></li>
+              <li><a href="/pt/projetos/">Projetos</a></li>
+              <li><a href="/pt/sobre.html">Sobre</a></li>
+              <li><a href="/pt/agora.html">Agora</a></li>
+              <li><a href="/pt/contato.html">Contato</a></li>
+            </ul>
+          </nav>
+          <div>
+            <h2>Em outros lugares</h2>
+            <ul>
+              <li><a href="https://www.linkedin.com/in/oscarflaviojr/" rel="me">LinkedIn</a></li>
+              <li><a href="https://github.com/OscarFlavioJr" rel="me">GitHub</a></li>
+              <li><a href="mailto:oscarflaviopds@gmail.com">E-mail</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="site-footer__base">
+          <p>© 2026 Oscar Flávio Jr · oscarflaviojr.com</p>
+          <p>HTML estático, CSS e um pouco de JavaScript. <button class="footer-link" type="button" data-consent-open hidden>Preferências de cookies</button></p>
+        </div>
+      </div>
+    </footer>
+    <section class="consent" data-consent hidden aria-labelledby="consent-title">
+      <h2 class="consent__title" id="consent-title">Cookies</h2>
+      <p>Posso usar o Google Tag Manager e o Microsoft Clarity para entender como o site é usado? Eles usam cookies e registram como as páginas são usadas, como cliques e rolagem. Nada é carregado sem o seu aceite.</p>
+      <div class="consent__actions">
+        <button class="pill pill--ghost" type="button" data-consent-choice="denied">Recusar</button>
+        <button class="pill" type="button" data-consent-choice="granted">Aceitar</button>
+      </div>
+    </section>
+  </body>
+</html>
