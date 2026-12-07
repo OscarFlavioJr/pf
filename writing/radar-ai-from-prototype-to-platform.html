@@ -45,7 +45,7 @@
       try { if (localStorage.getItem('consent') === 'granted') window.loadAnalytics(); } catch (e) {}
     </script>
     <title>Radar AI: From Prototype to an Employer Brand Diagnostic Platform — Oscar Flávio Jr</title>
-    <meta name="description" content="How Radar AI grew from a proof of concept into a multi-company diagnostic platform with comparable reports, access controls and additional evidence sources.">
+    <meta name="description" content="How Radar AI grew from a proof of concept into a multi-company diagnostic platform with reports, access controls and clear service boundaries.">
     <link rel="canonical" href="https://oscarflaviojr.com/writing/radar-ai-from-prototype-to-platform.html">
     <link rel="alternate" hreflang="en" href="https://oscarflaviojr.com/writing/radar-ai-from-prototype-to-platform.html">
     <link rel="alternate" hreflang="pt-BR" href="https://oscarflaviojr.com/pt/artigos/radar-ia-evolucao-do-projeto.html">
@@ -60,7 +60,7 @@
     <meta property="og:locale:alternate" content="pt_BR">
     <meta property="og:type" content="article">
     <meta property="og:title" content="Radar AI: From Prototype to an Employer Brand Diagnostic Platform">
-    <meta property="og:description" content="How Radar AI grew from a proof of concept into a multi-company diagnostic platform with comparable reports, access controls and additional evidence sources.">
+    <meta property="og:description" content="How Radar AI grew from a proof of concept into a multi-company diagnostic platform with reports, access controls and clear service boundaries.">
     <meta property="og:url" content="https://oscarflaviojr.com/writing/radar-ai-from-prototype-to-platform.html">
     <meta property="og:image" content="https://oscarflaviojr.com/assets/og/default-en.png">
     <meta property="og:image:width" content="1200">
@@ -76,7 +76,7 @@
     <meta property="article:tag" content="Multi-tenant">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Radar AI: From Prototype to an Employer Brand Diagnostic Platform">
-    <meta name="twitter:description" content="How Radar AI grew from a proof of concept into a multi-company diagnostic platform with comparable reports, access controls and additional evidence sources.">
+    <meta name="twitter:description" content="How Radar AI grew from a proof of concept into a multi-company diagnostic platform with reports, access controls and clear service boundaries.">
     <meta name="twitter:image" content="https://oscarflaviojr.com/assets/og/default-en.png">
     <meta name="twitter:image:alt" content="Radar AI: From Prototype to an Employer Brand Diagnostic Platform">
     <link rel="alternate" type="application/rss+xml" title="Oscar Flávio Jr — Writing" href="https://oscarflaviojr.com/feed.xml">
@@ -99,7 +99,7 @@
       "@id": "https://oscarflaviojr.com/writing/radar-ai-from-prototype-to-platform.html#webpage",
       "url": "https://oscarflaviojr.com/writing/radar-ai-from-prototype-to-platform.html",
       "name": "Radar AI: From Prototype to an Employer Brand Diagnostic Platform",
-      "description": "How Radar AI grew from a proof of concept into a multi-company diagnostic platform with comparable reports, access controls and additional evidence sources.",
+      "description": "How Radar AI grew from a proof of concept into a multi-company diagnostic platform with reports, access controls and clear service boundaries.",
       "inLanguage": "en",
       "datePublished": "2026-12-07T09:00:00-03:00",
       "dateModified": "2026-12-07T09:00:00-03:00",
@@ -114,8 +114,8 @@
       "@type": "BlogPosting",
       "@id": "https://oscarflaviojr.com/writing/radar-ai-from-prototype-to-platform.html#article",
       "headline": "Radar AI: From Prototype to an Employer Brand Diagnostic Platform",
-      "description": "How Radar AI grew from a proof of concept into a multi-company diagnostic platform with comparable reports, access controls and additional evidence sources.",
-      "abstract": "In under two months, Radar AI moved from a simple local-model experiment to a platform combining multiple providers, company context, reports, access rules and recurring queries. The Git history reveals product and engineering decisions, but does not prove adoption, revenue or customer impact.",
+      "description": "How Radar AI grew from a proof of concept into a multi-company diagnostic platform with reports, access controls and clear service boundaries.",
+      "abstract": "Radar AI moved from a simple local-model experiment to a platform combining multiple providers, company context, reports and access rules. The Git history reveals product and engineering decisions, but does not prove adoption or customer impact.",
       "url": "https://oscarflaviojr.com/writing/radar-ai-from-prototype-to-platform.html",
       "mainEntityOfPage": {
         "@id": "https://oscarflaviojr.com/writing/radar-ai-from-prototype-to-platform.html#webpage"
@@ -137,7 +137,7 @@
         "Employer Branding",
         "Multi-tenant"
       ],
-      "wordCount": 1141,
+      "wordCount": 563,
       "timeRequired": "PT4M"
     },
     {
@@ -211,7 +211,7 @@
           <span class="app-icon" style="--c1:#ff7ae0;--c2:#9c1fb8;view-transition-name:icon-radar" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#cube"></use></svg></span>
           <p class="eyebrow"><a href="/writing/category/ai-engineering.html">AI Engineering</a></p>
           <h1>Radar AI: From Prototype to an Employer Brand Diagnostic Platform</h1>
-          <p class="lead">How Radar AI evolved from a proof of concept into a multi-company platform with comparable reports, access controls and additional evidence sources.</p>
+          <p class="lead">How Radar AI evolved from a proof of concept into a multi-company platform with reports, access controls and clear service boundaries.</p>
           <div class="feature-meta">
             <span class="byline__author"><span class="avatar" aria-hidden="true">OF</span><span>By <a href="/about.html" rel="author"><span>Oscar Flávio Jr</span></a></span></span>
             <dl>
@@ -232,9 +232,8 @@
                 <ol>
 <li><a href="#a-question-that-required-a-product">A question that required a product</a></li>
 <li><a href="#from-experiment-to-clear-service-boundaries">From experiment to clear service boundaries</a></li>
-<li><a href="#answers-became-comparable-evidence">Answers became comparable evidence</a></li>
-<li><a href="#one-snapshot-can-be-compared-with-another">One snapshot can be compared with another</a></li>
-<li><a href="#the-pilot-also-needed-governance">The pilot also needed governance</a></li>
+<li><a href="#answers-became-reviewable-evidence">Answers became reviewable evidence</a></li>
+<li><a href="#organizations-needed-governance">Organizations needed governance</a></li>
 <li><a href="#what-the-history-can-tell-us">What the history can tell us</a></li>
                 </ol>
               </nav>
@@ -242,36 +241,32 @@
           </aside>
 
           <div class="article-main">
-            <section class="summary-box" aria-labelledby="in-short"><h2 id="in-short">In short</h2><p>In under two months, Radar AI moved from a simple local-model experiment to a platform combining multiple providers, company context, reports, access rules and recurring queries. The Git history reveals product and engineering decisions, but does not prove adoption, revenue or customer impact.</p></section>
+            <section class="summary-box" aria-labelledby="in-short"><h2 id="in-short">In short</h2><p>Radar AI moved from a simple local-model experiment to a platform combining multiple providers, company context, reports and access rules. The Git history reveals product and engineering decisions, but does not prove adoption or customer impact.</p></section>
 
             <div class="prose">
 <!-- article:start -->
 <h2 id="a-question-that-required-a-product">A question that required a product</h2>
 <p>Radar AI began with a direct question: what does someone find when they ask an AI system to recommend a company as a place to work? A single answer could be interesting, but it was hard to compare, understand in context or revisit later. The repository shows how that question pulled changes in architecture, governance and the way results were presented.</p>
-<p>Between 9 October and 6 December 2026, the code moved from a local-model prototype to an application with authentication, company accounts, plans, multiple providers, reports and data integrations. This is a product engineering case study, not a measure of commercial traction. Commits show what was implemented in the repository; by themselves, they do not confirm deployment, usage frequency or customer outcomes.</p>
+<p>Over time, the code moved from a local-model prototype to an application with authentication, company accounts, multiple providers and reports. This is a product engineering case study, not a measure of commercial traction. Commits show what was implemented in the repository; by themselves, they do not confirm deployment, usage frequency or customer outcomes.</p>
 
 <h2 id="from-experiment-to-clear-service-boundaries">From experiment to clear service boundaries</h2>
-<p>The first design separated the interface, a Python service and storage, using Ollama, MongoDB and Docker. It made it possible to experiment with prompts and inspect responses. Rails soon joined as the identity and authorization API. Registration, protected sessions, company accounts and usage limits moved to the backend, while the Python service focused on research orchestration.</p>
-<figure class="figure"><div class="figure__frame" tabindex="0"><svg viewBox="0 0 760 270" role="img" aria-labelledby="radar-flow-title radar-flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="radar-flow-title">A Radar AI collection flow</title><desc id="radar-flow-desc">A person and company start a query in the frontend. Rails checks identity, tenant and plan. The Python service coordinates AI providers and gathers responses and evidence for the report.</desc><rect x="24" y="90" width="145" height="84" rx="12" class="dg-box"/><text x="96" y="126" text-anchor="middle" class="dg-text">Person + company</text><text x="96" y="150" text-anchor="middle" class="dg-label">context</text><path d="M169 132h38" class="dg-line"/><path d="m199 124 9 8-9 8" class="dg-line"/><rect x="210" y="90" width="150" height="84" rx="12" class="dg-box dg-box--accent"/><text x="285" y="126" text-anchor="middle" class="dg-text">Rails</text><text x="285" y="150" text-anchor="middle" class="dg-label">identity + access</text><path d="M360 132h38" class="dg-line"/><path d="m390 124 9 8-9 8" class="dg-line"/><rect x="400" y="90" width="160" height="84" rx="12" class="dg-box"/><text x="480" y="126" text-anchor="middle" class="dg-text">Python service</text><text x="480" y="150" text-anchor="middle" class="dg-label">questions + collection</text><path d="M560 132h38" class="dg-line"/><path d="m590 124 9 8-9 8" class="dg-line"/><rect x="600" y="90" width="140" height="84" rx="12" class="dg-box"/><text x="670" y="126" text-anchor="middle" class="dg-text">Report</text><text x="670" y="150" text-anchor="middle" class="dg-label">answers + sources</text></svg></div><figcaption>Responsibilities became more distinct as the prototype gained organizational requirements.</figcaption></figure>
-<p>This changed who could make which decisions. The browser stopped calling the collection service directly; Rails began checking the user, company, plan and quota before forwarding an authenticated request. That boundary matters in a multi-company product: authentication, data ownership and limits cannot depend on a rule hidden in the interface.</p>
+<p>The first design separated the interface, a Python service and storage, using Ollama, MongoDB and Docker. It made it possible to experiment with prompts and inspect responses. Rails soon joined as the identity and authorization API. Registration, protected sessions and company accounts moved to the backend, while the Python service focused on research orchestration.</p>
+<figure class="figure"><div class="figure__frame" tabindex="0"><svg viewBox="0 0 760 270" role="img" aria-labelledby="radar-flow-title radar-flow-desc" xmlns="http://www.w3.org/2000/svg"><title id="radar-flow-title">A Radar AI collection flow</title><desc id="radar-flow-desc">A person and company start a query in the frontend. Rails checks identity and tenant. The Python service coordinates AI providers and gathers responses and evidence for the report.</desc><rect x="24" y="90" width="145" height="84" rx="12" class="dg-box"/><text x="96" y="126" text-anchor="middle" class="dg-text">Person + company</text><text x="96" y="150" text-anchor="middle" class="dg-label">context</text><path d="M169 132h38" class="dg-line"/><path d="m199 124 9 8-9 8" class="dg-line"/><rect x="210" y="90" width="150" height="84" rx="12" class="dg-box dg-box--accent"/><text x="285" y="126" text-anchor="middle" class="dg-text">Rails</text><text x="285" y="150" text-anchor="middle" class="dg-label">identity + access</text><path d="M360 132h38" class="dg-line"/><path d="m390 124 9 8-9 8" class="dg-line"/><rect x="400" y="90" width="160" height="84" rx="12" class="dg-box"/><text x="480" y="126" text-anchor="middle" class="dg-text">Python service</text><text x="480" y="150" text-anchor="middle" class="dg-label">questions + collection</text><path d="M560 132h38" class="dg-line"/><path d="m590 124 9 8-9 8" class="dg-line"/><rect x="600" y="90" width="140" height="84" rx="12" class="dg-box"/><text x="670" y="126" text-anchor="middle" class="dg-text">Report</text><text x="670" y="150" text-anchor="middle" class="dg-label">answers + sources</text></svg></div><figcaption>Responsibilities became more distinct as the prototype gained organizational requirements.</figcaption></figure>
+<p>This changed who could make which decisions. The browser stopped calling the collection service directly; Rails began checking the user and company before forwarding an authenticated request. That boundary matters in a multi-company product: authentication, data ownership and access rules cannot depend on a rule hidden in the interface.</p>
 
-<h2 id="answers-became-comparable-evidence">Answers became comparable evidence</h2>
-<p>In October, the project expanded collection across several AI providers. Questions also became less generic: they could account for role, region, persona, competitors and the employee value proposition supplied by the company. Reports began organizing spontaneous presence, evaluations, positive and negative signals, references, comparisons and EVP alignment.</p>
-<p>This format does not turn a model output into verified truth. A citation makes a claim easier to investigate, but does not mean every sentence was independently confirmed. The report is useful as a way to gather signals for discussion and comparison, while keeping the provider and available sources visible for that collection.</p>
+<h2 id="answers-became-reviewable-evidence">Answers became reviewable evidence</h2>
+<p>The project expanded collection across several AI providers, and questions began to take the company's own context into account. Reports began organizing what the answers said together with the references behind them.</p>
+<p>This format does not turn a model output into verified truth. A citation makes a claim easier to investigate, but does not mean every sentence was independently confirmed. The report is useful as a way to gather signals for discussion, while keeping the provider and available sources visible for that collection.</p>
 <p>The PDF and interface also needed to interpret results consistently. Pagination, links, tables, references and long content required focused work. Exporting a file was not enough: the diagnostic had to remain readable and useful off screen.</p>
 
-<h2 id="one-snapshot-can-be-compared-with-another">One snapshot can be compared with another</h2>
-<p>A collection captures how selected providers responded to a set of questions, with a given context, at a particular moment. The ability to rerun a study and connect it to the original added a time dimension: teams can inspect what changed between two snapshots without assuming that one query represents a permanent reputation.</p>
-<p>The next step was preparing for recurrence. Plans and quotas began controlling capabilities; scheduling, periodic jobs and reminders created a foundation for new collections. In December, the repository also gained Glassdoor snapshots and an optional comparison in reports. This external source broadens triangulation, but needs to remain distinct from generative answers and identified by its source and date.</p>
-
-<h2 id="the-pilot-also-needed-governance">The pilot also needed governance</h2>
-<p>Invitations, owner and guest roles, company membership and domain-based access helped turn an individual tool into a product designed for organizations. Quotas and plan entitlements brought commercial rules into the backend. Gradual access by company domain and waitlists offered a way to administer a pilot.</p>
+<h2 id="organizations-needed-governance">Organizations needed governance</h2>
+<p>Invitations, company membership and access controls helped turn an individual tool into a product designed for organizations, with each company's data kept apart from the others.</p>
 <p>The interface followed suit: visual identity, onboarding, language selection and a clearer presentation of the diagnostic evolved over time. These changes show an intent to make the experience easier to understand; the Git history cannot establish that they improved conversion or satisfaction.</p>
 
 <h2 id="what-the-history-can-tell-us">What the history can tell us</h2>
-<p>The main sign of maturity is the accumulation of capabilities: service boundaries, multi-provider research, contextual evidence, shareable reports, company-level rules and preparation for recurring use. Each advance created new concerns: provider failures and response times, reference provenance, isolation between companies and consistency between screen and PDF.</p>
+<p>The main sign of maturity is the accumulation of capabilities: service boundaries, multi-provider research, contextual evidence, shareable reports and company-level rules. Each advance created new concerns: provider failures and response times, reference provenance, isolation between companies and consistency between screen and PDF.</p>
 <p>The practical lesson is that bringing AI into a product takes more than calling a model. Someone must decide who can make the query, what context should travel with it, how incomplete responses are handled and how a person can examine the result. In Radar AI, these responsibilities appeared as the original question moved closer to real team use.</p>
-<p>The code available through 6 December 2026 describes a platform still in progress. It records a foundation for diagnosing and monitoring employer branding in AI systems; on its own, it is not evidence of current availability, adoption or business impact.</p>
+<p>The code describes a platform still in progress. It records a foundation for diagnosing employer branding in AI systems; on its own, it is not evidence of current availability, adoption or business impact.</p>
 <!-- article:end -->
             </div>
 
@@ -284,7 +279,7 @@
                 <button type="button" data-copy-link="https://oscarflaviojr.com/writing/radar-ai-from-prototype-to-platform.html" data-copied="Link copied" hidden><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#link"></use></svg> <span>Copy link</span></button>
               </div>
 
-              <section class="references" aria-labelledby="references"><h2 id="references">Study basis</h2><p>Review of the Git history available from 9 October through 6 December 2026, on <code>feat/basico-permanente</code> synchronized with <code>origin/main</code>. Commit dates do not necessarily indicate release or usage.</p></section>
+              <section class="references" aria-labelledby="references"><h2 id="references">Study basis</h2><p>Review of the project's Git history. Commits show what was implemented, not necessarily what was released or used.</p></section>
 
               <section aria-labelledby="tags"><h2 id="tags">Tags</h2><ul class="tag-list"><li><a class="tag" href="/writing/?tag=AI%20Engineering" rel="tag">AI Engineering</a></li><li><a class="tag" href="/writing/?tag=Software%20Architecture" rel="tag">Software Architecture</a></li><li><a class="tag" href="/writing/?tag=Employer%20Branding" rel="tag">Employer Branding</a></li><li><a class="tag" href="/writing/?tag=Multi-tenant" rel="tag">Multi-tenant</a></li></ul></section>
 
