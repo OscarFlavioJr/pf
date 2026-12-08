@@ -6,7 +6,45 @@
     <atom:link href="https://oscarflaviojr.com/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Technical writing on software engineering, AI engineering and product engineering by Oscar Flávio Jr.</description>
     <language>en</language>
-    <lastBuildDate>Mon, 07 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 07 Dec 2026 13:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Building the Career Site Features Candidates Use</title>
+      <link>https://oscarflaviojr.com/writing/career-site-features-rag.html</link>
+      <guid isPermaLink="true">https://oscarflaviojr.com/writing/career-site-features-rag.html</guid>
+      <pubDate>Mon, 07 Dec 2026 13:00:00 GMT</pubDate>
+      <dc:creator>Oscar Flávio Jr</dc:creator>
+      <category>AI Engineering</category>
+      <description>How a job search, usage dashboard, video FAQ and self-hosted RAG assistant came together to make client career sites simpler for candidates.</description>
+      <content:encoded><![CDATA[<h2 id="a-candidate-experience-goal">A candidate-experience goal</h2>
+<p>Since I joined ILoveMyJob, my mission has been clear: make the candidate experience on our clients’ career sites as smooth and simple as possible. That goal has taken shape one feature at a time. Each one addresses a different moment in the journey, from finding an opening to getting a useful answer about it.</p>
+
+<h2 id="job-search-without-the-wait">Job search without the wait</h2>
+<p>The first step was the <strong>Job Search</strong>, an intelligent filter that reads each client’s public job listings and mirrors them directly on its career site. The feature gives candidates a way to find relevant roles in the place where they are already learning about the employer.</p>
+<p>It also gives the client a more direct path to keep job listings available on the site. The experience does not have to wait on long support timelines or get stuck on technical limitations before candidates can find an opening.</p>
+
+<h2 id="a-dashboard-to-see-what-candidates-need">A dashboard to see what candidates need</h2>
+<p>Alongside the search, I built a <strong>dashboard</strong> that monitors how people interact with the feature in real time. It shows which roles are searched most often, how many clicks each one receives, which days are busiest and which job descriptions candidates read most.</p>
+<p>That turns interaction into feedback. The dashboard helps the team see what attracts attention and where candidates spend time, so conversations about the career site can start from actual usage rather than guesses.</p>
+
+<h2 id="answers-from-the-people-who-work-there">Answers from the people who work there</h2>
+<p>We also created a <strong>video FAQ</strong> to make the contact between employer and candidate feel more human. Instead of relying only on written answers, employees and managers respond to the questions candidates ask most often.</p>
+<p>It gives candidates a chance to hear directly from people who know the company and their work. The format brings faces and voices into a part of the hiring journey that can otherwise feel distant.</p>
+
+<h2 id="a-rag-assistant-grounded-in-company-materials">A RAG assistant grounded in company materials</h2>
+<p>When AI became part of our day-to-day work, I built my first <strong>RAG assistant</strong>. On higher-tier plans, it can talk with a candidate about a role they are interested in and answer using materials provided by that company.</p>
+<p>The assistant runs open models on infrastructure we operate ourselves. Client data is not sent to third-party AI APIs. The point is to give candidates a conversational way to explore the role while grounding answers in the company’s own information.</p>
+
+<h2 id="what-improved-answer-quality">What improved answer quality</h2>
+<p>I reached <strong>98% correct answers on the benchmark I built</strong>, with around 100 questions for each page. That figure describes the results on this benchmark; it is not a promise that every question in every conversation will be answered correctly.</p>
+<p>The work that moved the result most was tuning the chunks, embeddings and model choice together. In a RAG system, these decisions affect different parts of the path: what information is available to retrieve, how the question and passages are represented, and how well the model uses the context it receives. Testing against questions grounded in the actual pages gave me a way to compare those changes.</p>
+<details><summary>What happens when the answer is not in the source material?</summary>
+<p>Each client chooses the fallback behavior for its assistant. It can suggest an email address, point the candidate to another contact channel or simply say it does not know. That policy keeps the experience honest when the company’s materials do not contain the answer.</p>
+</details>
+
+<h2 id="one-journey-built-feature-by-feature">One journey, built feature by feature</h2>
+<p>The job search helps candidates find an opening. The dashboard shows how they use it. Video answers bring employees and managers into the conversation, and the RAG assistant helps candidates explore role information from the company’s materials. Together, these features make the career site more useful across several stages of the candidate journey.</p>
+<p>For people building RAG systems, I’m curious: <strong>what made the biggest difference to accuracy in your projects — chunking, embeddings or the model?</strong></p>]]></content:encoded>
+    </item>
     <item>
       <title>My Load Test Underestimated Capacity by Half</title>
       <link>https://oscarflaviojr.com/writing/production-mode-load-test.html</link>

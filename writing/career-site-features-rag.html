@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script>
+      // Theme: the saved choice, otherwise the system setting. Runs before paint to avoid a flash.
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('theme'); } catch (e) {}
+        var system = matchMedia('(prefers-color-scheme: light)');
+        document.documentElement.dataset.theme = saved || (system.matches ? 'light' : 'dark');
+        if (!saved) system.addEventListener('change', function (e) {
+          try { if (localStorage.getItem('theme')) return; } catch (x) {}
+          document.documentElement.dataset.theme = e.matches ? 'light' : 'dark';
+        });
+      })();
+    </script>
+    <script>
+      // Analytics (Google Tag Manager, Microsoft Clarity) load only after the visitor accepts.
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('consent', 'default', {analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
+      window.loadAnalytics = function () {
+        if (window.analyticsLoaded) return;
+        window.analyticsLoaded = true;
+        var start = function () {
+          gtag('consent', 'update', {analytics_storage: 'granted'});
+          gtag('js', new Date());
+          var gtm = document.createElement('script');
+          gtm.async = true;
+          gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-57TK6DM5';
+          document.head.appendChild(gtm);
+          (function(c,l,a,r,i,t,y){
+              c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+              t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+              y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+          })(window, document, "clarity", "script", "zluenpf4c3");
+          window.clarity('consentv2', {ad_Storage: 'denied', analytics_Storage: 'granted'});
+        };
+        // Prerendered pages wait until the visitor actually opens them.
+        if (document.prerendering) document.addEventListener('prerenderingchange', start, {once: true});
+        else start();
+      };
+      try { if (localStorage.getItem('consent') === 'granted') window.loadAnalytics(); } catch (e) {}
+    </script>
+    <title>Building the Career Site Features Candidates Use — Oscar Flávio Jr</title>
+    <meta name="description" content="How a job search, usage dashboard, video FAQ and self-hosted RAG assistant came together to make client career sites simpler for candidates.">
+    <link rel="canonical" href="https://oscarflaviojr.com/writing/career-site-features-rag.html">
+    <link rel="alternate" hreflang="en" href="https://oscarflaviojr.com/writing/career-site-features-rag.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://oscarflaviojr.com/pt/artigos/funcionalidades-sites-carreira-rag.html">
+    <link rel="alternate" hreflang="x-default" href="https://oscarflaviojr.com/writing/career-site-features-rag.html">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+    <meta name="author" content="Oscar Flávio Jr">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta property="og:site_name" content="Oscar Flávio Jr">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="pt_BR">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Building the Career Site Features Candidates Use">
+    <meta property="og:description" content="How a job search, usage dashboard, video FAQ and self-hosted RAG assistant came together to make client career sites simpler for candidates.">
+    <meta property="og:url" content="https://oscarflaviojr.com/writing/career-site-features-rag.html">
+    <meta property="og:image" content="https://oscarflaviojr.com/assets/og/default-en.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Building the Career Site Features Candidates Use">
+    <meta property="article:published_time" content="2026-12-07T10:00:00-03:00">
+    <meta property="article:modified_time" content="2026-12-07T10:00:00-03:00">
+    <meta property="article:author" content="https://oscarflaviojr.com/about.html">
+    <meta property="article:section" content="AI Engineering">
+    <meta property="article:tag" content="Career Sites">
+    <meta property="article:tag" content="Candidate Experience">
+    <meta property="article:tag" content="RAG">
+    <meta property="article:tag" content="Embeddings">
+    <meta property="article:tag" content="Ollama">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Building the Career Site Features Candidates Use">
+    <meta name="twitter:description" content="How a job search, usage dashboard, video FAQ and self-hosted RAG assistant came together to make client career sites simpler for candidates.">
+    <meta name="twitter:image" content="https://oscarflaviojr.com/assets/og/default-en.png">
+    <meta name="twitter:image:alt" content="Building the Career Site Features Candidates Use">
+    <link rel="alternate" type="application/rss+xml" title="Oscar Flávio Jr — Writing" href="https://oscarflaviojr.com/feed.xml">
+    <link rel="author" href="/about.html">
+    <link rel="icon" href="/favicon.ico?v=34b31536" sizes="48x48">
+    <link rel="icon" href="/assets/favicon.svg?v=34b31536" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=34b31536">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+    <link rel="stylesheet" href="/assets/css/main.css?v=e850880a">
+    <script src="/assets/js/site.js?v=4d1cc9c1" defer></script>
+    <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.xml","/*.txt"]}}]},"eagerness":"moderate"}]}</script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://oscarflaviojr.com/#website",
+      "url": "https://oscarflaviojr.com/",
+      "name": "Oscar Flávio Jr",
+      "description": "Personal website and technical writing of Oscar Flávio Jr, Software Engineer and AI Engineer.",
+      "inLanguage": [
+        "en",
+        "pt-BR"
+      ],
+      "author": {
+        "@id": "https://oscarflaviojr.com/#person"
+      },
+      "publisher": {
+        "@id": "https://oscarflaviojr.com/#person"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://oscarflaviojr.com/#person",
+      "name": "Oscar Flávio Jr",
+      "alternateName": [
+        "Oscar Flávio Júnior",
+        "Oscar Júnior"
+      ],
+      "givenName": "Oscar",
+      "additionalName": "Flávio",
+      "honorificSuffix": "Jr.",
+      "url": "https://oscarflaviojr.com/about.html",
+      "jobTitle": [
+        "Software Engineer",
+        "AI Engineer"
+      ],
+      "worksFor": {
+        "@type": "Organization",
+        "name": "ILoveMyJob"
+      },
+      "description": "Software Engineer at ILoveMyJob, based in Brazil. Builds software products end to end with Ruby on Rails, Go, Python and PostgreSQL, and works on AI products beyond simple API calls.",
+      "email": "mailto:oscarflaviopds@gmail.com",
+      "homeLocation": {
+        "@type": "Country",
+        "name": "Brazil"
+      },
+      "alumniOf": {
+        "@type": "CollegeOrUniversity",
+        "name": "Centro Universitário Ritter dos Reis",
+        "alternateName": "UniRitter",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Porto Alegre",
+          "addressRegion": "RS",
+          "addressCountry": "BR"
+        }
+      },
+      "hasCredential": {
+        "@type": "EducationalOccupationalCredential",
+        "credentialCategory": "degree",
+        "name": "Bachelor's degree in Computer Science",
+        "recognizedBy": {
+          "@type": "CollegeOrUniversity",
+          "name": "Centro Universitário Ritter dos Reis"
+        }
+      },
+      "knowsAbout": [
+        "Software Engineering",
+        "AI Engineering",
+        "Product Engineering",
+        "Retrieval-Augmented Generation",
+        "Large Language Models",
+        "Ruby on Rails",
+        "Go",
+        "Python",
+        "PostgreSQL",
+        "API design",
+        "Observability"
+      ],
+      "knowsLanguage": [
+        "pt-BR",
+        "en"
+      ],
+      "sameAs": [
+        "https://www.linkedin.com/in/oscarflaviojr/",
+        "https://github.com/OscarFlavioJr"
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://oscarflaviojr.com/writing/career-site-features-rag.html#webpage",
+      "url": "https://oscarflaviojr.com/writing/career-site-features-rag.html",
+      "name": "Building the Career Site Features Candidates Use",
+      "description": "How a job search, usage dashboard, video FAQ and self-hosted RAG assistant came together to make client career sites simpler for candidates.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://oscarflaviojr.com/#website"
+      },
+      "author": {
+        "@id": "https://oscarflaviojr.com/#person"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://oscarflaviojr.com/assets/og/default-en.png",
+        "width": 1200,
+        "height": 630
+      },
+      "breadcrumb": {
+        "@id": "https://oscarflaviojr.com/writing/career-site-features-rag.html#breadcrumb"
+      },
+      "datePublished": "2026-12-07T10:00:00-03:00",
+      "dateModified": "2026-12-07T10:00:00-03:00",
+      "mainEntity": {
+        "@id": "https://oscarflaviojr.com/writing/career-site-features-rag.html#article"
+      }
+    },
+    {
+      "@type": "BlogPosting",
+      "@id": "https://oscarflaviojr.com/writing/career-site-features-rag.html#article",
+      "headline": "Building the Career Site Features Candidates Use",
+      "alternativeHeadline": "How a job search, usage dashboard, video FAQ and self-hosted RAG assistant came together to make client career sites simpler for candidates.",
+      "description": "How a job search, usage dashboard, video FAQ and self-hosted RAG assistant came together to make client career sites simpler for candidates.",
+      "abstract": "A suite of career-site features grew from one goal: make the candidate experience simpler. It includes a job search that mirrors public listings, a real-time usage dashboard, employee-led video answers and a self-hosted RAG assistant grounded in each company’s materials.",
+      "url": "https://oscarflaviojr.com/writing/career-site-features-rag.html",
+      "mainEntityOfPage": {
+        "@id": "https://oscarflaviojr.com/writing/career-site-features-rag.html#webpage"
+      },
+      "isPartOf": {
+        "@id": "https://oscarflaviojr.com/writing/#blog"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-07T10:00:00-03:00",
+      "dateModified": "2026-12-07T10:00:00-03:00",
+      "author": {
+        "@id": "https://oscarflaviojr.com/#person"
+      },
+      "publisher": {
+        "@id": "https://oscarflaviojr.com/#person"
+      },
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://oscarflaviojr.com/assets/og/default-en.png",
+        "width": 1200,
+        "height": 630
+      },
+      "articleSection": "AI Engineering",
+      "keywords": [
+        "Career Sites",
+        "Candidate Experience",
+        "RAG",
+        "Embeddings",
+        "Ollama"
+      ],
+      "wordCount": 644,
+      "timeRequired": "PT5M",
+      "citation": [
+        {
+          "@type": "CreativeWork",
+          "name": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "url": "https://arxiv.org/abs/2005.11401",
+          "publisher": {"@type": "Organization", "name": "arXiv"}
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Ollama API documentation",
+          "url": "https://github.com/ollama/ollama/blob/main/docs/api.md",
+          "publisher": {"@type": "Organization", "name": "Ollama"}
+        }
+      ],
+      "workTranslation": {
+        "@id": "https://oscarflaviojr.com/pt/artigos/funcionalidades-sites-carreira-rag.html#article"
+      },
+      "relatedLink": [
+        "https://oscarflaviojr.com/writing/postgresql-indexes-explain-analyze.html",
+        "https://oscarflaviojr.com/writing/uptime-monitoring-consecutive-failures.html",
+        "https://oscarflaviojr.com/writing/rails-n-plus-one-queries.html"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://oscarflaviojr.com/writing/career-site-features-rag.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://oscarflaviojr.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Writing",
+          "item": "https://oscarflaviojr.com/writing/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "AI Engineering",
+          "item": "https://oscarflaviojr.com/writing/category/ai-engineering.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Building the Career Site Features Candidates Use",
+          "item": "https://oscarflaviojr.com/writing/career-site-features-rag.html"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <div class="progress" aria-hidden="true"></div>
+    <header class="site-header" data-header>
+      <div class="container site-header__inner">
+        <a class="brand" href="/"><span class="brand__name">Oscar Flávio Jr</span></a>
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+              <li><a href="/writing/" aria-current="page">Writing</a></li>
+              <li><a href="/projects/">Projects</a></li>
+              <li><a href="/about.html">About</a></li>
+              <li><a href="/now.html">Now</a></li>
+              <li><a href="/contact.html">Contact</a></li>
+          </ul>
+        </nav>
+        <div class="site-tools">
+          <button class="theme-toggle" type="button" data-theme-toggle hidden aria-label="Switch light or dark mode"><svg class="icon theme-toggle__sun" aria-hidden="true"><use href="/assets/icons.svg#sun"></use></svg><svg class="icon theme-toggle__moon" aria-hidden="true"><use href="/assets/icons.svg#moon"></use></svg></button>
+          <a class="lang-switch" href="/pt/artigos/funcionalidades-sites-carreira-rag.html" hreflang="pt-BR" lang="pt-BR" aria-label="Ler esta página em português">PT</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="content">
+      <article>
+      <header class="page-hero">
+        <div class="container">
+          <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <ol>
+              <li><a href="/">Home</a></li>
+              <li><a href="/writing/">Writing</a></li>
+              <li><a href="/writing/category/ai-engineering.html">AI Engineering</a></li>
+              <li><span aria-current="page">Building the Career Site Features Candidates Use</span></li>
+            </ol>
+          </nav>
+          <span class="app-icon" style="--c1:#ff7ae0;--c2:#9c1fb8;view-transition-name:icon-a2" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#cube"></use></svg></span>
+          <p class="eyebrow"><a href="/writing/category/ai-engineering.html">AI Engineering</a></p>
+          <h1>Building the Career Site Features Candidates Use</h1>
+          <p class="lead">How a job search, usage dashboard, video FAQ and self-hosted RAG assistant came together to make client career sites simpler for candidates.</p>
+          <div class="feature-meta">
+            <span class="byline__author"><span class="avatar" aria-hidden="true">OF</span><span>By <a href="/about.html" rel="author"><span>Oscar Flávio Jr</span></a></span></span>
+            <dl>
+              <div><dt>Published</dt><dd><time datetime="2026-12-07T10:00:00-03:00">7 December 2026</time></dd></div>
+              <div><dt>Updated</dt><dd><time datetime="2026-12-07T10:00:00-03:00">7 December 2026</time></dd></div>
+              <div><dt>Reading time</dt><dd>5 min read</dd></div>
+            </dl>
+          </div>
+        </div>
+      </header>
+      <div class="container">
+
+        <div class="article-layout">
+          <aside class="article-aside">
+            <div class="article-aside__inner">
+              <nav class="toc" aria-labelledby="toc-title">
+                <h2 id="toc-title">On this page</h2>
+                <ol><li><a href="#a-candidate-experience-goal">A candidate-experience goal</a></li><li><a href="#job-search-without-the-wait">Job search without the wait</a></li><li><a href="#a-dashboard-to-see-what-candidates-need">A dashboard to see what candidates need</a></li><li><a href="#answers-from-the-people-who-work-there">Answers from the people who work there</a></li><li><a href="#a-rag-assistant-grounded-in-company-materials">A RAG assistant grounded in company materials</a></li><li><a href="#what-improved-answer-quality">What improved answer quality</a></li><li><a href="#one-journey-built-feature-by-feature">One journey, built feature by feature</a></li></ol>
+              </nav>
+            </div>
+          </aside>
+
+          <div class="article-main">
+            <section class="summary-box" aria-labelledby="in-short">
+              <h2 id="in-short">In short</h2>
+              <p>A suite of career-site features grew from one goal: make the candidate experience simpler. It includes a job search that mirrors public listings, a real-time usage dashboard, employee-led video answers and a self-hosted RAG assistant grounded in each company’s materials.</p>
+            </section>
+
+            <div class="prose">
+<!-- article:start -->
+<h2 id="a-candidate-experience-goal">A candidate-experience goal</h2>
+<p>Since I joined ILoveMyJob, my mission has been clear: make the candidate experience on our clients’ career sites as smooth and simple as possible. That goal has taken shape one feature at a time. Each one addresses a different moment in the journey, from finding an opening to getting a useful answer about it.</p>
+
+<h2 id="job-search-without-the-wait">Job search without the wait</h2>
+<p>The first step was the <strong>Job Search</strong>, an intelligent filter that reads each client’s public job listings and mirrors them directly on its career site. The feature gives candidates a way to find relevant roles in the place where they are already learning about the employer.</p>
+<p>It also gives the client a more direct path to keep job listings available on the site. The experience does not have to wait on long support timelines or get stuck on technical limitations before candidates can find an opening.</p>
+
+<h2 id="a-dashboard-to-see-what-candidates-need">A dashboard to see what candidates need</h2>
+<p>Alongside the search, I built a <strong>dashboard</strong> that monitors how people interact with the feature in real time. It shows which roles are searched most often, how many clicks each one receives, which days are busiest and which job descriptions candidates read most.</p>
+<p>That turns interaction into feedback. The dashboard helps the team see what attracts attention and where candidates spend time, so conversations about the career site can start from actual usage rather than guesses.</p>
+
+<h2 id="answers-from-the-people-who-work-there">Answers from the people who work there</h2>
+<p>We also created a <strong>video FAQ</strong> to make the contact between employer and candidate feel more human. Instead of relying only on written answers, employees and managers respond to the questions candidates ask most often.</p>
+<p>It gives candidates a chance to hear directly from people who know the company and their work. The format brings faces and voices into a part of the hiring journey that can otherwise feel distant.</p>
+
+<h2 id="a-rag-assistant-grounded-in-company-materials">A RAG assistant grounded in company materials</h2>
+<p>When AI became part of our day-to-day work, I built my first <strong>RAG assistant</strong>. On higher-tier plans, it can talk with a candidate about a role they are interested in and answer using materials provided by that company.</p>
+<p>The assistant runs open models on infrastructure we operate ourselves. Client data is not sent to third-party AI APIs. The point is to give candidates a conversational way to explore the role while grounding answers in the company’s own information.</p>
+
+<h2 id="what-improved-answer-quality">What improved answer quality</h2>
+<p>I reached <strong>98% correct answers on the benchmark I built</strong>, with around 100 questions for each page. That figure describes the results on this benchmark; it is not a promise that every question in every conversation will be answered correctly.</p>
+<p>The work that moved the result most was tuning the chunks, embeddings and model choice together. In a RAG system, these decisions affect different parts of the path: what information is available to retrieve, how the question and passages are represented, and how well the model uses the context it receives. Testing against questions grounded in the actual pages gave me a way to compare those changes.</p>
+<details><summary>What happens when the answer is not in the source material?</summary>
+<p>Each client chooses the fallback behavior for its assistant. It can suggest an email address, point the candidate to another contact channel or simply say it does not know. That policy keeps the experience honest when the company’s materials do not contain the answer.</p>
+</details>
+
+<h2 id="one-journey-built-feature-by-feature">One journey, built feature by feature</h2>
+<p>The job search helps candidates find an opening. The dashboard shows how they use it. Video answers bring employees and managers into the conversation, and the RAG assistant helps candidates explore role information from the company’s materials. Together, these features make the career site more useful across several stages of the candidate journey.</p>
+<p>For people building RAG systems, I’m curious: <strong>what made the biggest difference to accuracy in your projects — chunking, embeddings or the model?</strong></p>
+<!-- article:end -->
+            </div>
+
+            <footer class="article-end">
+              <div class="share" aria-label="Share">
+                <span class="share__label">Share</span>
+                <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Foscarflaviojr.com%2Fwriting%2Fcareer-site-features-rag.html" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#linkedin"></use></svg> LinkedIn</a>
+                <a href="https://x.com/intent/post?url=https%3A%2F%2Foscarflaviojr.com%2Fwriting%2Fcareer-site-features-rag.html&amp;text=Building%20the%20Career%20Site%20Features%20Candidates%20Use" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#x"></use></svg> X</a>
+                <a href="mailto:?subject=Building%20the%20Career%20Site%20Features%20Candidates%20Use&amp;body=https%3A%2F%2Foscarflaviojr.com%2Fwriting%2Fcareer-site-features-rag.html"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#mail"></use></svg> Email</a>
+                <button type="button" data-copy-link="https://oscarflaviojr.com/writing/career-site-features-rag.html" data-copied="Link copied" hidden><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#link"></use></svg> <span>Copy link</span></button>
+              </div>
+
+              <section class="references" aria-labelledby="references">
+                <h2 id="references">Related reading</h2>
+                <ol><li><a href="/writing/local-rag-with-ollama.html">Local RAG with Ollama: how retrieval-augmented generation works</a></li><li><a href="/writing/local-llms-ollama-rtx-3060.html">Running local LLMs with Ollama</a></li></ol>
+              </section>
+
+              <section aria-labelledby="tags">
+                <h2 id="tags">Tags</h2>
+                <ul class="tag-list"><li><a class="tag" href="/writing/?tag=Career%20Sites" rel="tag">Career Sites</a></li><li><a class="tag" href="/writing/?tag=Candidate%20Experience" rel="tag">Candidate Experience</a></li><li><a class="tag" href="/writing/?tag=RAG" rel="tag">RAG</a></li><li><a class="tag" href="/writing/?tag=Embeddings" rel="tag">Embeddings</a></li><li><a class="tag" href="/writing/?tag=Ollama" rel="tag">Ollama</a></li></ul>
+              </section>
+
+              <section class="author-card" aria-labelledby="author">
+                <span class="avatar" aria-hidden="true">OF</span>
+                <div>
+                  <h2 id="author"><a href="/about.html" rel="author">Oscar Flávio Jr</a></h2>
+                  <p>Software Engineer at ILoveMyJob, based in Brazil. Builds software products end to end with Ruby on Rails, Go, Python and PostgreSQL, and works on AI products beyond simple API calls.</p>
+                  <p class="link-row">
+                    <a class="link-arrow" href="/about.html">More about Oscar <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a>
+                    <a class="link-arrow" href="https://www.linkedin.com/in/oscarflaviojr/" rel="me"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#linkedin"></use></svg> LinkedIn</a>
+                    <a class="link-arrow" href="https://github.com/OscarFlavioJr" rel="me"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#github"></use></svg> GitHub</a>
+                  </p>
+                </div>
+              </section>
+
+              <p class="translation-note">Also available in Portuguese: <a href="/pt/artigos/funcionalidades-sites-carreira-rag.html" hreflang="pt-BR" lang="pt-BR">Read the Portuguese version</a></p>
+            </footer>
+          </div>
+        </div>
+
+        <section class="section" aria-labelledby="related">
+          <div class="section__head"><h2 id="related">Related writing</h2><a class="link-arrow" href="/writing/">All writing <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></div>
+          <ul class="post-list">
+              <li class="post-row" data-post data-category="software-engineering" data-tags="PostgreSQL|SQL|Performance|Ruby on Rails">
+                <span class="app-icon app-icon--sm" style="--c1:#64d2ff;--c2:#00609a;view-transition-name:icon-a1" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#branch"></use></svg></span>
+                <div>
+                  <p class="post-row__kicker">Software Engineering · <time datetime="2026-11-30">30 Nov 2026</time> · 3 min read</p>
+                  <h3><a href="/writing/postgresql-indexes-explain-analyze.html">PostgreSQL indexes: B-tree, GIN and partial indexes, validated with EXPLAIN ANALYZE</a></h3>
+                  <p>How to choose between B-tree, GIN, composite and partial indexes in PostgreSQL, read the plan with EXPLAIN ANALYZE, and create indexes without locking production.</p>
+                  <div class="post-row__meta">
+                    <ul class="tag-list" aria-label="Tags"><li><span class="tag">PostgreSQL</span></li><li><span class="tag">SQL</span></li><li><span class="tag">Performance</span></li><li><span class="tag">Ruby on Rails</span></li></ul>
+                  </div>
+                </div>
+              </li>
+              <li class="post-row" data-post data-category="software-engineering" data-tags="Monitoring|Alerting|C#|.NET|SRE">
+                <span class="app-icon app-icon--sm" style="--c1:#5ee27a;--c2:#138a3e;view-transition-name:icon-a3" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#pulse"></use></svg></span>
+                <div>
+                  <p class="post-row__kicker">Software Engineering · <time datetime="2026-11-30">30 Nov 2026</time> · 5 min read</p>
+                  <h3><a href="/writing/uptime-monitoring-consecutive-failures.html">Uptime monitoring: why you should alert only after consecutive failures</a></h3>
+                  <p>How to build an availability monitor that catches real outages without false alarms: consecutive failures, detection time, states and a C# example.</p>
+                  <div class="post-row__meta">
+                    <ul class="tag-list" aria-label="Tags"><li><span class="tag">Monitoring</span></li><li><span class="tag">Alerting</span></li><li><span class="tag">C#</span></li><li><span class="tag">.NET</span></li><li><span class="tag">SRE</span></li></ul>
+                  </div>
+                </div>
+              </li>
+              <li class="post-row" data-post data-category="software-engineering" data-tags="Ruby on Rails|Active Record|Performance|SQL">
+                <span class="app-icon app-icon--sm" style="--c1:#5ac8fa;--c2:#0a5fd6;view-transition-name:icon-a0" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#database"></use></svg></span>
+                <div>
+                  <p class="post-row__kicker">Software Engineering · <time datetime="2026-11-30">30 Nov 2026</time> · 3 min read</p>
+                  <h3><a href="/writing/rails-n-plus-one-queries.html">N+1 queries in Rails: how to find them, fix them and keep them from coming back</a></h3>
+                  <p>What the N+1 problem is in Active Record, when to use includes, preload or eager_load, and how strict_loading stops regressions.</p>
+                  <div class="post-row__meta">
+                    <ul class="tag-list" aria-label="Tags"><li><span class="tag">Ruby on Rails</span></li><li><span class="tag">Active Record</span></li><li><span class="tag">Performance</span></li><li><span class="tag">SQL</span></li></ul>
+                  </div>
+                </div>
+              </li>
+          </ul>
+        </section>
+      </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="site-footer__grid">
+          <div class="site-footer__about">
+            <a class="brand" href="/"><span class="brand__name">Oscar Flávio Jr</span></a>
+            <p>Software Engineer and AI Engineer based in Brazil, writing about building software products and intelligent systems.</p>
+          </div>
+          <nav aria-label="Site">
+            <h2>Site</h2>
+            <ul>
+              <li><a href="/writing/">Writing</a></li>
+              <li><a href="/projects/">Projects</a></li>
+              <li><a href="/about.html">About</a></li>
+              <li><a href="/now.html">Now</a></li>
+              <li><a href="/contact.html">Contact</a></li>
+            </ul>
+          </nav>
+          <div>
+            <h2>Elsewhere</h2>
+            <ul>
+              <li><a href="https://www.linkedin.com/in/oscarflaviojr/" rel="me">LinkedIn</a></li>
+              <li><a href="https://github.com/OscarFlavioJr" rel="me">GitHub</a></li>
+              <li><a href="mailto:oscarflaviopds@gmail.com">Email</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="site-footer__base">
+          <p>© 2026 Oscar Flávio Jr · oscarflaviojr.com</p>
+          <p>Static HTML, CSS and a little JavaScript. <button class="footer-link" type="button" data-consent-open hidden>Cookie preferences</button></p>
+        </div>
+      </div>
+    </footer>
+    <section class="consent" data-consent hidden aria-labelledby="consent-title">
+      <h2 class="consent__title" id="consent-title">Cookies</h2>
+      <p>May I use Google Tag Manager and Microsoft Clarity to see how this site is used? They set cookies and record how pages are used, such as clicks and scrolling. Nothing loads unless you accept.</p>
+      <div class="consent__actions">
+        <button class="pill pill--ghost" type="button" data-consent-choice="denied">Decline</button>
+        <button class="pill" type="button" data-consent-choice="granted">Accept</button>
+      </div>
+    </section>
+  </body>
+</html>

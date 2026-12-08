@@ -6,7 +6,45 @@
     <atom:link href="https://oscarflaviojr.com/pt/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Artigos técnicos de Oscar Flávio Jr sobre engenharia de software, engenharia de IA e engenharia de produto.</description>
     <language>pt-BR</language>
-    <lastBuildDate>Mon, 07 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 07 Dec 2026 13:00:00 GMT</lastBuildDate>
+    <item>
+      <title>As funcionalidades de sites de carreira que construímos, peça por peça</title>
+      <link>https://oscarflaviojr.com/pt/artigos/funcionalidades-sites-carreira-rag.html</link>
+      <guid isPermaLink="true">https://oscarflaviojr.com/pt/artigos/funcionalidades-sites-carreira-rag.html</guid>
+      <pubDate>Mon, 07 Dec 2026 13:00:00 GMT</pubDate>
+      <dc:creator>Oscar Flávio Jr</dc:creator>
+      <category>Engenharia de IA</category>
+      <description>Como um buscador de vagas, dashboard de uso, FAQ em vídeo e assistente RAG próprio se uniram para simplificar os sites de carreira dos clientes.</description>
+      <content:encoded><![CDATA[<h2 id="um-objetivo-de-experiencia-do-candidato">Um objetivo de experiência do candidato</h2>
+<p>Desde que entrei na ILoveMyJob, minha missão é clara: tornar a experiência dos candidatos nos sites de carreira dos nossos clientes a mais fluida e simples possível. Esse objetivo ganhou forma funcionalidade por funcionalidade. Cada uma cuida de um momento da jornada, desde encontrar uma vaga até conseguir uma resposta útil sobre ela.</p>
+
+<h2 id="buscador-de-vagas-sem-espera">Buscador de vagas sem espera</h2>
+<p>O primeiro passo foi o <strong>Buscador de Vagas</strong>, um filtro inteligente que lê as vagas públicas de cada cliente e as espelha diretamente no site de carreiras. Assim, o candidato consegue encontrar oportunidades no mesmo lugar em que conhece a empresa.</p>
+<p>A funcionalidade também dá ao cliente um caminho mais direto para manter as vagas disponíveis no site. A publicação não precisa ficar esperando longos prazos de suporte nem parar diante de limitações técnicas antes de chegar aos candidatos.</p>
+
+<h2 id="dashboard-para-entender-o-que-os-candidatos-procuram">Dashboard para entender o que os candidatos procuram</h2>
+<p>Junto com a busca, construí um <strong>dashboard</strong> que monitora em tempo real como as pessoas interagem com a funcionalidade. Ele mostra quais vagas são mais buscadas, quantos cliques cada uma recebe, quais dias têm mais movimento e quais descrições de vaga os candidatos mais leem.</p>
+<p>Essas interações viram feedback. O dashboard ajuda a equipe a perceber o que chama atenção e onde os candidatos passam mais tempo, para que as conversas sobre o site comecem pelo uso real, não por suposições.</p>
+
+<h2 id="respostas-de-quem-trabalha-na-empresa">Respostas de quem trabalha na empresa</h2>
+<p>Também criamos uma <strong>FAQ em vídeo</strong> para humanizar o contato entre empregador e candidato. Em vez de depender apenas de respostas escritas, colaboradores e gestores respondem às perguntas mais frequentes.</p>
+<p>Assim, o candidato pode ouvir diretamente de quem conhece a empresa e o trabalho. O formato aproxima pessoas e vozes de uma etapa do processo seletivo que, muitas vezes, parece distante.</p>
+
+<h2 id="assistente-rag-com-base-nos-materiais-da-empresa">Assistente RAG com base nos materiais da empresa</h2>
+<p>Quando a IA passou a fazer parte de vez do nosso dia a dia, construí meu primeiro <strong>assistente RAG</strong>. Nos planos maiores, ele conversa com o candidato sobre uma vaga de interesse e responde com base nos materiais fornecidos por cada empresa.</p>
+<p>O assistente roda modelos abertos em uma infraestrutura que operamos. Os dados dos clientes não são enviados para APIs de IA de terceiros. A proposta é oferecer uma conversa que ajude o candidato a explorar a vaga, com respostas fundamentadas nas informações da própria empresa.</p>
+
+<h2 id="o-que-melhorou-a-qualidade-das-respostas">O que melhorou a qualidade das respostas</h2>
+<p>Cheguei a <strong>98% de respostas corretas no benchmark que montei</strong>, com cerca de 100 perguntas por página. Esse número descreve o resultado nesse benchmark; não é uma promessa de que toda pergunta em qualquer conversa terá uma resposta correta.</p>
+<p>O que mais fez diferença foi ajustar chunks, embeddings e a escolha do modelo em conjunto. Em um sistema RAG, essas decisões afetam partes diferentes do caminho: quais informações podem ser recuperadas, como a pergunta e os trechos são representados e como o modelo usa o contexto recebido. Testar com perguntas baseadas nas páginas reais me permitiu comparar essas mudanças.</p>
+<details><summary>O que acontece quando a resposta não está nos materiais?</summary>
+<p>Cada cliente escolhe o comportamento alternativo do assistente. Ele pode sugerir um endereço de e-mail, indicar outro canal de contato ou simplesmente dizer que não sabe. Essa configuração mantém a experiência honesta quando os materiais da empresa não trazem a resposta.</p>
+</details>
+
+<h2 id="uma-jornada-construida-peca-por-peca">Uma jornada construída peça por peça</h2>
+<p>O buscador ajuda o candidato a encontrar uma vaga. O dashboard mostra como as pessoas usam a busca. As respostas em vídeo aproximam colaboradores e gestores, e o assistente RAG ajuda o candidato a explorar as informações sobre a vaga. Juntas, essas funcionalidades tornam o site de carreiras mais útil em diferentes etapas da jornada.</p>
+<p>Para quem constrói sistemas RAG, fica a pergunta: <strong>o que mais fez diferença na precisão dos seus projetos — chunks, embeddings ou o modelo?</strong></p>]]></content:encoded>
+    </item>
     <item>
       <title>Radar IA: de protótipo a plataforma de diagnóstico</title>
       <link>https://oscarflaviojr.com/pt/artigos/radar-ia-evolucao-do-projeto.html</link>

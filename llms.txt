@@ -19,6 +19,13 @@ All content is written by Oscar Flávio Jr. Each article opens with a short answ
 
 ## Writing
 
+### AI Engineering
+
+- [Building the Career Site Features Candidates Use](https://oscarflaviojr.com/writing/career-site-features-rag.html): How a job search, usage dashboard, video FAQ and self-hosted RAG assistant came together to make client career sites simpler for candidates.
+- [Radar AI: From Prototype to an Employer Brand Diagnostic Platform](https://oscarflaviojr.com/writing/radar-ai-from-prototype-to-platform.html): How Radar AI grew from a proof of concept into a multi-company diagnostic platform with reports, access controls and clear service boundaries.
+- [Running Local LLMs with Ollama on a 12 GB RTX 3060](https://oscarflaviojr.com/writing/local-llms-ollama-rtx-3060.html): What a local LLM setup can and cannot promise: model memory, prompt and generation speed, privacy boundaries and the full cost of ownership.
+- [Local RAG with Ollama: how retrieval-augmented generation works](https://oscarflaviojr.com/writing/local-rag-with-ollama.html): What RAG is, how each stage works (chunking, embeddings, retrieval and generation), and how to build a local, private version with Ollama and Python.
+
 ### Software Engineering
 
 - [My Load Test Underestimated Capacity by Half](https://oscarflaviojr.com/writing/production-mode-load-test.html): A production-mode load test doubled the measured capacity, moved the bottleneck to the test machine, and exposed another nginx connection limit.
@@ -28,12 +35,6 @@ All content is written by Oscar Flávio Jr. Each article opens with a short answ
 - [N+1 queries in Rails: how to find them, fix them and keep them from coming back](https://oscarflaviojr.com/writing/rails-n-plus-one-queries.html): What the N+1 problem is in Active Record, when to use includes, preload or eager_load, and how strict_loading stops regressions.
 - [Uptime monitoring: why you should alert only after consecutive failures](https://oscarflaviojr.com/writing/uptime-monitoring-consecutive-failures.html): How to build an availability monitor that catches real outages without false alarms: consecutive failures, detection time, states and a C# example.
 
-### AI Engineering
-
-- [Radar AI: From Prototype to an Employer Brand Diagnostic Platform](https://oscarflaviojr.com/writing/radar-ai-from-prototype-to-platform.html): How Radar AI grew from a proof of concept into a multi-company diagnostic platform with reports, access controls and clear service boundaries.
-- [Running Local LLMs with Ollama on a 12 GB RTX 3060](https://oscarflaviojr.com/writing/local-llms-ollama-rtx-3060.html): What a local LLM setup can and cannot promise: model memory, prompt and generation speed, privacy boundaries and the full cost of ownership.
-- [Local RAG with Ollama: how retrieval-augmented generation works](https://oscarflaviojr.com/writing/local-rag-with-ollama.html): What RAG is, how each stage works (chunking, embeddings, retrieval and generation), and how to build a local, private version with Ollama and Python.
-
 ## Em português
 
 - [Sobre Oscar Flávio Jr](https://oscarflaviojr.com/pt/sobre.html): Trajetória profissional, formação, carreira e competências técnicas de Oscar Flávio Jr, Engenheiro de Software e Engenheiro de IA no Brasil.
@@ -41,6 +42,7 @@ All content is written by Oscar Flávio Jr. Each article opens with a short answ
 
 ### Engenharia de IA
 
+- [As funcionalidades de sites de carreira que construímos, peça por peça](https://oscarflaviojr.com/pt/artigos/funcionalidades-sites-carreira-rag.html): Como um buscador de vagas, dashboard de uso, FAQ em vídeo e assistente RAG próprio se uniram para simplificar os sites de carreira dos clientes.
 - [Radar IA: de protótipo a plataforma de diagnóstico](https://oscarflaviojr.com/pt/artigos/radar-ia-evolucao-do-projeto.html): Como o Radar IA evoluiu de protótipo a plataforma multiempresa, com relatórios, controles de acesso e fronteiras claras entre serviços.
 - [LLMs locais com Ollama em uma RTX 3060 de 12 GB](https://oscarflaviojr.com/pt/artigos/llms-locais-ollama-rtx-3060.html): O que uma configuração de LLM local pode ou não prometer: memória do modelo, velocidade, limites de privacidade e custo total de operação.
 - [RAG local com Ollama: como funciona a geração aumentada por recuperação](https://oscarflaviojr.com/pt/artigos/rag-local-com-ollama.html): O que é RAG, como funciona cada etapa (chunking, embeddings, recuperação e geração) e como montar uma versão local e privada com Ollama e Python.
