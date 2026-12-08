@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script>
+      // Theme: the saved choice, otherwise the system setting. Runs before paint to avoid a flash.
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('theme'); } catch (e) {}
+        var system = matchMedia('(prefers-color-scheme: light)');
+        document.documentElement.dataset.theme = saved || (system.matches ? 'light' : 'dark');
+        if (!saved) system.addEventListener('change', function (e) {
+          try { if (localStorage.getItem('theme')) return; } catch (x) {}
+          document.documentElement.dataset.theme = e.matches ? 'light' : 'dark';
+        });
+      })();
+    </script>
+    <script>
+      // Analytics (Google Tag Manager, Microsoft Clarity) load only after the visitor accepts.
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('consent', 'default', {analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
+      window.loadAnalytics = function () {
+        if (window.analyticsLoaded) return;
+        window.analyticsLoaded = true;
+        var start = function () {
+          gtag('consent', 'update', {analytics_storage: 'granted'});
+          gtag('js', new Date());
+          var gtm = document.createElement('script');
+          gtm.async = true;
+          gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-57TK6DM5';
+          document.head.appendChild(gtm);
+          (function(c,l,a,r,i,t,y){
+              c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+              t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+              y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+          })(window, document, "clarity", "script", "zluenpf4c3");
+          window.clarity('consentv2', {ad_Storage: 'denied', analytics_Storage: 'granted'});
+        };
+        // Prerendered pages wait until the visitor actually opens them.
+        if (document.prerendering) document.addEventListener('prerenderingchange', start, {once: true});
+        else start();
+      };
+      try { if (localStorage.getItem('consent') === 'granted') window.loadAnalytics(); } catch (e) {}
+    </script>
+    <title>Meu teste de carga subestimava a capacidade pela metade — Oscar Flávio Jr</title>
+    <meta name="description" content="Um teste de carga em modo de produção dobrou a capacidade medida, levou o gargalo para a máquina de teste e revelou outro limite de conexões no nginx.">
+    <link rel="canonical" href="https://oscarflaviojr.com/pt/artigos/teste-carga-modo-producao.html">
+    <link rel="alternate" hreflang="en" href="https://oscarflaviojr.com/writing/production-mode-load-test.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://oscarflaviojr.com/pt/artigos/teste-carga-modo-producao.html">
+    <link rel="alternate" hreflang="x-default" href="https://oscarflaviojr.com/writing/production-mode-load-test.html">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+    <meta name="author" content="Oscar Flávio Jr">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta property="og:site_name" content="Oscar Flávio Jr">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Meu teste de carga subestimava a capacidade pela metade">
+    <meta property="og:description" content="Um teste de carga em modo de produção dobrou a capacidade medida, levou o gargalo para a máquina de teste e revelou outro limite de conexões no nginx.">
+    <meta property="og:url" content="https://oscarflaviojr.com/pt/artigos/teste-carga-modo-producao.html">
+    <meta property="og:image" content="https://oscarflaviojr.com/assets/og/default-pt.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Meu teste de carga subestimava a capacidade pela metade">
+    <meta property="article:published_time" content="2026-12-07T09:00:00-03:00">
+    <meta property="article:modified_time" content="2026-12-07T09:00:00-03:00">
+    <meta property="article:author" content="https://oscarflaviojr.com/pt/sobre.html">
+    <meta property="article:section" content="Engenharia de Software">
+    <meta property="article:tag" content="Teste de carga">
+    <meta property="article:tag" content="Nginx">
+    <meta property="article:tag" content="Performance">
+    <meta property="article:tag" content="Docker">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Meu teste de carga subestimava a capacidade pela metade">
+    <meta name="twitter:description" content="Um teste de carga em modo de produção dobrou a capacidade medida, levou o gargalo para a máquina de teste e revelou outro limite de conexões no nginx.">
+    <meta name="twitter:image" content="https://oscarflaviojr.com/assets/og/default-pt.png">
+    <meta name="twitter:image:alt" content="Meu teste de carga subestimava a capacidade pela metade">
+    <link rel="alternate" type="application/rss+xml" title="Oscar Flávio Jr — Artigos" href="https://oscarflaviojr.com/pt/feed.xml">
+    <link rel="author" href="/pt/sobre.html">
+    <link rel="icon" href="/favicon.ico?v=34b31536" sizes="48x48">
+    <link rel="icon" href="/assets/favicon.svg?v=34b31536" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=34b31536">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+    <link rel="stylesheet" href="/assets/css/main.css?v=e850880a">
+    <script src="/assets/js/site.js?v=4d1cc9c1" defer></script>
+    <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.xml","/*.txt"]}}]},"eagerness":"moderate"}]}</script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://oscarflaviojr.com/#website",
+      "url": "https://oscarflaviojr.com/",
+      "name": "Oscar Flávio Jr",
+      "description": "Personal website and technical writing of Oscar Flávio Jr, Software Engineer and AI Engineer.",
+      "inLanguage": [
+        "en",
+        "pt-BR"
+      ],
+      "author": {
+        "@id": "https://oscarflaviojr.com/#person"
+      },
+      "publisher": {
+        "@id": "https://oscarflaviojr.com/#person"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://oscarflaviojr.com/#person",
+      "name": "Oscar Flávio Jr",
+      "alternateName": [
+        "Oscar Flávio Júnior",
+        "Oscar Júnior"
+      ],
+      "givenName": "Oscar",
+      "additionalName": "Flávio",
+      "honorificSuffix": "Jr.",
+      "url": "https://oscarflaviojr.com/about.html",
+      "jobTitle": [
+        "Engenheiro de Software",
+        "Engenheiro de IA"
+      ],
+      "worksFor": {
+        "@type": "Organization",
+        "name": "ILoveMyJob"
+      },
+      "description": "Engenheiro de Software na ILoveMyJob, no Brasil. Constrói produtos de software de ponta a ponta com Ruby on Rails, Go, Python e PostgreSQL, e trabalha com IA além de simples chamadas de API.",
+      "email": "mailto:oscarflaviopds@gmail.com",
+      "homeLocation": {
+        "@type": "Country",
+        "name": "Brasil"
+      },
+      "alumniOf": {
+        "@type": "CollegeOrUniversity",
+        "name": "Centro Universitário Ritter dos Reis",
+        "alternateName": "UniRitter",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Porto Alegre",
+          "addressRegion": "RS",
+          "addressCountry": "BR"
+        }
+      },
+      "hasCredential": {
+        "@type": "EducationalOccupationalCredential",
+        "credentialCategory": "degree",
+        "name": "Bacharelado em Ciência da Computação",
+        "recognizedBy": {
+          "@type": "CollegeOrUniversity",
+          "name": "Centro Universitário Ritter dos Reis"
+        }
+      },
+      "knowsAbout": [
+        "Software Engineering",
+        "AI Engineering",
+        "Product Engineering",
+        "Retrieval-Augmented Generation",
+        "Large Language Models",
+        "Ruby on Rails",
+        "Go",
+        "Python",
+        "PostgreSQL",
+        "API design",
+        "Observability"
+      ],
+      "knowsLanguage": [
+        "pt-BR",
+        "en"
+      ],
+      "sameAs": [
+        "https://www.linkedin.com/in/oscarflaviojr/",
+        "https://github.com/OscarFlavioJr"
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://oscarflaviojr.com/pt/artigos/teste-carga-modo-producao.html",
+      "url": "https://oscarflaviojr.com/pt/artigos/teste-carga-modo-producao.html",
+      "name": "Meu teste de carga subestimava a capacidade pela metade",
+      "description": "Um teste de carga em modo de produção dobrou a capacidade medida, levou o gargalo para a máquina de teste e revelou outro limite de conexões no nginx.",
+      "inLanguage": "pt-BR",
+      "isPartOf": {
+        "@id": "https://oscarflaviojr.com/#website"
+      },
+      "author": {
+        "@id": "https://oscarflaviojr.com/#person"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://oscarflaviojr.com/assets/og/default-pt.png",
+        "width": 1200,
+        "height": 630
+      },
+      "breadcrumb": {
+        "@id": "https://oscarflaviojr.com/pt/artigos/teste-carga-modo-producao.html"
+      },
+      "datePublished": "2026-12-07T09:00:00-03:00",
+      "dateModified": "2026-12-07T09:00:00-03:00",
+      "mainEntity": {
+        "@id": "https://oscarflaviojr.com/pt/artigos/teste-carga-modo-producao.html"
+      }
+    },
+    {
+      "@type": "BlogPosting",
+      "@id": "https://oscarflaviojr.com/pt/artigos/teste-carga-modo-producao.html",
+      "headline": "Meu teste de carga subestimava a capacidade pela metade",
+      "alternativeHeadline": "Um teste de carga em modo de produção dobrou a capacidade medida, levou o gargalo para a máquina de teste e revelou outro limite de conexões no nginx.",
+      "description": "Um teste de carga em modo de produção dobrou a capacidade medida, levou o gargalo para a máquina de teste e revelou outro limite de conexões no nginx.",
+      "abstract": "Um teste de carga executado em modo development mediu apenas metade da capacidade observada em produção. Pré-carregar a aplicação mudou tanto a vazão quanto o comportamento da CPU, mas a máquina de teste passou a ser o gargalo. Acima desse limite, o nginx abria uma nova conexão com a aplicação por requisição até esgotar as portas de rede disponíveis.",
+      "url": "https://oscarflaviojr.com/pt/artigos/teste-carga-modo-producao.html",
+      "mainEntityOfPage": {
+        "@id": "https://oscarflaviojr.com/pt/artigos/teste-carga-modo-producao.html"
+      },
+      "isPartOf": {
+        "@id": "https://oscarflaviojr.com/pt/artigos/#blog"
+      },
+      "inLanguage": "pt-BR",
+      "datePublished": "2026-12-07T09:00:00-03:00",
+      "dateModified": "2026-12-07T09:00:00-03:00",
+      "author": {
+        "@id": "https://oscarflaviojr.com/#person"
+      },
+      "publisher": {
+        "@id": "https://oscarflaviojr.com/#person"
+      },
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://oscarflaviojr.com/assets/og/default-pt.png",
+        "width": 1200,
+        "height": 630
+      },
+      "articleSection": "Engenharia de Software",
+      "keywords": [
+        "Teste de carga",
+        "Performance",
+        "Nginx",
+        "Docker",
+        "Produção"
+      ],
+      "wordCount": 668,
+      "timeRequired": "PT5M",
+      "citation": [
+        {
+          "@type": "CreativeWork",
+          "name": "Configuring Rails Applications — environments",
+          "url": "https://guides.rubyonrails.org/configuring.html#configuring-rails-components",
+          "publisher": {"@type": "Organization", "name": "Rails Guides"}
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Nginx upstream keepalive connections",
+          "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html#keepalive",
+          "publisher": {"@type": "Organization", "name": "Nginx Documentation"}
+        }
+      ],
+      "translationOfWork": {
+        "@id": "https://oscarflaviojr.com/pt/artigos/teste-carga-modo-producao.html"
+      },
+      "relatedLink": [
+        "https://oscarflaviojr.com/pt/artigos/indices-postgresql-explain-analyze.html",
+        "https://oscarflaviojr.com/pt/artigos/monitoramento-sites-offline-alertas.html",
+        "https://oscarflaviojr.com/pt/artigos/rag-local-com-ollama.html"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://oscarflaviojr.com/pt/artigos/teste-carga-modo-producao.html",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Início",
+          "item": "https://oscarflaviojr.com/pt/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Artigos",
+          "item": "https://oscarflaviojr.com/pt/artigos/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Engenharia de Software",
+          "item": "https://oscarflaviojr.com/pt/artigos/categoria/engenharia-de-software.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Meu teste de carga subestimava a capacidade pela metade",
+          "item": "https://oscarflaviojr.com/pt/artigos/teste-carga-modo-producao.html"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Pular para o conteúdo</a>
+    <div class="progress" aria-hidden="true"></div>
+    <header class="site-header" data-header>
+      <div class="container site-header__inner">
+        <a class="brand" href="/pt/"><span class="brand__name">Oscar Flávio Jr</span></a>
+        <nav class="site-nav" aria-label="Principal">
+          <ul>
+              <li><a href="/pt/artigos/" aria-current="page">Artigos</a></li>
+              <li><a href="/pt/projetos/">Projetos</a></li>
+              <li><a href="/pt/sobre.html">Sobre</a></li>
+              <li><a href="/pt/agora.html">Agora</a></li>
+              <li><a href="/pt/contato.html">Contato</a></li>
+          </ul>
+        </nav>
+        <div class="site-tools">
+          <button class="theme-toggle" type="button" data-theme-toggle hidden aria-label="Alternar modo claro ou escuro"><svg class="icon theme-toggle__sun" aria-hidden="true"><use href="/assets/icons.svg#sun"></use></svg><svg class="icon theme-toggle__moon" aria-hidden="true"><use href="/assets/icons.svg#moon"></use></svg></button>
+          <a class="lang-switch" href="https://oscarflaviojr.com/writing/production-mode-load-test.html" hreflang="en" lang="en" aria-label="Read this page in English">EN</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="content">
+      <article>
+      <header class="page-hero">
+        <div class="container">
+          <nav class="breadcrumbs" aria-label="Trilha de navegação">
+            <ol>
+              <li><a href="/pt/">Início</a></li>
+              <li><a href="/pt/artigos/">Artigos</a></li>
+              <li><a href="/pt/artigos/categoria/engenharia-de-software.html">Engenharia de Software</a></li>
+              <li><span aria-current="page">Meu teste de carga subestimava a capacidade pela metade</span></li>
+            </ol>
+          </nav>
+          <span class="app-icon" style="--c1:#5ac8fa;--c2:#0a5fd6;view-transition-name:icon-a0" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#database"></use></svg></span>
+          <p class="eyebrow"><a href="/pt/artigos/categoria/engenharia-de-software.html">Engenharia de Software</a></p>
+          <h1>Meu teste de carga subestimava a capacidade pela metade</h1>
+          <p class="lead">Ao repetir o teste em modo de produção, a capacidade medida dobrou. E o primeiro limite que apareceu era da configuração de teste, não da aplicação.</p>
+          <div class="feature-meta">
+            <span class="byline__author"><span class="avatar" aria-hidden="true">OF</span><span>Por <a href="/pt/sobre.html" rel="author"><span>Oscar Flávio Jr</span></a></span></span>
+            <dl>
+              <div><dt>Publicado</dt><dd><time datetime="2026-12-07T09:00:00-03:00">7 de dezembro de 2026</time></dd></div>
+              <div><dt>Atualizado</dt><dd><time datetime="2026-12-07T09:00:00-03:00">7 de dezembro de 2026</time></dd></div>
+              <div><dt>Leitura</dt><dd>5 min de leitura</dd></div>
+            </dl>
+          </div>
+        </div>
+      </header>
+      <div class="container">
+
+        <div class="article-layout">
+          <aside class="article-aside">
+            <div class="article-aside__inner">
+              <nav class="toc" aria-labelledby="toc-title">
+                <h2 id="toc-title">Nesta página</h2>
+                <ol><li><a href="#o-que-mudou-entre-os-testes">O que mudou entre os testes</a></li><li><a href="#a-maquina-virou-o-limite">A máquina virou o limite</a></li><li><a href="#um-problema-de-conexao-conhecido">Um problema de conexão conhecido</a></li><li><a href="#o-que-aprendi-com-o-teste">O que aprendi com o teste</a></li><li><a href="#proximo-patch-note">Próximo patch note</a></li></ol>
+              </nav>
+            </div>
+          </aside>
+
+          <div class="article-main">
+            <section class="summary-box" aria-labelledby="in-short">
+              <h2 id="in-short">Em resumo</h2>
+              <p>A repetição do teste em modo production dobrou a capacidade medida. O gargalo passou para a máquina compartilhada, onde gerador de carga, banco, nginx e aplicação disputavam CPU. Acima desse limite, o nginx esgotou as portas de rede ao abrir uma conexão nova para cada requisição.</p>
+            </section>
+
+            <div class="prose">
+<!-- article:start -->
+<h2 id="o-que-mudou-entre-os-testes">O que mudou entre os testes</h2>
+<p>Até agora, eu rodava o teste de carga com a aplicação em modo <code>development</code>. É o padrão que faz sentido no trabalho diário: o código recarrega a cada mudança, e os erros aparecem com mais detalhes. Só que esse conforto tem um custo quando a pergunta é quanta carga o sistema aguenta.</p>
+<p>Repeti o mesmo teste em modo <code>production</code>, com o código pré-carregado e sem recarregamento automático. A capacidade medida dobrou. Não foi uma descoberta de que o framework ficou mais rápido de repente: o teste finalmente passou a observar a aplicação no modo em que ela deve rodar.</p>
+<p>O comportamento no limite também mudou. Em development, um pequeno aumento de carga fazia a CPU disparar de uma vez. Em production, o uso subia aos poucos. O modo de desenvolvimento adiciona trabalho útil para dar retorno rápido, mas esse trabalho altera o comportamento sob pressão.</p>
+<details><summary>Por que o modo de produção muda o resultado?</summary><p>Development prioriza um ciclo curto de feedback: pode recarregar o código e entregar diagnósticos mais completos. Production evita esse trabalho e mantém o código pronto para atender requisições. Um benchmark deve refletir a configuração de execução que queremos entender; o modo de desenvolvimento continua sendo o lugar certo para avaliar a experiência de quem programa.</p></details>
+
+<h2 id="a-maquina-virou-o-limite">A máquina virou o limite</h2>
+<p>Quando a aplicação passou a suportar mais tráfego, o gargalo saiu dela. Gerador de carga, banco de dados, nginx e backend disputavam o mesmo processador. A camada de virtualização do Docker consumia quase tanto quanto a própria aplicação.</p>
+<p>Isso muda o significado do resultado. Quando tudo roda no mesmo computador, o gerador pode tirar CPU do serviço que está medindo. O banco compete com o backend. A sobrecarga dos contêineres entra na disputa. A partir daí, o número obtido representa o limite da máquina e da configuração do teste, não uma estimativa isolada da capacidade do sistema.</p>
+<p>Isso não torna inútil um teste em uma única máquina. É um jeito prático de comparar configurações e encontrar regressões óbvias. Só exige cuidado na conclusão: o teste diz como a pilha inteira se comporta naquele computador. Não diz qual seria o limite da aplicação depois que a própria máquina saturar.</p>
+
+<h2 id="um-problema-de-conexao-conhecido">Um problema de conexão conhecido</h2>
+<p>Além do limite da máquina, apareceu outro velho conhecido. O nginx abria uma conexão nova com a aplicação a cada requisição, até esgotar as portas de rede disponíveis. Era o mesmo vilão do meu primeiro teste de carga, desta vez em outra camada.</p>
+<p>Esse erro lembra que a capacidade de atender requisições depende de mais do que o código da aplicação. Reuso de conexões, o caminho entre proxy e aplicação e as portas disponíveis no sistema operacional influenciam o resultado. A aplicação pode estar pronta para receber mais uma requisição, mas a estratégia de conexão pode impedir que ela chegue.</p>
+<p>Vou deixar a correção para o próximo patch note. Antes, quero isolar melhor a configuração do teste para entender se a próxima medição está refletindo a aplicação, a máquina compartilhada ou o caminho das conexões.</p>
+
+<h2 id="o-que-aprendi-com-o-teste">O que aprendi com o teste</h2>
+<ul><li><strong>Teste no modo em que o sistema vai rodar.</strong> Um benchmark em development responde a uma pergunta diferente de um benchmark em production.</li><li><strong>Descubra o que está saturando.</strong> O gerador e os serviços de apoio podem virar o gargalo antes da aplicação.</li><li><strong>Reutilize conexões quando a arquitetura permitir.</strong> Abrir uma conexão nova para cada requisição custa caro em qualquer camada.</li></ul>
+<p>Para o próximo teste, quero deixar o gerador em outra máquina e observar separadamente o uso de CPU do serviço, o banco e o comportamento das conexões. Assim, deve ficar mais claro o que é capacidade da aplicação e o que vem da forma como organizei o teste.</p>
+
+<h2 id="proximo-patch-note">Próximo patch note</h2>
+<p>No próximo post, vou mostrar o problema de conexão entre nginx e aplicação e a mudança que vou testar para resolvê-lo. Por enquanto, quero saber como vocês fazem: <strong>rodam o gerador de carga em uma máquina separada ou deixam tudo junto?</strong></p>
+<!-- article:end -->
+            </div>
+
+            <footer class="article-end">
+              <div class="share" aria-label="Compartilhar">
+                <span class="share__label">Compartilhar</span>
+                <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Foscarflaviojr.com%2Fpt%2Fartigos%2Fteste-carga-modo-producao.html" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#linkedin"></use></svg> LinkedIn</a>
+                <a href="https://x.com/intent/post?url=https%3A%2F%2Foscarflaviojr.com%2Fpt%2Fartigos%2Fteste-carga-modo-producao.html&amp;text=O%20teste%20de%20carga%20estava%20pela%20metade" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#x"></use></svg> X</a>
+                <a href="mailto:?subject=O%20teste%20de%20carga%20estava%20pela%20metade&amp;body=https%3A%2F%2Foscarflaviojr.com%2Fpt%2Fartigos%2Fteste-carga-modo-producao.html"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#mail"></use></svg> E-mail</a>
+                <button type="button" data-copy-link="https://oscarflaviojr.com/pt/artigos/teste-carga-modo-producao.html" data-copied="Link copiado" hidden><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#link"></use></svg> <span>Copiar link</span></button>
+              </div>
+
+              <section class="references" aria-labelledby="references">
+                <h2 id="references">Referências</h2>
+                <ol><li><a href="https://guides.rubyonrails.org/configuring.html#configuring-rails-components">Configuring Rails Applications — configurações e ambientes</a> — Rails Guides</li><li><a href="https://nginx.org/en/docs/http/ngx_http_upstream_module.html#keepalive">ngx_http_upstream_module — conexões keepalive</a> — Documentação do Nginx</li></ol>
+              </section>
+
+              <section aria-labelledby="tags">
+                <h2 id="tags">Tags</h2>
+                <ul class="tag-list"><li><a class="tag" href="/pt/artigos/?tag=Teste%20de%20carga" rel="tag">Teste de carga</a></li><li><a class="tag" href="/pt/artigos/?tag=Performance" rel="tag">Performance</a></li><li><a class="tag" href="/pt/artigos/?tag=Nginx" rel="tag">Nginx</a></li><li><a class="tag" href="/pt/artigos/?tag=Docker" rel="tag">Docker</a></li><li><a class="tag" href="/pt/artigos/?tag=Produção" rel="tag">Produção</a></li></ul>
+              </section>
+
+              <section class="author-card" aria-labelledby="author">
+                <span class="avatar" aria-hidden="true">OF</span>
+                <div>
+                  <h2 id="author"><a href="/pt/sobre.html" rel="author">Oscar Flávio Jr</a></h2>
+                  <p>Engenheiro de Software na ILoveMyJob, no Brasil. Constrói produtos de software de ponta a ponta com Ruby on Rails, Go, Python e PostgreSQL, e trabalha com IA além de simples chamadas de API.</p>
+                  <p class="link-row">
+                    <a class="link-arrow" href="/pt/sobre.html">Mais sobre o Oscar <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a>
+                    <a class="link-arrow" href="https://www.linkedin.com/in/oscarflaviojr/" rel="me"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#linkedin"></use></svg> LinkedIn</a>
+                    <a class="link-arrow" href="https://github.com/OscarFlavioJr" rel="me"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#github"></use></svg> GitHub</a>
+                  </p>
+                </div>
+              </section>
+
+              <p class="translation-note">Também disponível em inglês: <a href="https://oscarflaviojr.com/writing/production-mode-load-test.html" hreflang="en" lang="en">Leia a versão em inglês</a></p>
+            </footer>
+          </div>
+        </div>
+
+        <section class="section" aria-labelledby="related">
+          <div class="section__head"><h2 id="related">Leia também</h2><a class="link-arrow" href="/pt/artigos/">Todos os artigos <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></div>
+          <ul class="post-list">
+              <li class="post-row" data-post data-category="software-engineering" data-tags="PostgreSQL|SQL|Performance|Ruby on Rails">
+                <span class="app-icon app-icon--sm" style="--c1:#64d2ff;--c2:#00609a;view-transition-name:icon-a1" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#branch"></use></svg></span>
+                <div>
+                  <p class="post-row__kicker">Engenharia de Software · <time datetime="2026-12-07">7 de dez de 2026</time> · 5 min de leitura</p>
+                  <h3><a href="/pt/artigos/indices-postgresql-explain-analyze.html">Índices no PostgreSQL: B-tree, GIN e índices parciais validados com EXPLAIN ANALYZE</a></h3>
+                  <p>Como escolher entre índices B-tree, GIN, compostos e parciais no PostgreSQL, ler o plano de execução com EXPLAIN ANALYZE e criar índices sem travar produção.</p>
+                  <div class="post-row__meta">
+                    <ul class="tag-list" aria-label="Tags"><li><span class="tag">PostgreSQL</span></li><li><span class="tag">SQL</span></li><li><span class="tag">Performance</span></li><li><span class="tag">Ruby on Rails</span></li></ul>
+                  </div>
+                </div>
+              </li>
+              <li class="post-row" data-post data-category="software-engineering" data-tags="Monitoramento|Alertas|C#|.NET|SRE">
+                <span class="app-icon app-icon--sm" style="--c1:#5ee27a;--c2:#138a3e;view-transition-name:icon-a3" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#pulse"></use></svg></span>
+                <div>
+                  <p class="post-row__kicker">Engenharia de Software · <time datetime="2026-12-07">7 de dez de 2026</time> · 4 min de leitura</p>
+                  <h3><a href="/pt/artigos/monitoramento-sites-offline-alertas.html">Monitoramento de sites offline: por que alertar só após falhas consecutivas</a></h3>
+                  <p>Como montar um monitor de disponibilidade que detecta quedas reais sem alertas falsos: falhas consecutivas, tempo de detecção, estados e exemplo em C#.</p>
+                  <div class="post-row__meta">
+                    <ul class="tag-list" aria-label="Tags"><li><span class="tag">Monitoramento</span></li><li><span class="tag">Alertas</span></li><li><span class="tag">C#</span></li><li><span class="tag">.NET</span></li><li><span class="tag">SRE</span></li></ul>
+                  </div>
+                </div>
+              </li>
+              <li class="post-row" data-post data-category="ai-engineering" data-tags="RAG|Ollama|Embeddings|Python|LLM">
+                <span class="app-icon app-icon--sm" style="--c1:#ff7ae0;--c2:#9c1fb8;view-transition-name:icon-a2" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#cube"></use></svg></span>
+                <div>
+                  <p class="post-row__kicker">Engenharia de IA · <time datetime="2026-12-07">7 de dez de 2026</time> · 4 min de leitura</p>
+                  <h3><a href="/pt/artigos/rag-local-com-ollama.html">RAG local com Ollama: como funciona a geração aumentada por recuperação</a></h3>
+                  <p>O que é RAG, como funciona cada etapa (chunking, embeddings, recuperação e geração) e como montar uma versão local e privada com Ollama e Python.</p>
+                  <div class="post-row__meta">
+                    <ul class="tag-list" aria-label="Tags"><li><span class="tag">RAG</span></li><li><span class="tag">Ollama</span></li><li><span class="tag">Embeddings</span></li><li><span class="tag">Python</span></li><li><span class="tag">LLM</span></li></ul>
+                  </div>
+                </div>
+              </li>
+          </ul>
+        </section>
+      </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="site-footer__grid">
+          <div class="site-footer__about">
+            <a class="brand" href="/pt/"><span class="brand__name">Oscar Flávio Jr</span></a>
+            <p>Engenheiro de Software e Engenheiro de IA no Brasil, escrevendo sobre como construir produtos de software e sistemas inteligentes.</p>
+          </div>
+          <nav aria-label="Site">
+            <h2>Site</h2>
+            <ul>
+              <li><a href="/pt/artigos/">Artigos</a></li>
+              <li><a href="/pt/projetos/">Projetos</a></li>
+              <li><a href="/pt/sobre.html">Sobre</a></li>
+              <li><a href="/pt/agora.html">Agora</a></li>
+              <li><a href="/pt/contato.html">Contato</a></li>
+            </ul>
+          </nav>
+          <div>
+            <h2>Em outros lugares</h2>
+            <ul>
+              <li><a href="https://www.linkedin.com/in/oscarflaviojr/" rel="me">LinkedIn</a></li>
+              <li><a href="https://github.com/OscarFlavioJr" rel="me">GitHub</a></li>
+              <li><a href="mailto:oscarflaviopds@gmail.com">E-mail</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="site-footer__base">
+          <p>© 2026 Oscar Flávio Jr · oscarflaviojr.com</p>
+          <p>HTML estático, CSS e um pouco de JavaScript. <button class="footer-link" type="button" data-consent-open hidden>Preferências de cookies</button></p>
+        </div>
+      </div>
+    </footer>
+    <section class="consent" data-consent hidden aria-labelledby="consent-title">
+      <h2 class="consent__title" id="consent-title">Cookies</h2>
+      <p>Posso usar o Google Tag Manager e o Microsoft Clarity para entender como o site é usado? Eles usam cookies e registram como as páginas são usadas, como cliques e rolagem. Nada é carregado sem o seu aceite.</p>
+      <div class="consent__actions">
+        <button class="pill pill--ghost" type="button" data-consent-choice="denied">Recusar</button>
+        <button class="pill" type="button" data-consent-choice="granted">Aceitar</button>
+      </div>
+    </section>
+  </body>
+</html>

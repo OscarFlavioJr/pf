@@ -39,6 +39,37 @@
 <p>O código descreve uma plataforma ainda em evolução. Ele registra uma base para diagnóstico de employer branding em sistemas de IA; não basta, por si só, para afirmar disponibilidade atual, adoção ou impacto de negócio.</p>]]></content:encoded>
     </item>
     <item>
+      <title>Meu teste de carga subestimava a capacidade pela metade</title>
+      <link>https://oscarflaviojr.com/pt/artigos/teste-carga-modo-producao.html</link>
+      <guid isPermaLink="true">https://oscarflaviojr.com/pt/artigos/teste-carga-modo-producao.html</guid>
+      <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Oscar Flávio Jr</dc:creator>
+      <category>Engenharia de Software</category>
+      <description>Um teste de carga em modo de produção dobrou a capacidade medida, levou o gargalo para a máquina de teste e revelou outro limite de conexões no nginx.</description>
+      <content:encoded><![CDATA[<h2 id="o-que-mudou-entre-os-testes">O que mudou entre os testes</h2>
+<p>Até agora, eu rodava o teste de carga com a aplicação em modo <code>development</code>. É o padrão que faz sentido no trabalho diário: o código recarrega a cada mudança, e os erros aparecem com mais detalhes. Só que esse conforto tem um custo quando a pergunta é quanta carga o sistema aguenta.</p>
+<p>Repeti o mesmo teste em modo <code>production</code>, com o código pré-carregado e sem recarregamento automático. A capacidade medida dobrou. Não foi uma descoberta de que o framework ficou mais rápido de repente: o teste finalmente passou a observar a aplicação no modo em que ela deve rodar.</p>
+<p>O comportamento no limite também mudou. Em development, um pequeno aumento de carga fazia a CPU disparar de uma vez. Em production, o uso subia aos poucos. O modo de desenvolvimento adiciona trabalho útil para dar retorno rápido, mas esse trabalho altera o comportamento sob pressão.</p>
+<details><summary>Por que o modo de produção muda o resultado?</summary><p>Development prioriza um ciclo curto de feedback: pode recarregar o código e entregar diagnósticos mais completos. Production evita esse trabalho e mantém o código pronto para atender requisições. Um benchmark deve refletir a configuração de execução que queremos entender; o modo de desenvolvimento continua sendo o lugar certo para avaliar a experiência de quem programa.</p></details>
+
+<h2 id="a-maquina-virou-o-limite">A máquina virou o limite</h2>
+<p>Quando a aplicação passou a suportar mais tráfego, o gargalo saiu dela. Gerador de carga, banco de dados, nginx e backend disputavam o mesmo processador. A camada de virtualização do Docker consumia quase tanto quanto a própria aplicação.</p>
+<p>Isso muda o significado do resultado. Quando tudo roda no mesmo computador, o gerador pode tirar CPU do serviço que está medindo. O banco compete com o backend. A sobrecarga dos contêineres entra na disputa. A partir daí, o número obtido representa o limite da máquina e da configuração do teste, não uma estimativa isolada da capacidade do sistema.</p>
+<p>Isso não torna inútil um teste em uma única máquina. É um jeito prático de comparar configurações e encontrar regressões óbvias. Só exige cuidado na conclusão: o teste diz como a pilha inteira se comporta naquele computador. Não diz qual seria o limite da aplicação depois que a própria máquina saturar.</p>
+
+<h2 id="um-problema-de-conexao-conhecido">Um problema de conexão conhecido</h2>
+<p>Além do limite da máquina, apareceu outro velho conhecido. O nginx abria uma conexão nova com a aplicação a cada requisição, até esgotar as portas de rede disponíveis. Era o mesmo vilão do meu primeiro teste de carga, desta vez em outra camada.</p>
+<p>Esse erro lembra que a capacidade de atender requisições depende de mais do que o código da aplicação. Reuso de conexões, o caminho entre proxy e aplicação e as portas disponíveis no sistema operacional influenciam o resultado. A aplicação pode estar pronta para receber mais uma requisição, mas a estratégia de conexão pode impedir que ela chegue.</p>
+<p>Vou deixar a correção para o próximo patch note. Antes, quero isolar melhor a configuração do teste para entender se a próxima medição está refletindo a aplicação, a máquina compartilhada ou o caminho das conexões.</p>
+
+<h2 id="o-que-aprendi-com-o-teste">O que aprendi com o teste</h2>
+<ul><li><strong>Teste no modo em que o sistema vai rodar.</strong> Um benchmark em development responde a uma pergunta diferente de um benchmark em production.</li><li><strong>Descubra o que está saturando.</strong> O gerador e os serviços de apoio podem virar o gargalo antes da aplicação.</li><li><strong>Reutilize conexões quando a arquitetura permitir.</strong> Abrir uma conexão nova para cada requisição custa caro em qualquer camada.</li></ul>
+<p>Para o próximo teste, quero deixar o gerador em outra máquina e observar separadamente o uso de CPU do serviço, o banco e o comportamento das conexões. Assim, deve ficar mais claro o que é capacidade da aplicação e o que vem da forma como organizei o teste.</p>
+
+<h2 id="proximo-patch-note">Próximo patch note</h2>
+<p>No próximo post, vou mostrar o problema de conexão entre nginx e aplicação e a mudança que vou testar para resolvê-lo. Por enquanto, quero saber como vocês fazem: <strong>rodam o gerador de carga em uma máquina separada ou deixam tudo junto?</strong></p>]]></content:encoded>
+    </item>
+    <item>
       <title>Escolher a stack na era da IA: entrega além do ego</title>
       <link>https://oscarflaviojr.com/pt/artigos/escolher-stack-na-era-da-ia.html</link>
       <guid isPermaLink="true">https://oscarflaviojr.com/pt/artigos/escolher-stack-na-era-da-ia.html</guid>

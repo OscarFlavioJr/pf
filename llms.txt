@@ -19,19 +19,20 @@ All content is written by Oscar Flávio Jr. Each article opens with a short answ
 
 ## Writing
 
-### AI Engineering
-
-- [Radar AI: From Prototype to an Employer Brand Diagnostic Platform](https://oscarflaviojr.com/writing/radar-ai-from-prototype-to-platform.html): How Radar AI grew from a proof of concept into a multi-company diagnostic platform with reports, access controls and clear service boundaries.
-- [Running Local LLMs with Ollama on a 12 GB RTX 3060](https://oscarflaviojr.com/writing/local-llms-ollama-rtx-3060.html): What a local LLM setup can and cannot promise: model memory, prompt and generation speed, privacy boundaries and the full cost of ownership.
-- [Local RAG with Ollama: how retrieval-augmented generation works](https://oscarflaviojr.com/writing/local-rag-with-ollama.html): What RAG is, how each stage works (chunking, embeddings, retrieval and generation), and how to build a local, private version with Ollama and Python.
-
 ### Software Engineering
 
+- [My Load Test Underestimated Capacity by Half](https://oscarflaviojr.com/writing/production-mode-load-test.html): A production-mode load test doubled the measured capacity, moved the bottleneck to the test machine, and exposed another nginx connection limit.
 - [Choosing a Stack in the AI Era: Delivery Beyond Ego](https://oscarflaviojr.com/writing/choosing-a-stack-in-the-ai-era.html): How to assess AI&#x27;s effect on stack choice without slogans: context, conventions, delivery quality and a practical way to compare workflows.
 - [GPA: geographic proximity, commuting and Employer Branding](https://oscarflaviojr.com/writing/gpa-geographic-proximity-employer-branding.html): How geographic intelligence can widen the reach of job openings and change the relationship between companies and candidates.
 - [PostgreSQL indexes: B-tree, GIN and partial indexes, validated with EXPLAIN ANALYZE](https://oscarflaviojr.com/writing/postgresql-indexes-explain-analyze.html): How to choose between B-tree, GIN, composite and partial indexes in PostgreSQL, read the plan with EXPLAIN ANALYZE, and create indexes without locking production.
 - [N+1 queries in Rails: how to find them, fix them and keep them from coming back](https://oscarflaviojr.com/writing/rails-n-plus-one-queries.html): What the N+1 problem is in Active Record, when to use includes, preload or eager_load, and how strict_loading stops regressions.
 - [Uptime monitoring: why you should alert only after consecutive failures](https://oscarflaviojr.com/writing/uptime-monitoring-consecutive-failures.html): How to build an availability monitor that catches real outages without false alarms: consecutive failures, detection time, states and a C# example.
+
+### AI Engineering
+
+- [Radar AI: From Prototype to an Employer Brand Diagnostic Platform](https://oscarflaviojr.com/writing/radar-ai-from-prototype-to-platform.html): How Radar AI grew from a proof of concept into a multi-company diagnostic platform with reports, access controls and clear service boundaries.
+- [Running Local LLMs with Ollama on a 12 GB RTX 3060](https://oscarflaviojr.com/writing/local-llms-ollama-rtx-3060.html): What a local LLM setup can and cannot promise: model memory, prompt and generation speed, privacy boundaries and the full cost of ownership.
+- [Local RAG with Ollama: how retrieval-augmented generation works](https://oscarflaviojr.com/writing/local-rag-with-ollama.html): What RAG is, how each stage works (chunking, embeddings, retrieval and generation), and how to build a local, private version with Ollama and Python.
 
 ## Em português
 
@@ -46,6 +47,7 @@ All content is written by Oscar Flávio Jr. Each article opens with a short answ
 
 ### Engenharia de Software
 
+- [Meu teste de carga subestimava a capacidade pela metade](https://oscarflaviojr.com/pt/artigos/teste-carga-modo-producao.html): Um teste de carga em modo de produção dobrou a capacidade medida, levou o gargalo para a máquina de teste e revelou outro limite de conexões no nginx.
 - [Escolher a stack na era da IA: entrega além do ego](https://oscarflaviojr.com/pt/artigos/escolher-stack-na-era-da-ia.html): Como avaliar o efeito da IA na escolha de uma stack sem slogans: contexto, convenções, qualidade da entrega e um método prático de comparação.
 - [GPA: proximidade geográfica, mobilidade urbana e Employer Branding](https://oscarflaviojr.com/pt/artigos/gpa-proximidade-geografica-employer-branding.html): Como a inteligência geográfica pode ampliar o alcance das oportunidades profissionais e transformar a relação entre empresas e candidatos.
 - [Consultas N+1 no Rails: como identificar, corrigir e evitar regressões](https://oscarflaviojr.com/pt/artigos/consultas-n-mais-1-rails.html): O que é o problema N+1 no Active Record, quando usar includes, preload ou eager_load e como strict_loading impede que ele volte a aparecer.

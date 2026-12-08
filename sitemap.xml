@@ -148,6 +148,13 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://oscarflaviojr.com/writing/local-rag-with-ollama.html"/>
   </url>
   <url>
+    <loc>https://oscarflaviojr.com/pt/artigos/teste-carga-modo-producao.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oscarflaviojr.com/writing/production-mode-load-test.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://oscarflaviojr.com/pt/artigos/teste-carga-modo-producao.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://oscarflaviojr.com/writing/production-mode-load-test.html"/>
+  </url>
+  <url>
     <loc>https://oscarflaviojr.com/pt/contato.html</loc>
     <lastmod>2026-12-04</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://oscarflaviojr.com/contact.html"/>
@@ -244,6 +251,13 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://oscarflaviojr.com/writing/postgresql-indexes-explain-analyze.html"/>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://oscarflaviojr.com/pt/artigos/indices-postgresql-explain-analyze.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://oscarflaviojr.com/writing/postgresql-indexes-explain-analyze.html"/>
+  </url>
+  <url>
+    <loc>https://oscarflaviojr.com/writing/production-mode-load-test.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oscarflaviojr.com/writing/production-mode-load-test.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://oscarflaviojr.com/pt/artigos/teste-carga-modo-producao.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://oscarflaviojr.com/writing/production-mode-load-test.html"/>
   </url>
   <url>
     <loc>https://oscarflaviojr.com/writing/radar-ai-from-prototype-to-platform.html</loc>

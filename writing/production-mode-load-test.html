@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script>
+      // Theme: the saved choice, otherwise the system setting. Runs before paint to avoid a flash.
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('theme'); } catch (e) {}
+        var system = matchMedia('(prefers-color-scheme: light)');
+        document.documentElement.dataset.theme = saved || (system.matches ? 'light' : 'dark');
+        if (!saved) system.addEventListener('change', function (e) {
+          try { if (localStorage.getItem('theme')) return; } catch (x) {}
+          document.documentElement.dataset.theme = e.matches ? 'light' : 'dark';
+        });
+      })();
+    </script>
+    <script>
+      // Analytics (Google Tag Manager, Microsoft Clarity) load only after the visitor accepts.
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('consent', 'default', {analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
+      window.loadAnalytics = function () {
+        if (window.analyticsLoaded) return;
+        window.analyticsLoaded = true;
+        var start = function () {
+          gtag('consent', 'update', {analytics_storage: 'granted'});
+          gtag('js', new Date());
+          var gtm = document.createElement('script');
+          gtm.async = true;
+          gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-57TK6DM5';
+          document.head.appendChild(gtm);
+          (function(c,l,a,r,i,t,y){
+              c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+              t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+              y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+          })(window, document, "clarity", "script", "zluenpf4c3");
+          window.clarity('consentv2', {ad_Storage: 'denied', analytics_Storage: 'granted'});
+        };
+        // Prerendered pages wait until the visitor actually opens them.
+        if (document.prerendering) document.addEventListener('prerenderingchange', start, {once: true});
+        else start();
+      };
+      try { if (localStorage.getItem('consent') === 'granted') window.loadAnalytics(); } catch (e) {}
+    </script>
+    <title>My Load Test Underestimated Capacity by Half — Oscar Flávio Jr</title>
+    <meta name="description" content="A production-mode load test doubled the measured capacity, moved the bottleneck to the test machine, and exposed another nginx connection limit.">
+    <link rel="canonical" href="https://oscarflaviojr.com/writing/production-mode-load-test.html">
+    <link rel="alternate" hreflang="en" href="https://oscarflaviojr.com/writing/production-mode-load-test.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://oscarflaviojr.com/pt/artigos/teste-carga-modo-producao.html">
+    <link rel="alternate" hreflang="x-default" href="https://oscarflaviojr.com/writing/production-mode-load-test.html">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+    <meta name="author" content="Oscar Flávio Jr">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta property="og:site_name" content="Oscar Flávio Jr">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="pt_BR">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="My Load Test Underestimated Capacity by Half">
+    <meta property="og:description" content="A production-mode load test doubled the measured capacity, moved the bottleneck to the test machine, and exposed another nginx connection limit.">
+    <meta property="og:url" content="https://oscarflaviojr.com/writing/production-mode-load-test.html">
+    <meta property="og:image" content="https://oscarflaviojr.com/assets/og/default-en.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="My Load Test Underestimated Capacity by Half">
+    <meta property="article:published_time" content="2026-12-07T09:00:00-03:00">
+    <meta property="article:modified_time" content="2026-12-07T09:00:00-03:00">
+    <meta property="article:author" content="https://oscarflaviojr.com/about.html">
+    <meta property="article:section" content="Software Engineering">
+    <meta property="article:tag" content="Load Testing">
+    <meta property="article:tag" content="Nginx">
+    <meta property="article:tag" content="Performance">
+    <meta property="article:tag" content="Docker">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="My Load Test Underestimated Capacity by Half">
+    <meta name="twitter:description" content="A production-mode load test doubled the measured capacity, moved the bottleneck to the test machine, and exposed another nginx connection limit.">
+    <meta name="twitter:image" content="https://oscarflaviojr.com/assets/og/default-en.png">
+    <meta name="twitter:image:alt" content="My Load Test Underestimated Capacity by Half">
+    <link rel="alternate" type="application/rss+xml" title="Oscar Flávio Jr — Writing" href="https://oscarflaviojr.com/feed.xml">
+    <link rel="author" href="/about.html">
+    <link rel="icon" href="/favicon.ico?v=34b31536" sizes="48x48">
+    <link rel="icon" href="/assets/favicon.svg?v=34b31536" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=34b31536">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+    <link rel="stylesheet" href="/assets/css/main.css?v=e850880a">
+    <script src="/assets/js/site.js?v=4d1cc9c1" defer></script>
+    <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.xml","/*.txt"]}}]},"eagerness":"moderate"}]}</script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://oscarflaviojr.com/#website",
+      "url": "https://oscarflaviojr.com/",
+      "name": "Oscar Flávio Jr",
+      "description": "Personal website and technical writing of Oscar Flávio Jr, Software Engineer and AI Engineer.",
+      "inLanguage": [
+        "en",
+        "pt-BR"
+      ],
+      "author": {
+        "@id": "https://oscarflaviojr.com/#person"
+      },
+      "publisher": {
+        "@id": "https://oscarflaviojr.com/#person"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://oscarflaviojr.com/#person",
+      "name": "Oscar Flávio Jr",
+      "alternateName": [
+        "Oscar Flávio Júnior",
+        "Oscar Júnior"
+      ],
+      "givenName": "Oscar",
+      "additionalName": "Flávio",
+      "honorificSuffix": "Jr.",
+      "url": "https://oscarflaviojr.com/about.html",
+      "jobTitle": [
+        "Software Engineer",
+        "AI Engineer"
+      ],
+      "worksFor": {
+        "@type": "Organization",
+        "name": "ILoveMyJob"
+      },
+      "description": "Software Engineer at ILoveMyJob, based in Brazil. Builds software products end to end with Ruby on Rails, Go, Python and PostgreSQL, and works on AI products beyond simple API calls.",
+      "email": "mailto:oscarflaviopds@gmail.com",
+      "homeLocation": {
+        "@type": "Country",
+        "name": "Brazil"
+      },
+      "alumniOf": {
+        "@type": "CollegeOrUniversity",
+        "name": "Centro Universitário Ritter dos Reis",
+        "alternateName": "UniRitter",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Porto Alegre",
+          "addressRegion": "RS",
+          "addressCountry": "BR"
+        }
+      },
+      "hasCredential": {
+        "@type": "EducationalOccupationalCredential",
+        "credentialCategory": "degree",
+        "name": "Bachelor's degree in Computer Science",
+        "recognizedBy": {
+          "@type": "CollegeOrUniversity",
+          "name": "Centro Universitário Ritter dos Reis"
+        }
+      },
+      "knowsAbout": [
+        "Software Engineering",
+        "AI Engineering",
+        "Product Engineering",
+        "Retrieval-Augmented Generation",
+        "Large Language Models",
+        "Ruby on Rails",
+        "Go",
+        "Python",
+        "PostgreSQL",
+        "API design",
+        "Observability"
+      ],
+      "knowsLanguage": [
+        "pt-BR",
+        "en"
+      ],
+      "sameAs": [
+        "https://www.linkedin.com/in/oscarflaviojr/",
+        "https://github.com/OscarFlavioJr"
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://oscarflaviojr.com/writing/production-mode-load-test.html",
+      "url": "https://oscarflaviojr.com/writing/production-mode-load-test.html",
+      "name": "My Load Test Underestimated Capacity by Half",
+      "description": "A production-mode load test doubled the measured capacity, moved the bottleneck to the test machine, and exposed another nginx connection limit.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://oscarflaviojr.com/#website"
+      },
+      "author": {
+        "@id": "https://oscarflaviojr.com/#person"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://oscarflaviojr.com/assets/og/default-en.png",
+        "width": 1200,
+        "height": 630
+      },
+      "breadcrumb": {
+        "@id": "https://oscarflaviojr.com/writing/production-mode-load-test.html"
+      },
+      "datePublished": "2026-12-07T09:00:00-03:00",
+      "dateModified": "2026-12-07T09:00:00-03:00",
+      "mainEntity": {
+        "@id": "https://oscarflaviojr.com/writing/production-mode-load-test.html"
+      }
+    },
+    {
+      "@type": "BlogPosting",
+      "@id": "https://oscarflaviojr.com/writing/production-mode-load-test.html",
+      "headline": "My Load Test Underestimated Capacity by Half",
+      "alternativeHeadline": "A production-mode load test doubled the measured capacity, moved the bottleneck to the test machine, and exposed another nginx connection limit.",
+      "description": "A production-mode load test doubled the measured capacity, moved the bottleneck to the test machine, and exposed another nginx connection limit.",
+      "abstract": "A load test run in development mode measured only half the capacity seen in production mode. Preloading the app changed both throughput and CPU behavior, but the test machine then became the bottleneck. Beyond that point, nginx opened a new connection to the app for each request until available network ports ran out.",
+      "url": "https://oscarflaviojr.com/writing/production-mode-load-test.html",
+      "mainEntityOfPage": {
+        "@id": "https://oscarflaviojr.com/writing/production-mode-load-test.html"
+      },
+      "isPartOf": {
+        "@id": "https://oscarflaviojr.com/writing/#blog"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-07T09:00:00-03:00",
+      "dateModified": "2026-12-07T09:00:00-03:00",
+      "author": {
+        "@id": "https://oscarflaviojr.com/#person"
+      },
+      "publisher": {
+        "@id": "https://oscarflaviojr.com/#person"
+      },
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://oscarflaviojr.com/assets/og/default-en.png",
+        "width": 1200,
+        "height": 630
+      },
+      "articleSection": "Software Engineering",
+      "keywords": [
+        "Load Testing",
+        "Performance",
+        "Nginx",
+        "Docker",
+        "Production"
+      ],
+      "wordCount": 639,
+      "timeRequired": "PT5M",
+      "citation": [
+        {
+          "@type": "CreativeWork",
+          "name": "Configuring Rails Applications — environments",
+          "url": "https://guides.rubyonrails.org/configuring.html#configuring-rails-components",
+          "publisher": {"@type": "Organization", "name": "Rails Guides"}
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Nginx upstream keepalive connections",
+          "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html#keepalive",
+          "publisher": {"@type": "Organization", "name": "Nginx Documentation"}
+        }
+      ],
+      "workTranslation": {
+        "@id": "https://oscarflaviojr.com/writing/production-mode-load-test.html"
+      },
+      "relatedLink": [
+        "https://oscarflaviojr.com/writing/postgresql-indexes-explain-analyze.html",
+        "https://oscarflaviojr.com/writing/uptime-monitoring-consecutive-failures.html",
+        "https://oscarflaviojr.com/writing/local-rag-with-ollama.html"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://oscarflaviojr.com/writing/production-mode-load-test.html",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://oscarflaviojr.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Writing",
+          "item": "https://oscarflaviojr.com/writing/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Software Engineering",
+          "item": "https://oscarflaviojr.com/writing/category/software-engineering.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "My Load Test Underestimated Capacity by Half",
+          "item": "https://oscarflaviojr.com/writing/production-mode-load-test.html"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <div class="progress" aria-hidden="true"></div>
+    <header class="site-header" data-header>
+      <div class="container site-header__inner">
+        <a class="brand" href="/"><span class="brand__name">Oscar Flávio Jr</span></a>
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+              <li><a href="/writing/" aria-current="page">Writing</a></li>
+              <li><a href="/projects/">Projects</a></li>
+              <li><a href="/about.html">About</a></li>
+              <li><a href="/now.html">Now</a></li>
+              <li><a href="/contact.html">Contact</a></li>
+          </ul>
+        </nav>
+        <div class="site-tools">
+          <button class="theme-toggle" type="button" data-theme-toggle hidden aria-label="Switch light or dark mode"><svg class="icon theme-toggle__sun" aria-hidden="true"><use href="/assets/icons.svg#sun"></use></svg><svg class="icon theme-toggle__moon" aria-hidden="true"><use href="/assets/icons.svg#moon"></use></svg></button>
+          <a class="lang-switch" href="https://oscarflaviojr.com/pt/artigos/teste-carga-modo-producao.html" hreflang="pt-BR" lang="pt-BR" aria-label="Ler esta página em português">PT</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="content">
+      <article>
+      <header class="page-hero">
+        <div class="container">
+          <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <ol>
+              <li><a href="/">Home</a></li>
+              <li><a href="/writing/">Writing</a></li>
+              <li><a href="/writing/category/software-engineering.html">Software Engineering</a></li>
+              <li><span aria-current="page">My Load Test Underestimated Capacity by Half</span></li>
+            </ol>
+          </nav>
+          <span class="app-icon" style="--c1:#5ac8fa;--c2:#0a5fd6;view-transition-name:icon-a0" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#database"></use></svg></span>
+          <p class="eyebrow"><a href="/writing/category/software-engineering.html">Software Engineering</a></p>
+          <h1>My Load Test Underestimated Capacity by Half</h1>
+          <p class="lead">A production-mode rerun doubled the measured capacity. It also showed that the first ceiling belonged to my test setup, not the application.</p>
+          <div class="feature-meta">
+            <span class="byline__author"><span class="avatar" aria-hidden="true">OF</span><span>By <a href="/about.html" rel="author"><span>Oscar Flávio Jr</span></a></span></span>
+            <dl>
+              <div><dt>Published</dt><dd><time datetime="2026-12-07T09:00:00-03:00">7 December 2026</time></dd></div>
+              <div><dt>Updated</dt><dd><time datetime="2026-12-07T09:00:00-03:00">7 December 2026</time></dd></div>
+              <div><dt>Reading time</dt><dd>5 min read</dd></div>
+            </dl>
+          </div>
+        </div>
+      </header>
+      <div class="container">
+
+        <div class="article-layout">
+          <aside class="article-aside">
+            <div class="article-aside__inner">
+              <nav class="toc" aria-labelledby="toc-title">
+                <h2 id="toc-title">On this page</h2>
+                <ol><li><a href="#what-changed-between-the-two-runs">What changed between the two runs</a></li><li><a href="#the-machine-became-the-limit">The machine became the limit</a></li><li><a href="#a-familiar-connection-problem">A familiar connection problem</a></li><li><a href="#what-i-take-from-this-test">What I take from this test</a></li><li><a href="#the-next-patch-note">The next patch note</a></li></ol>
+              </nav>
+            </div>
+          </aside>
+
+          <div class="article-main">
+            <section class="summary-box" aria-labelledby="in-short">
+              <h2 id="in-short">In short</h2>
+              <p>A production-mode rerun doubled the capacity measured by my load test. It also moved the bottleneck to the shared test machine, where the generator, database, nginx and app competed for CPU. Past that ceiling, nginx ran out of network ports because it opened a new app connection for every request.</p>
+            </section>
+
+            <div class="prose">
+<!-- article:start -->
+<h2 id="what-changed-between-the-two-runs">What changed between the two runs</h2>
+<p>Until now, I had been running the load test with the application in <code>development</code> mode. That is the right default for day-to-day work: code reloads after changes, and errors come with detailed feedback. But that convenience has a cost during a performance test.</p>
+<p>I repeated the same test in <code>production</code> mode, with the application code preloaded and automatic reloading turned off. The measured capacity doubled. The test had not uncovered a faster framework or a sudden improvement in the code; it had finally measured the application in the mode it is meant to run.</p>
+<p>The shape of the limit changed too. In development, a small increase in offered load made CPU usage jump sharply. In production, CPU usage climbed more gradually. Development work adds overhead that is useful for feedback but changes how the application behaves under pressure.</p>
+<details><summary>Why does production mode change the result?</summary><p>Development mode prioritizes a short feedback loop: it can reload code and provide richer diagnostics. Production mode avoids that work by keeping application code ready to serve requests. A benchmark should match the runtime configuration you want to understand, while development mode remains useful for testing the developer experience.</p></details>
+
+<h2 id="the-machine-became-the-limit">The machine became the limit</h2>
+<p>Once the app could handle more traffic, the bottleneck moved outside the app. The load generator, database, nginx and backend were all competing for the same processor. Docker's virtualization layer was consuming nearly as much CPU as the application itself.</p>
+<p>That changes what the result means. When every part of the test shares one computer, the generator can steal CPU from the service it is measuring. The database can compete with the backend. Container overhead adds another consumer. At that point, the number on the screen is a limit of the test machine and setup, not a clean capacity estimate for the system.</p>
+<p>This does not make a single-machine test useless. It is a practical way to compare configurations and catch obvious regressions. It does mean I need to be careful about the claim: the run tells me how this whole stack behaves on this machine. It cannot tell me the application's independent ceiling once the machine itself is saturated.</p>
+
+<h2 id="a-familiar-connection-problem">A familiar connection problem</h2>
+<p>Past the machine's limit, another old issue showed up. Nginx opened a new connection to the application for every request until the available network ports ran out. It was the same villain from my first load test, this time appearing in a different layer.</p>
+<p>That failure is a reminder that request capacity depends on more than application code. Connection reuse, the proxy-to-app path and the operating system's available ports all shape what happens under load. The application can be ready for another request while the connection strategy prevents it from arriving.</p>
+<p>I am leaving the fix for the next patch note. First I want to isolate the test setup enough to tell whether the next measurement reflects the app, the shared machine, or the connection path.</p>
+
+<h2 id="what-i-take-from-this-test">What I take from this test</h2>
+<ul><li><strong>Test the runtime you intend to operate.</strong> A development benchmark answers a different question from a production-mode benchmark.</li><li><strong>Identify what is saturating.</strong> The load generator and supporting services can become the bottleneck before the application does.</li><li><strong>Reuse connections where the architecture allows it.</strong> Opening a fresh connection for every request is expensive at any layer.</li></ul>
+<p>For the next run, I want the generator on a separate machine and the service-side CPU, database and connection behavior measured independently. That should help separate application capacity from limits introduced by the test arrangement.</p>
+
+<h2 id="the-next-patch-note">The next patch note</h2>
+<p>The next update will cover the nginx-to-application connection issue and the change I make to address it. For now, I am curious how other people run this kind of test: <strong>do you keep the load generator on a separate machine, or run everything together?</strong></p>
+<!-- article:end -->
+            </div>
+
+            <footer class="article-end">
+              <div class="share" aria-label="Share">
+                <span class="share__label">Share</span>
+                <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Foscarflaviojr.com%2Fwriting%2Fproduction-mode-load-test.html" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#linkedin"></use></svg> LinkedIn</a>
+                <a href="https://x.com/intent/post?url=https%3A%2F%2Foscarflaviojr.com%2Fwriting%2Fproduction-mode-load-test.html&amp;text=My%20Load%20Test%20Underestimated%20Capacity%20by%20Half" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#x"></use></svg> X</a>
+                <a href="mailto:?subject=My%20Load%20Test%20Underestimated%20Capacity%20by%20Half&amp;body=https%3A%2F%2Foscarflaviojr.com%2Fwriting%2Fproduction-mode-load-test.html"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#mail"></use></svg> Email</a>
+                <button type="button" data-copy-link="https://oscarflaviojr.com/writing/production-mode-load-test.html" data-copied="Link copied" hidden><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#link"></use></svg> <span>Copy link</span></button>
+              </div>
+
+              <section class="references" aria-labelledby="references">
+                <h2 id="references">References</h2>
+                <ol><li><a href="https://guides.rubyonrails.org/configuring.html#configuring-rails-components">Configuring Rails Applications — framework defaults and environments</a> — Rails Guides</li><li><a href="https://nginx.org/en/docs/http/ngx_http_upstream_module.html#keepalive">ngx_http_upstream_module — keepalive connections</a> — Nginx Documentation</li></ol>
+              </section>
+
+              <section aria-labelledby="tags">
+                <h2 id="tags">Tags</h2>
+                <ul class="tag-list"><li><a class="tag" href="/writing/?tag=Load%20Testing" rel="tag">Load Testing</a></li><li><a class="tag" href="/writing/?tag=Performance" rel="tag">Performance</a></li><li><a class="tag" href="/writing/?tag=Nginx" rel="tag">Nginx</a></li><li><a class="tag" href="/writing/?tag=Docker" rel="tag">Docker</a></li><li><a class="tag" href="/writing/?tag=Production" rel="tag">Production</a></li></ul>
+              </section>
+
+              <section class="author-card" aria-labelledby="author">
+                <span class="avatar" aria-hidden="true">OF</span>
+                <div>
+                  <h2 id="author"><a href="/about.html" rel="author">Oscar Flávio Jr</a></h2>
+                  <p>Software Engineer at ILoveMyJob, based in Brazil. Builds software products end to end with Ruby on Rails, Go, Python and PostgreSQL, and works on AI products beyond simple API calls.</p>
+                  <p class="link-row">
+                    <a class="link-arrow" href="/about.html">More about Oscar <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a>
+                    <a class="link-arrow" href="https://www.linkedin.com/in/oscarflaviojr/" rel="me"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#linkedin"></use></svg> LinkedIn</a>
+                    <a class="link-arrow" href="https://github.com/OscarFlavioJr" rel="me"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#github"></use></svg> GitHub</a>
+                  </p>
+                </div>
+              </section>
+
+              <p class="translation-note">Também disponível em português: <a href="https://oscarflaviojr.com/pt/artigos/teste-carga-modo-producao.html" hreflang="pt-BR" lang="pt-BR">Read the Portuguese version</a></p>
+            </footer>
+          </div>
+        </div>
+
+        <section class="section" aria-labelledby="related">
+          <div class="section__head"><h2 id="related">Related writing</h2><a class="link-arrow" href="/writing/">All writing <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a></div>
+          <ul class="post-list">
+              <li class="post-row" data-post data-category="software-engineering" data-tags="PostgreSQL|SQL|Performance|Ruby on Rails">
+                <span class="app-icon app-icon--sm" style="--c1:#64d2ff;--c2:#00609a;view-transition-name:icon-a1" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#branch"></use></svg></span>
+                <div>
+                  <p class="post-row__kicker">Software Engineering · <time datetime="2026-11-30">30 Nov 2026</time> · 5 min read</p>
+                  <h3><a href="/writing/postgresql-indexes-explain-analyze.html">PostgreSQL indexes: B-tree, GIN and partial indexes, validated with EXPLAIN ANALYZE</a></h3>
+                  <p>How to choose between B-tree, GIN, composite and partial indexes in PostgreSQL, read the plan with EXPLAIN ANALYZE, and create indexes without locking production.</p>
+                  <div class="post-row__meta">
+                    <ul class="tag-list" aria-label="Tags"><li><span class="tag">PostgreSQL</span></li><li><span class="tag">SQL</span></li><li><span class="tag">Performance</span></li><li><span class="tag">Ruby on Rails</span></li></ul>
+                  </div>
+                </div>
+              </li>
+              <li class="post-row" data-post data-category="software-engineering" data-tags="Monitoring|Alerting|C#|.NET|SRE">
+                <span class="app-icon app-icon--sm" style="--c1:#5ee27a;--c2:#138a3e;view-transition-name:icon-a3" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#pulse"></use></svg></span>
+                <div>
+                  <p class="post-row__kicker">Software Engineering · <time datetime="2026-11-30">30 Nov 2026</time> · 4 min read</p>
+                  <h3><a href="/writing/uptime-monitoring-consecutive-failures.html">Uptime monitoring: why you should alert only after consecutive failures</a></h3>
+                  <p>How to build an availability monitor that catches real outages without false alarms: consecutive failures, detection time, states and a C# example.</p>
+                  <div class="post-row__meta">
+                    <ul class="tag-list" aria-label="Tags"><li><span class="tag">Monitoring</span></li><li><span class="tag">Alerting</span></li><li><span class="tag">C#</span></li><li><span class="tag">.NET</span></li><li><span class="tag">SRE</span></li></ul>
+                  </div>
+                </div>
+              </li>
+              <li class="post-row" data-post data-category="ai-engineering" data-tags="RAG|Ollama|Embeddings|Python|LLM">
+                <span class="app-icon app-icon--sm" style="--c1:#ff7ae0;--c2:#9c1fb8;view-transition-name:icon-a2" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#cube"></use></svg></span>
+                <div>
+                  <p class="post-row__kicker">AI Engineering · <time datetime="2026-12-07">7 Dec 2026</time> · 4 min read</p>
+                  <h3><a href="/writing/local-rag-with-ollama.html">Local RAG with Ollama: how retrieval-augmented generation works</a></h3>
+                  <p>What RAG is, how each stage works (chunking, embeddings, retrieval and generation), and how to build a local, private version with Ollama and Python.</p>
+                  <div class="post-row__meta">
+                    <ul class="tag-list" aria-label="Tags"><li><span class="tag">RAG</span></li><li><span class="tag">Ollama</span></li><li><span class="tag">Embeddings</span></li><li><span class="tag">Python</span></li><li><span class="tag">LLM</span></li></ul>
+                  </div>
+                </div>
+              </li>
+          </ul>
+        </section>
+      </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="site-footer__grid">
+          <div class="site-footer__about">
+            <a class="brand" href="/"><span class="brand__name">Oscar Flávio Jr</span></a>
+            <p>Software Engineer and AI Engineer based in Brazil, writing about building software products and intelligent systems.</p>
+          </div>
+          <nav aria-label="Site">
+            <h2>Site</h2>
+            <ul>
+              <li><a href="/writing/">Writing</a></li>
+              <li><a href="/projects/">Projects</a></li>
+              <li><a href="/about.html">About</a></li>
+              <li><a href="/now.html">Now</a></li>
+              <li><a href="/contact.html">Contact</a></li>
+            </ul>
+          </nav>
+          <div>
+            <h2>Elsewhere</h2>
+            <ul>
+              <li><a href="https://www.linkedin.com/in/oscarflaviojr/" rel="me">LinkedIn</a></li>
+              <li><a href="https://github.com/OscarFlavioJr" rel="me">GitHub</a></li>
+              <li><a href="mailto:oscarflaviopds@gmail.com">Email</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="site-footer__base">
+          <p>© 2026 Oscar Flávio Jr · oscarflaviojr.com</p>
+          <p>Static HTML, CSS and a little JavaScript. <button class="footer-link" type="button" data-consent-open hidden>Cookie preferences</button></p>
+        </div>
+      </div>
+    </footer>
+    <section class="consent" data-consent hidden aria-labelledby="consent-title">
+      <h2 class="consent__title" id="consent-title">Cookies</h2>
+      <p>May I use Google Tag Manager and Microsoft Clarity to see how this site is used? They set cookies and record how pages are used, such as clicks and scrolling. Nothing loads unless you accept.</p>
+      <div class="consent__actions">
+        <button class="pill pill--ghost" type="button" data-consent-choice="denied">Decline</button>
+        <button class="pill" type="button" data-consent-choice="granted">Accept</button>
+      </div>
+    </section>
+  </body>
+</html>

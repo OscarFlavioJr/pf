@@ -8,6 +8,37 @@
     <language>en</language>
     <lastBuildDate>Mon, 07 Dec 2026 12:00:00 GMT</lastBuildDate>
     <item>
+      <title>My Load Test Underestimated Capacity by Half</title>
+      <link>https://oscarflaviojr.com/writing/production-mode-load-test.html</link>
+      <guid isPermaLink="true">https://oscarflaviojr.com/writing/production-mode-load-test.html</guid>
+      <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Oscar Flávio Jr</dc:creator>
+      <category>Software Engineering</category>
+      <description>A production-mode load test doubled the measured capacity, moved the bottleneck to the test machine, and exposed another nginx connection limit.</description>
+      <content:encoded><![CDATA[<h2 id="what-changed-between-the-two-runs">What changed between the two runs</h2>
+<p>Until now, I had been running the load test with the application in <code>development</code> mode. That is the right default for day-to-day work: code reloads after changes, and errors come with detailed feedback. But that convenience has a cost during a performance test.</p>
+<p>I repeated the same test in <code>production</code> mode, with the application code preloaded and automatic reloading turned off. The measured capacity doubled. The test had not uncovered a faster framework or a sudden improvement in the code; it had finally measured the application in the mode it is meant to run.</p>
+<p>The shape of the limit changed too. In development, a small increase in offered load made CPU usage jump sharply. In production, CPU usage climbed more gradually. Development work adds overhead that is useful for feedback but changes how the application behaves under pressure.</p>
+<details><summary>Why does production mode change the result?</summary><p>Development mode prioritizes a short feedback loop: it can reload code and provide richer diagnostics. Production mode avoids that work by keeping application code ready to serve requests. A benchmark should match the runtime configuration you want to understand, while development mode remains useful for testing the developer experience.</p></details>
+
+<h2 id="the-machine-became-the-limit">The machine became the limit</h2>
+<p>Once the app could handle more traffic, the bottleneck moved outside the app. The load generator, database, nginx and backend were all competing for the same processor. Docker's virtualization layer was consuming nearly as much CPU as the application itself.</p>
+<p>That changes what the result means. When every part of the test shares one computer, the generator can steal CPU from the service it is measuring. The database can compete with the backend. Container overhead adds another consumer. At that point, the number on the screen is a limit of the test machine and setup, not a clean capacity estimate for the system.</p>
+<p>This does not make a single-machine test useless. It is a practical way to compare configurations and catch obvious regressions. It does mean I need to be careful about the claim: the run tells me how this whole stack behaves on this machine. It cannot tell me the application's independent ceiling once the machine itself is saturated.</p>
+
+<h2 id="a-familiar-connection-problem">A familiar connection problem</h2>
+<p>Past the machine's limit, another old issue showed up. Nginx opened a new connection to the application for every request until the available network ports ran out. It was the same villain from my first load test, this time appearing in a different layer.</p>
+<p>That failure is a reminder that request capacity depends on more than application code. Connection reuse, the proxy-to-app path and the operating system's available ports all shape what happens under load. The application can be ready for another request while the connection strategy prevents it from arriving.</p>
+<p>I am leaving the fix for the next patch note. First I want to isolate the test setup enough to tell whether the next measurement reflects the app, the shared machine, or the connection path.</p>
+
+<h2 id="what-i-take-from-this-test">What I take from this test</h2>
+<ul><li><strong>Test the runtime you intend to operate.</strong> A development benchmark answers a different question from a production-mode benchmark.</li><li><strong>Identify what is saturating.</strong> The load generator and supporting services can become the bottleneck before the application does.</li><li><strong>Reuse connections where the architecture allows it.</strong> Opening a fresh connection for every request is expensive at any layer.</li></ul>
+<p>For the next run, I want the generator on a separate machine and the service-side CPU, database and connection behavior measured independently. That should help separate application capacity from limits introduced by the test arrangement.</p>
+
+<h2 id="the-next-patch-note">The next patch note</h2>
+<p>The next update will cover the nginx-to-application connection issue and the change I make to address it. For now, I am curious how other people run this kind of test: <strong>do you keep the load generator on a separate machine, or run everything together?</strong></p>]]></content:encoded>
+    </item>
+    <item>
       <title>Radar AI: From Prototype to an Employer Brand Diagnostic Platform</title>
       <link>https://oscarflaviojr.com/writing/radar-ai-from-prototype-to-platform.html</link>
       <guid isPermaLink="true">https://oscarflaviojr.com/writing/radar-ai-from-prototype-to-platform.html</guid>
